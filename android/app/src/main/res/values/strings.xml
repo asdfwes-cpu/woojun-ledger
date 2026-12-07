@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="appName">나의 가계부</string>
+    <string name="launchUrl">https://woojun-ledger.web.app/</string>
+    <string name="providerAuthority">app.web.woojun_ledger.twa.fileprovider</string>
+    <string name="assetStatements" translatable="false">[{\"relation\": [\"delegate_permission/common.handle_all_urls\"], \"target\": {\"namespace\": \"web\", \"site\": \"https://woojun-ledger.web.app\"}}]</string>
+</resources>
