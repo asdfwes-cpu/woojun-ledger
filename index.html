@@ -35,6 +35,15 @@
 .gdn2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.gdc{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:12px;color:var(--ink)}.gdc b{font-weight:400;font-size:12.5px;margin:2px 0}.gdc span{font-size:11.5px}.gdc i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:4px}
 .gper{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:6px}.gper div{background:#faf6fe;border-radius:12px;padding:8px;text-align:center}.gper b{display:block;font-weight:400;font-size:13.5px;color:var(--ink)}.gper small{font-size:10.5px}
 .gbud{display:grid;grid-template-columns:36px 1fr 38px;gap:8px;align-items:center;font-size:12.5px;color:var(--ink);margin-bottom:5px}.gbud .bar{margin:0}.gbud em{font-style:normal;font-size:11.5px;color:var(--mute);text-align:right}
+.gd .gtip{font-family:Dotum,'돋움','Apple SD Gothic Neo','Noto Sans KR','Malgun Gothic',sans-serif!important;color:#857a96!important;font-size:12px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:4px}
+.gfx .gtip{margin-top:0;flex:1;min-width:0}
+.gd small:not(.gtip),.gh p,.gper small,.gbud em,.gdc span,.gcard label small{color:#857a96}
+.g1l{white-space:nowrap}
+.gxt,.gcard label{font-weight:700}.gcard label small{font-weight:400}
+.gcalw{grid-template-columns:150px 1fr!important;gap:10px!important;align-items:start!important}
+.gwk{display:flex;flex-direction:column;gap:2px}.gwk b{font-weight:400;font-size:9px;color:var(--mute);height:13px;line-height:13px}
+.gwk div{display:flex;align-items:center;gap:5px;height:16px}.gwk span{flex:1;height:7px;border-radius:4px;background:#f3edf8;overflow:hidden}.gwk span i{display:block;height:100%;border-radius:4px;background:linear-gradient(90deg,#fde4ee,#f4a7c6)}
+.gwk em{font-style:normal;font-size:10px;color:#857a96;width:28px;text-align:right}
 .gdots{display:flex;justify-content:center;gap:6px;padding:8px 0 4px}.gdots i{width:7px;height:7px;border-radius:50%;background:#e6dcf1}.gdots i.on{width:18px;border-radius:4px;background:#c9b6f2}
 .gacts{display:flex;justify-content:flex-end;gap:8px;padding:8px 18px 18px}.gacts .btn{height:42px;width:104px;flex:0 0 104px;padding:0}
 </style>
@@ -664,30 +673,30 @@ function guide(start){const s0=R('set',{}),own=(s0.title||'나의 가계부').re
  const w=document.createElement('div');w.className='gd';document.body.append(w);
  const ex=(t,b)=>`<div class="gx"><div class="gxt">${t}</div>${b}</div>`;
  const P=[
-  ()=>`<div class="gh"><span class="gk">1 / 4</span><h3>처음 설정</h3><p>내 가계부로 꾸며 볼까요? 나중에 메뉴 › 설정에서 언제든 바꿀 수 있어요.</p></div>
+  ()=>`<div class="gh"><span class="gk">1 / 4</span><h3>처음 설정</h3><p class="g1l">메뉴 › 설정에서 언제든 바꿀 수 있어요.</p></div>
    <div class="gcard"><label>가계부 이름 <small>"나의" 자리를 바꿔요</small></label><div class="gname"><input class="field" id="gOwn" maxlength="10" value="${esc(st.own)}" placeholder="나의"><b>가계부</b></div>
     <div class="gprev">${IC.won}<b>${esc(st.own||'나의')} 가계부</b></div></div>
    <div class="gcard"><label>흘러가는 한마디 <small>홈 맨 위에 흘러가요</small></label><input class="field" id="gQ" maxlength="40" value="${esc(st.quote)}" placeholder="오늘도 차곡차곡, 작은 돈이 모여 큰 돈">
     <div class="quote gq"><span class="mq"><b>${esc(st.quote||'오늘도 차곡차곡, 작은 돈이 모여 큰 돈')}</b></span></div></div>
    <div class="gcard"><label>한 달 시작일 <small>월급날에 맞추면 편해요</small></label><div class="chips">${[1,10,15,20,21,25].map(d=>`<button class="chip${st.sd===d?' on':''}" data-gsd="${d}">${d}일</button>`).join('')}</div>
-    <div class="t">${st.sd>1?`예: 12월 = 12월 ${st.sd}일 ~ 1월 ${st.sd-1}일`:'매달 1일 ~ 말일'}</div></div>
-   <div class="gcard"><label>고정지출 <small>월세·통신비·보험처럼 매달 나가는 돈</small></label><div class="gfx"><span>한 번 등록하면 매달 그날 자동으로 기록돼요.</span><button class="chip${st.fx?' on':''}" data-gfx>${st.fx?'안내 끝나면 바로 등록':'나중에 할게요'}</button></div></div>`,
+    <div class="t gtip">${st.sd>1?`예: 12월 = 12월 ${st.sd}일 ~ 1월 ${st.sd-1}일`:'매달 1일 ~ 말일'}</div></div>
+   <div class="gcard"><label>고정지출 <small>월세·통신비·보험처럼 매달 나가는 돈</small></label><div class="gfx"><span class="gtip">등록하면 매달 그날 자동 기록돼요</span><button class="chip${st.fx?' on':''}" data-gfx>${st.fx?'안내 끝나면 바로 등록':'나중에 할게요'}</button></div></div>`,
   ()=>`<div class="gh"><span class="gk">2 / 4</span><h3>이렇게 기록해요</h3><p>아래 ＋ 버튼 하나로 지출·수입·저축을 모두 적어요.</p></div>
-   ${ex(`${KIC.pen}＋ 눌러서 적기`,`<div class="gmock"><span class="chip on">${KIC.out}지출</span><span class="chip">식비</span><span class="chip">카드</span><b>12,000원</b></div><small>날짜 → 구분 → 분류 → 금액 순서. 계산기도 들어 있어요.</small>`)}
-   ${ex(`${KIC.sms}카드 문자 붙여넣기`,`<div class="gmock gsms">[Web발신] 신한카드 승인 18,900원 12/07 쿠팡</div><small>결제 문자를 붙여 넣으면 금액·날짜·가게를 읽어서 여러 건도 한 번에 정리돼요.</small>`)}
-   ${ex(`${IC.fx}고정지출`,`<div class="gmock"><span>월세</span><span class="gtag">매달 25일</span><b>550,000원</b></div><div class="gmock"><span>통신비</span><span class="gtag">매달 10일</span><b>65,000원</b></div><small>한 번 등록하면 매달 그날 자동으로 기록돼요. 할부는 끝나는 달까지만 기록해요.</small>`)}
-   ${ex(`${IC.split}1/N 정산`,`<div class="gmock"><span>민지 → 나</span><b>23,300원</b></div><div class="gmock"><span>수진 → 나</span><b>30,000원</b></div><small>각자 낸 돈을 넣으면 누가 누구에게 얼마 보낼지 계산하고, 카톡 문구까지 복사해 줘요.</small>`)}`,
+   ${ex(`${KIC.pen}＋ 눌러서 적기`,`<div class="gmock"><span class="chip on">${KIC.out}지출</span><span class="chip">식비</span><span class="chip">카드</span><b>12,000원</b></div><small class="gtip">날짜 → 구분 → 분류 → 금액, 계산기도 있어요</small>`)}
+   ${ex(`${KIC.sms}카드 문자 붙여넣기`,`<div class="gmock gsms">[Web발신] 신한카드 승인 18,900원 12/07 쿠팡</div><small class="gtip">결제 문자를 붙이면 여러 건도 한 번에 정리돼요</small>`)}
+   ${ex(`${IC.fx}고정지출`,`<div class="gmock"><span>월세</span><span class="gtag">매달 25일</span><b>550,000원</b></div><div class="gmock"><span>통신비</span><span class="gtag">매달 10일</span><b>65,000원</b></div><small class="gtip">등록하면 매달 그날 자동으로 기록돼요</small>`)}
+   ${ex(`${IC.split}1/N 정산`,`<div class="gmock"><span>민지 → 나</span><b>23,300원</b></div><div class="gmock"><span>수진 → 나</span><b>30,000원</b></div><small class="gtip">누가 얼마 보낼지 계산하고 카톡 문구도 복사해요</small>`)}`,
   ()=>{const cal=(()=>{const has=[2,3,5,8,9,12,15,16,19,22],W=['일','월','화','수','목','금','토'];let g=W.map((w,i)=>`<b class="${i===0?'su':''}">${w}</b>`).join('')+'<i></i>'.repeat(1);for(let d=1;d<=31;d++)g+=`<span class="${has.includes(d)?'h':''}${d===19?' s':''}">${d}</span>`;return `<div class="gcal">${g}</div>`})();
    return `<div class="gh"><span class="gk">3 / 4</span><h3>이런 걸 볼 수 있어요</h3><p>적어 두기만 하면 비교하고 정리하는 건 앱이 해 줘요.</p></div>
    ${ex('지난달과 비교',`<div class="gbars">${[['수입',100,'#b196ee'],['지출',62,'#ee86b2'],['저축',20,'#f2c94c']].map(([n,v,c])=>`<div><i style="height:${v*.5}px;background:${c}"></i><small>${n}</small></div>`).join('')}<span class="gcmp"><b class="c-out">지출 ▼8만</b><br><small>지난달보다 덜 썼어요</small></span></div>`)}
-   ${ex('달력으로 보기',`<div class="gcalw">${cal}<small>돈을 쓴 날은 분홍색으로 표시돼요. 날짜를 누르면 그날 쓴 내역만 모아서 보여 줘요.</small></div>`)}
+   ${ex('달력으로 보기',`<div class="gcalw">${cal}<div class="gwk"><b>주별 지출</b>${[[48,'21만'],[86,'38만'],[62,'27만'],[30,'13만'],[12,'5만']].map(([w,t])=>`<div><span><i style="width:${w}%"></i></span><em>${t}</em></div>`).join('')}</div></div><small class="gtip">쓴 날은 분홍, 막대는 그 주에 쓴 돈이에요</small>`)}
    ${ex('어디에 많이 썼는지',`<div class="gdn2">${gDonut([['식비',45,'#c9b6f2'],['생활',30,'#f4a7c6'],['육아',25,'#f6d98a']],'분류별')}${gDonut([['카드',62,'#b9a2ee'],['현금',23,'#f6c9a0'],['계좌이체',15,'#a9dcc8']],'결제수단별')}</div>`)}
-   ${ex('주별 · 월별 · 연별',`<div class="gper"><div><b>주별</b><small>1~5주차 지출 막대</small></div><div><b>월별</b><small>달마다 수입·지출·저축</small></div><div><b>연별</b><small>1년 흐름과 저축률</small></div></div><small>통계 탭에서 주·월·연을 바꿔 가며 같은 기간끼리 비교할 수 있어요.</small>`)}`},
+   ${ex('주별 · 월별 · 연별',`<div class="gper"><div><b>주별</b><small>1~5주차 지출 막대</small></div><div><b>월별</b><small>달마다 수입·지출</small></div><div><b>연별</b><small>1년 흐름과 저축률</small></div></div><small class="gtip">통계 탭에서 주·월·연을 바꿔 가며 비교해요</small>`)}`},
   ()=>`<div class="gh"><span class="gk">4 / 4</span><h3>더 알뜰하게</h3><p>목표를 정하고 미리 챙기면 돈 관리가 쉬워져요.</p></div>
-   ${ex(`${IC.bud}예산`,`<div class="gbud"><span>전체</span><div class="bar"><i style="width:68%"></i></div><em>68%</em></div><div class="gbud"><span>식비</span><div class="bar"><i style="width:82%"></i></div><em>82%</em></div><div class="gbud"><span>육아</span><div class="bar"><i style="width:40%"></i></div><em>40%</em></div><small>전체 예산과 분류별 예산을 따로 정할 수 있어요. 홈에서 얼마 남았는지 바로 보여요.</small>`)}
-   ${ex(`${IC.sav}적금 · 예금`,`<div class="gmock"><span>연우 적금</span><span class="gtag">만기 D-204</span><b class="c-sav">360만</b></div><small>매달 넣는 돈과 만기일을 넣으면 모은 돈과 진행률을 계산해 줘요. 메뉴 맨 위에서 바로 보여요.</small>`)}
-   ${ex(`${IC.ev}이벤트`,`<div class="gmock"><span>민지 결혼식 축의금</span><span class="gtag">D-6</span><b>10만</b></div><small>결혼식·생일·여행처럼 돈 나갈 일을 미리 적어 두면 D-day와 예상 금액을 보여 줘요.</small>`)}
-   ${ex(`${IC.rep}월간 리포트 · 엑셀`,`<small>매달 처음 열면 지난달 리포트를 보여 줘요. 엑셀(xlsx)로 저장하면 요약·월별·상세내역 시트가 만들어져요.</small>`)}`];
+   ${ex(`${IC.bud}예산`,`<div class="gbud"><span>전체</span><div class="bar"><i style="width:68%"></i></div><em>68%</em></div><div class="gbud"><span>식비</span><div class="bar"><i style="width:82%"></i></div><em>82%</em></div><div class="gbud"><span>육아</span><div class="bar"><i style="width:40%"></i></div><em>40%</em></div><small class="gtip">전체·분류별 예산을 따로 정할 수 있어요</small>`)}
+   ${ex(`${IC.sav}적금 · 예금`,`<div class="gmock"><span>연우 적금</span><span class="gtag">만기 D-204</span><b class="c-sav">360만</b></div><small class="gtip">모은 돈과 만기를 메뉴 맨 위에서 보여 줘요</small>`)}
+   ${ex(`${IC.ev}이벤트`,`<div class="gmock"><span>민지 결혼식 축의금</span><span class="gtag">D-6</span><b>10만</b></div><small class="gtip">돈 나갈 날을 적어 두면 D-day를 알려 줘요</small>`)}
+   ${ex(`${IC.rep}월간 리포트 · 엑셀`,`<small class="gtip">매달 지난달 리포트를 보여 주고 엑셀로도 저장돼요</small>`)}`];
  const keep=()=>{if(st.p!==0)return;const o=w.querySelector('#gOwn'),q=w.querySelector('#gQ');if(o)st.own=o.value.trim();if(q)st.quote=q.value.trim()};
  const saveSet=()=>{keep();W('set',{...R('set',{}),title:`${st.own||'나의'} 가계부`,quote:st.quote,startDay:st.sd});S.month=curP()};
  const draw=()=>{w.innerHTML=`<div class="gbox"><div class="gbody">${P[st.p]()}</div><div class="gdots">${P.map((_,i)=>`<i class="${i===st.p?'on':''}"></i>`).join('')}</div>
