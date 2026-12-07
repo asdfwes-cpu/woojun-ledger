@@ -268,9 +268,11 @@ $('#tab').onclick=e=>{const b=e.target.closest('[data-tab]');if(!b)return;if(b.d
 (()=>{const ORD=['home','list','stat','menu'];let sx=0,sy=0,st=0,ok=false;const v=$('#view');
  v.addEventListener('touchstart',e=>{const t=e.touches[0];ok=e.touches.length===1&&ORD.includes(S.view)&&!document.querySelector('.sheet,.gd')&&!e.target.closest('input,textarea,select,.chips,.qk,.lmw,.mcal,[data-noswipe]');
   if(!ok)return;let el=e.target;while(el&&el!==v){if(el.scrollWidth>el.clientWidth+4&&/(auto|scroll)/.test(getComputedStyle(el).overflowX)){ok=false;break}el=el.parentElement}
-  sx=t.clientX;sy=t.clientY;st=Date.now()},{passive:true});
- v.addEventListener('touchend',e=>{if(!ok)return;ok=false;const t=e.changedTouches[0],dx=t.clientX-sx,dy=t.clientY-sy;
-  if(Math.abs(dx)<70||Math.abs(dy)>Math.abs(dx)*0.6||Date.now()-st>800)return;const i=ORD.indexOf(S.view),j=i+(dx<0?1:-1);if(j<0||j>=ORD.length)return;go(ORD[j])},{passive:true})})();
+  sx=lx=t.clientX;sy=ly=t.clientY;st=Date.now()},{passive:true});
+ let lx=0,ly=0;v.addEventListener('touchmove',e=>{const t=e.touches[0];if(t){lx=t.clientX;ly=t.clientY}},{passive:true});
+ const fin=()=>{if(!ok)return;ok=false;const dx=lx-sx,dy=ly-sy;
+  if(Math.abs(dx)<60||Math.abs(dy)>Math.abs(dx)*0.6||Date.now()-st>900)return;const i=ORD.indexOf(S.view),j=i+(dx<0?1:-1);if(j<0||j>=ORD.length)return;go(ORD[j])};
+ v.addEventListener('touchend',e=>{const t=e.changedTouches[0];if(t){lx=t.clientX;ly=t.clientY}fin()},{passive:true});v.addEventListener('touchcancel',fin,{passive:true})})();
 /* 하단바 바닥: 가운데 + 자리를 둥글게 파낸 모양 (화면 폭에 맞춰 다시 그림) */
 function drawBar(){const t=$('#tab');if(!t)return;const w=t.clientWidth,h=t.clientHeight,c=w/2;let sv=t.querySelector('svg.bg');if(!sv){t.insertAdjacentHTML('afterbegin','<svg class="bg" aria-hidden="true"><path/></svg>');sv=t.querySelector('svg.bg')}
  /* 바 윗선은 + 가운데(가로획)보다 살짝 아래 → + 위쪽 절반은 바 밖으로. 바는 + 아래쪽을 둥글게 감쌈 */
