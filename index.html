@@ -48,7 +48,7 @@
 .gacts{display:flex;justify-content:flex-end;gap:8px;padding:8px 18px 18px}.gacts .btn{height:42px;width:104px;flex:0 0 104px;padding:0}
 .abacus{font-size:14px;line-height:1;margin-right:2px}
 .edc{display:grid;grid-template-columns:minmax(0,1fr) 108px;gap:10px;align-items:start;margin-top:4px}
-.edc-nav{display:flex;align-items:center;justify-content:space-between;margin-bottom:4px}.edc-nav span{font-size:14px;color:var(--ink)}
+.edc-nav{display:flex;align-items:center;justify-content:space-between;margin-bottom:4px}.edc-nav span{font-size:14px;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
 .edc-nav button{width:26px;height:26px;border-radius:9px;background:var(--pink);font-size:13px;color:var(--ink);display:inline-flex;align-items:center;justify-content:center}
 .edc-g{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;text-align:center}.edc-g b{font-size:11px;font-weight:400;color:var(--mute);padding:1px 0}.edc-g b.su{color:#d65a5a}.edc-g b.sa{color:#829fb8}
 .dcd{height:25px;border-radius:8px;background:transparent;font-size:12px;color:var(--ink);padding:0;min-width:0}
@@ -178,7 +178,8 @@ textarea.field{height:64px;padding:10px 12px;resize:none}
 .mbody{display:grid;grid-template-columns:120px 1fr;min-height:calc(100vh - 230px);background:#fffcfe;border-top:1px solid var(--line)}
 .mleft{background:linear-gradient(180deg,#f6f0fd,#fbf1f7)}
 .mleft button{display:flex;align-items:center;width:100%;height:52px;padding:0 16px;font-size:15px;font-weight:600}.mleft button.on{background:#fffcfe;color:#7560a5}
-.mleft button.on::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--grad);margin-right:6px;vertical-align:3px}
+.mleft button::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--dc,#c9b6f2);margin-right:7px;opacity:0;transition:opacity .15s}.mleft button.on::before,.mleft button:active::before{opacity:1}
+.mdot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:7px;flex:none}
 .mright{padding:0 16px 24px 18px}
 .mg{display:flex;align-items:center;height:52px;font-size:15px;font-weight:700;border-bottom:1px solid var(--line);scroll-margin-top:8px}
 .mi{display:flex;justify-content:space-between;align-items:center;width:100%;height:46px;padding:0 2px;font-size:14px;text-align:left}.mi i{font-style:normal;color:#c2b6d2}
@@ -263,6 +264,13 @@ history.replaceState({lg:0},'');
 function renderTab(){setTimeout(drawBar);const t=[['home','홈'],['list','내역'],['plus',''],['stat','통계'],['menu','메뉴']];const main=S.view==='entry'?'plus':['home','list','stat','menu'].includes(S.view)?S.view:'menu';
  $('#tab').innerHTML=t.map(([k,n])=>k==='plus'?`<button data-tab="plus" class="${main==='plus'?'on':''}" aria-label="자세히 입력"><span class="plus"><svg viewBox="0 0 24 24" width="24" height="24"><path d="M12 5v14M5 12h14" stroke="#7560a5" stroke-width="2.4" stroke-linecap="round"/></svg></span></button>`:`<button data-tab="${k}" class="${main===k?'on':''}"><svg class="ico" viewBox="0 0 24 24">${TABI[k].replace(/#C/g,main===k?'#8a76ad':'#b5a6c8').replace(/#F/g,main===k?'#d3c4f3':'#fff')}</svg><span class="pl">${n}</span></button>`).join('')}
 $('#tab').onclick=e=>{const b=e.target.closest('[data-tab]');if(!b)return;if(b.dataset.tab==='plus')return entrySheet();go(b.dataset.tab)};
+/* 옆으로 밀어서 탭 이동: 홈 → 내역 → 통계 → 메뉴 (반대로 밀면 앞 탭으로) */
+(()=>{const ORD=['home','list','stat','menu'];let sx=0,sy=0,st=0,ok=false;const v=$('#view');
+ v.addEventListener('touchstart',e=>{const t=e.touches[0];ok=e.touches.length===1&&ORD.includes(S.view)&&!document.querySelector('.sheet,.gd')&&!e.target.closest('input,textarea,select,.chips,.qk,.lmw,.mcal,[data-noswipe]');
+  if(!ok)return;let el=e.target;while(el&&el!==v){if(el.scrollWidth>el.clientWidth+4&&/(auto|scroll)/.test(getComputedStyle(el).overflowX)){ok=false;break}el=el.parentElement}
+  sx=t.clientX;sy=t.clientY;st=Date.now()},{passive:true});
+ v.addEventListener('touchend',e=>{if(!ok)return;ok=false;const t=e.changedTouches[0],dx=t.clientX-sx,dy=t.clientY-sy;
+  if(Math.abs(dx)<70||Math.abs(dy)>Math.abs(dx)*0.6||Date.now()-st>800)return;const i=ORD.indexOf(S.view),j=i+(dx<0?1:-1);if(j<0||j>=ORD.length)return;go(ORD[j])},{passive:true})})();
 /* 하단바 바닥: 가운데 + 자리를 둥글게 파낸 모양 (화면 폭에 맞춰 다시 그림) */
 function drawBar(){const t=$('#tab');if(!t)return;const w=t.clientWidth,h=t.clientHeight,c=w/2;let sv=t.querySelector('svg.bg');if(!sv){t.insertAdjacentHTML('afterbegin','<svg class="bg" aria-hidden="true"><path/></svg>');sv=t.querySelector('svg.bg')}
  /* 바 윗선은 + 가운데(가로획)보다 살짝 아래 → + 위쪽 절반은 바 밖으로. 바는 + 아래쪽을 둥글게 감쌈 */
@@ -493,8 +501,8 @@ BIND.stat=()=>{$('#view').onclick=e=>{const t=e.target;const mv=t.closest('[data
 const MENU=[['기록',[['자세히 입력','plus'],['계산기','calc'],['상세내역 (수정·삭제)','list'],['엑셀로 저장','xlsx']]],['통계',[['월별 통계','stat'],['연별 통계','statY'],['월간 리포트','report']]],['정산',[['1/N 정산하기','settle']]],['관리',[['고정지출','fixed'],['예산 (분류별)','budget'],['적금·예금','savings'],['이 달의 이벤트','events']]],['결제수단',[['계좌·카드','accounts']]],['설정',[['분류 설정','cats'],['홈 위젯 순서','wset'],['홈 화면 (한마디·D-day)','homeset'],['한 달 시작일','pset'],['리포트 알림','repset'],['백업·불러오기','backup'],['사용 안내 다시 보기','guide']]]];
 VIEWS.menu=()=>`<div class="mtop"><b class="mtt">${IC.won}${esc(R('set',{}).title||'나의 가계부')}</b></div>
  <div class="mic"><button data-m="settle"><span style="background:var(--butter)">${IC.split}</span>1/N 정산</button><button data-m="savings"><span style="background:var(--pink)">${IC.sav}</span>적금·예금</button><button data-m="accounts"><span style="background:var(--lav)">${IC.bank}</span>계좌·카드</button><button data-m="homeset"><span style="background:var(--blush)">${IC.fx}</span>D-day 설정</button></div>
- <div class="mbody"><div class="mleft">${MENU.map(([g],i)=>`<button class="${S.menuSec===i?'on':''}" data-sec="${i}">${g}</button>`).join('')}</div>
- <div class="mright">${MENU.map(([g,its],i)=>`<div class="mg" id="sec${i}">${g}</div>${its.map(([n,k])=>`<button class="mi" data-m="${k}"><span>${n}</span><i>›</i></button>`).join('')}`).join('')}</div></div>`;
+ <div class="mbody"><div class="mleft">${MENU.map(([g],i)=>`<button class="${S.menuSec===i?'on':''}" data-sec="${i}" style="--dc:${PAL[i%PAL.length]}">${g}</button>`).join('')}</div>
+ <div class="mright">${MENU.map(([g,its],i)=>`<div class="mg" id="sec${i}"><i class="mdot" style="background:${PAL[i%PAL.length]}"></i>${g}</div>${its.map(([n,k])=>`<button class="mi" data-m="${k}"><span>${n}</span><i>›</i></button>`).join('')}`).join('')}</div></div>`;
 BIND.menu=()=>{$('#view').onclick=e=>{const s=e.target.closest('[data-sec]');if(s){S.menuSec=+s.dataset.sec;document.querySelectorAll('.mleft button').forEach((b,i)=>b.classList.toggle('on',i===S.menuSec));$('#sec'+s.dataset.sec).scrollIntoView({behavior:'smooth',block:'start'});return}
  const sb=e.target.closest('[data-savbox]');if(sb)return go('savings');const m=e.target.closest('[data-m]');if(!m)return;const k=m.dataset.m;if(k==='plus')return entrySheet();if(k==='xlsx')return exportXlsx(S.month);if(k==='statY')return go('stat',{statMode:'year'});if(k==='stat')return go('stat',{statMode:'month'});if(k==='report')return reportSheet(ymAdd(curP(),-1));if(k==='calc')return entrySheet(null,{_calc:1});if(k==='guide')return guide(0);if(k==='savbox')return go('savings');go(k)}};
 const back=t=>`<div class="ph"><button class="back" data-back>‹</button><h2>${t}</h2></div>`;
