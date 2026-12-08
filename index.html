@@ -93,7 +93,7 @@ textarea.field{height:64px;padding:10px 12px;resize:none}
 .mnav{display:flex;align-items:center;justify-content:center;gap:10px;margin:4px 0 10px}
 .mnav button{width:38px;height:34px;border-radius:12px;background:var(--pink);font-size:16px}
 .mnav b{font-size:17px;font-weight:400;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;min-width:120px;text-align:center}
-.row{display:flex;align-items:center;gap:6px;font-size:13px;padding:4px 0}.smrow{cursor:pointer;border-bottom:1px dashed #eee6f6;padding:6px 0}.smrow.off{opacity:.38;text-decoration:line-through}.row b{margin-left:auto;font-weight:400;white-space:nowrap}
+.row{display:flex;align-items:center;gap:6px;font-size:13px;padding:4px 0}.smrow{cursor:pointer;border-bottom:1px dashed #eee6f6;padding:6px 0}.smrow.off{opacity:.38;text-decoration:line-through}.sme{border-bottom:1px dotted #b9a7d8}.sme.bad{color:#d06a8c}.row b{margin-left:auto;font-weight:400;white-space:nowrap}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .mb10{margin-bottom:10px}
 /* 홈 */
@@ -434,7 +434,7 @@ function entrySheet(id,pre){const a=ledger(),old=id&&a.find(x=>x.id===id);const 
 /* ========== 영수증 촬영 · 카드 문자 (가족 앱에서 가져옴) ========== */
 function readReceipt(done,status){const f=document.createElement('input');f.type='file';f.accept='image/*';/* capture 없음: 카메라·사진첩(명세서 캡처) 둘 다 고를 수 있게 */f.onchange=async()=>{const file=f.files[0];if(!file)return;status('사진을 읽는 중이에요… (처음엔 조금 걸려요)');
  try{if(!window.Tesseract)await new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';sc.onload=ok;sc.onerror=no;document.head.append(sc)});
-  const c=await new Promise((ok,no)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{const r=Math.min(2,1800/Math.max(im.width,im.height)),cv=document.createElement('canvas');cv.width=Math.round(im.width*r);cv.height=Math.round(im.height*r);const g=cv.getContext('2d');g.drawImage(im,0,0,cv.width,cv.height);try{const d=g.getImageData(0,0,cv.width,cv.height),p=d.data;for(let i=0;i<p.length;i+=4){let y=0.299*p[i]+0.587*p[i+1]+0.114*p[i+2];y=Math.max(0,Math.min(255,(y-128)*1.5+140));p[i]=p[i+1]=p[i+2]=y}g.putImageData(d,0,0)}catch(_){}URL.revokeObjectURL(u);ok(cv)};im.onerror=no;im.src=u});
+  const c=await new Promise((ok,no)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{const r=im.height>im.width*1.6?Math.min(2,1500/im.width):Math.min(2,1800/Math.max(im.width,im.height)),cv=document.createElement('canvas');cv.width=Math.round(im.width*r);cv.height=Math.round(im.height*r);const g=cv.getContext('2d');g.drawImage(im,0,0,cv.width,cv.height);try{const d=g.getImageData(0,0,cv.width,cv.height),p=d.data;for(let i=0;i<p.length;i+=4){let y=0.299*p[i]+0.587*p[i+1]+0.114*p[i+2];y=Math.max(0,Math.min(255,(y-128)*1.5+140));p[i]=p[i+1]=p[i+2]=y}g.putImageData(d,0,0)}catch(_){}URL.revokeObjectURL(u);ok(cv)};im.onerror=no;im.src=u});
   const r=await Tesseract.recognize(c,'kor+eng'),tx=r.data.text||'';const st=parseStatement(tx);if(st.length>=2){status(st.length+'건을 찾았어요');return smsSheet(st)}done(parseReceipt(tx))}catch(er){status('읽지 못했어요. 인터넷 연결을 확인하거나 직접 입력해 주세요.')}};f.click()}
 function parseReceipt(text){
  /* 글자 인식 오류 보정: 숫자 사이 O→0, l·I→1, 콤마 대신 찍힌 점·공백 */
@@ -486,6 +486,14 @@ function guessMain(t){t=(t||'').toLowerCase();const M=cats().out.main;for(const[
 const CATKEY=[['식비',['마트','편의점','GS25','CU','세븐일레븐','이마트','홈플러스','롯데마트','스타벅스','카페','커피','투썸','이디야','메가','컴포즈','식당','치킨','피자','배달','배민','요기요','쿠팡이츠','베이커리','빵','김밥','한식','분식','맥도날드','버거','롯데리아']],['자동차',['택시','카카오T','버스','지하철','티머니','주유','칼텍스','에너지','오일','하이패스','주차','세차','코레일','KTX','SRT']],['건강',['병원','의원','약국','치과','한의원','정형외과','내과','피부과','헬스','필라테스','요가']],['육아',['아가','키즈','유아','분유','기저귀','유치원','학원','베이비','소아과','토이','장난감']],['고정지출',['통신','KT','SKT','LG유플러스','관리비','보험','어린이집','렌탈','코웨이','세금','국세','지방세']],['취미/문화생활',['넷플릭스','유튜브','왓챠','티빙','디즈니','쿠팡플레이','멜론','CGV','메가박스','롯데시네마','교보','예스24','알라딘','영풍']],['의복/미용',['무신사','지그재그','에이블리','유니클로','자라','미용실','헤어','네일','세탁']],['생활용품',['쿠팡','올리브영','다이소','이케아','11번가','네이버','G마켓','옥션','오늘의집','전기','가스','수도']]];
 /* 명세서에 회사 이름으로 찍히는 곳 → 알아보기 쉬운 이름 */
 const STORE_ALIAS={'우아한형제들':'배달의민족','에프알엘코리아':'유니클로','위대한상상':'요기요','쿠팡이츠서비스':'쿠팡이츠','비바리퍼블리카':'토스','카카오모빌리티':'카카오T'};
+/* 명세서 가게 이름 다듬기: (주)·주식회사 빼고, 앞의 아이콘이 글자로 잘못 읽힌 것(o, ©, 떠 …) 빼고, 회사 이름은 가게 이름으로 */
+function cleanStore(t){t=String(t||'')
+  .replace(/㈜|㈕|\(\s*[주추쥐유]\s*\)|\(\s*[주추쥐]\b|\b[주추쥐]\s*\)|주식\s*회사|유한\s*회사|\(\s*유\s*\)/g,' ')
+  .replace(/^\s*(?:[^가-힣A-Za-z0-9\s]+|[A-Za-z0-9]{1,2}(?=\s))\s*/g,'')
+  .replace(/\s+/g,' ').trim();
+ for(const k in STORE_ALIAS)if(t.replace(/\s/g,'').includes(k))return STORE_ALIAS[k];
+ t=t.replace(/^떠(?=[가-힣]{3,})/,'').replace(/^(?:[A-Za-z0-9]{1,2}\s+)+/,'').trim();
+ return t||'카드 결제'}
 /* 카드 명세서·이용내역 캡처: 가게 금액원 / 26.11.30 이 여러 번 나오는 화면 */
 function parseStatement(text){const now=new Date(),out=[];let cur=null,pend='';
  const fix=x=>x.replace(/(?<=\d)[Oo](?=[\d,])/g,'0').replace(/(?<=\d)[lI|](?=\d)/g,'1').replace(/(\d)\s*[.]\s*(\d{3})(?=\s*[원윈])/g,'$1,$2');
@@ -496,7 +504,7 @@ function parseStatement(text){const now=new Date(),out=[];let cur=null,pend='';
    cur={amt:+am[1].replace(/,/g,''),store:name||pend,date:'',cancel:/취소/.test(l)};pend='';out.push(cur)}
   if(dm){let y=dm[1].length===2?2000+ +dm[1]:+dm[1];const mo=+dm[2],d=+dm[3];if(mo>=1&&mo<=12&&d>=1&&d<=31){const ds=`${y}-${pad(mo)}-${pad(d)}`;if(cur&&!cur.date)cur.date=ds}if(cur&&cur.date)cur=null;return}
   if(!am&&/[가-힣A-Za-z]{2,}/.test(l)&&!/(명세서|이용내역|합계|총액|결제\s*예정|청구)/.test(l)){const t=l.replace(/[^가-힣A-Za-z0-9()&㈜ ]/g,' ').replace(/\s+/g,' ').trim();if(cur&&!cur.date)cur.store=(cur.store+t).slice(0,30);else pend=(pend+t).slice(0,30)}});
- return out.filter(x=>x.date&&x.amt>=100&&!x.cancel).map(x=>{let store=x.store.replace(/㈜|\(주\)|주식회사/g,'').trim()||'카드 결제';const gc=guessCat(x.store);store=STORE_ALIAS[store]||store;return{amt:x.amt,date:x.date,store,main:gc.main,sub:gc.sub,pay:'card'}})}
+ return out.filter(x=>x.date&&x.amt>=100&&!x.cancel).map(x=>{const store=cleanStore(x.store),gc=guessCat(store+' '+x.store);return{amt:x.amt,date:x.date,store,main:gc.main,sub:gc.sub,pay:'card'}})}
 function smsParse(text){const msgs=text.split(/(?=\[Web발신\])|\n\s*\n/).map(x=>x.replace(/\[Web발신\]/g,'').trim()).filter(x=>/원/.test(x)),now=new Date(),out=[];
  msgs.forEach(m=>{let amt=0;for(const a of m.matchAll(/([\d,]{3,12})\s*원/g)){const pre=m.slice(Math.max(0,a.index-8),a.index);if(/(누적|잔액|한도|포인트)/.test(pre))continue;amt=+a[1].replace(/,/g,'');break}if(!amt)return;
   const dm=m.match(/(\d{1,2})\s*[\/.]\s*(\d{1,2})(?!\d)/),tm=m.match(/(\d{1,2}):(\d{2})/);let date=today();if(dm){let y=now.getFullYear();const mo=+dm[1],d=+dm[2];if(mo>=1&&mo<=12&&d>=1&&d<=31){if(new Date(y,mo-1,d)-now>31*864e5)y--;date=`${y}-${pad(mo)}-${pad(d)}`}}
@@ -524,10 +532,11 @@ function smsSheet(pre){const w=document.createElement('div');w.className='sheet'
  w.onclick=async e=>{const t=e.target;if(t===w||t.closest('[data-x]'))return w.remove();
   if(t.closest('[data-pst]')){try{const x=await navigator.clipboard.readText();if(x)w.querySelector('#smT').value=x;else toast('복사한 문자가 없어요')}catch(er){toast('길게 눌러 붙여 넣어 주세요')}return}
   if(t.closest('[data-shot]')){w.remove();return readReceipt(p=>entrySheet(null,{kind:'out',amount:p.amt?String(p.amt):'',date:p.date||today(),item:p.store||'',main:p.main,sub:p.sub||''}),m=>toast(m))}
+  const ed=t.closest('[data-ed]');if(ed){const p=items[+ed.dataset.ed];return askBox({title:'가게 이름 고치기',input:/^[A-Za-z]{1,3}$/.test(p.store)?'':p.store,max:24,ok:'저장',hint:'고치면 분류도 다시 골라 줘요.'},n=>{n=(n||'').trim();if(!n)return;p.store=cleanStore(n);const g=guessCat(n);if(g.main!=='기타'||!p.main){p.main=g.main;p.sub=g.sub}p.off=false;list()})}
   const ix=t.closest('[data-ix]');if(ix){const p=items[+ix.dataset.ix];p.off=!p.off;return list()}
   if(t.closest('[data-go]')){items=items.filter(p=>!p.off);if(items.length){if(items.length===1){const p=items[0];w.remove();return entrySheet(null,{kind:'out',amount:String(p.amt),date:p.date,item:p.store,main:p.main||'',sub:p.sub||'',pay:p.pay||'card'})}const a=ledger();items.forEach(p=>a.push({id:uid(),date:p.date,kind:'out',main:p.main||'생활',sub:p.sub||'',pay:p.pay||'card',item:p.store,amount:String(p.amt)}));setLedger(a);w.remove();toast(items.length+'건을 저장했어요');return render()}
    {const tx=w.querySelector('#smT').value;items=(/\[우준앱\s*장보기\]/.test(tx)?shopParse(tx):smsParse(tx)).filter(x=>!x.cancel)}list()}};
- function list(){const on=items.filter(p=>!p.off).length;w.querySelector('#smR').innerHTML=items.length?(items.length>1?'<div class="t" style="margin-bottom:4px">빼고 싶은 건 눌러서 끄세요.</div>':'')+items.map((p,i)=>`<div class="row smrow${p.off?' off':''}" data-ix="${i}">${p.date.slice(5).replace('-','.')} ${esc(p.store)}<span class="t">${esc(p.main||'')}${p.sub?' · '+esc(p.sub):''}</span><b>${won(p.amt)}</b></div>`).join(''):'<div class="empty">승인 내역을 찾지 못했어요</div>';const g=w.querySelector('[data-go]');if(items.length)g.textContent=on===1?'입력 칸에 넣기':on+'건 저장'}
+ function list(){const on=items.filter(p=>!p.off).length;w.querySelector('#smR').innerHTML=items.length?(items.length>1?'<div class="t" style="margin-bottom:4px">빼고 싶은 건 눌러서 끄고, 가게 이름은 ✎를 눌러 고쳐요.</div>':'')+items.map((p,i)=>`<div class="row smrow${p.off?' off':''}" data-ix="${i}">${p.date.slice(5).replace('-','.')} <span class="sme${/^[A-Za-z0-9]{1,3}$/.test(p.store)?' bad':''}" data-ed="${i}">${esc(p.store)}✎</span><span class="t">${esc(p.main||'')}${p.sub?' · '+esc(p.sub):''}</span><b>${won(p.amt)}</b></div>`).join(''):'<div class="empty">승인 내역을 찾지 못했어요</div>';const g=w.querySelector('[data-go]');if(items.length)g.textContent=on===1?'입력 칸에 넣기':on+'건 저장'}
  if(pre){w.querySelector('#smT').style.display='none';w.querySelectorAll('[data-pst],[data-shot]').forEach(b=>b.style.display='none');w.querySelector('.box>.t').textContent='사진에서 읽은 내역이에요. 금액·날짜를 확인하고 저장해 주세요.';[...w.querySelectorAll('.box>.t')].slice(1).forEach(x=>x.style.display='none');list()}}
 
 /* ========== 내역 ========== */
@@ -771,7 +780,7 @@ BIND.cats=()=>{bindBack();const keepY=()=>{const v=$('#view'),y=v.scrollTop;rend
 /* 우리 테마 확인 창: 입력칸·힌트·다시 안 보기 */
 function askBox(o,cb){const sk=o.skip&&R('set',{})['noAsk_'+o.skip];if(sk){cb();return}
  const w=document.createElement('div');w.className='sheet center askb';document.body.append(w);
- w.innerHTML=`<div class="box"><h3>${esc(o.title)}</h3>${o.input!=null?`<input class="field" id="abI" maxlength="12" value="${esc(o.input)}">`:''}${o.hint?`<div class="abh">${esc(o.hint)}</div>`:''}
+ w.innerHTML=`<div class="box"><h3>${esc(o.title)}</h3>${o.input!=null?`<input class="field" id="abI" maxlength="${o.max||12}" value="${esc(o.input)}">`:''}${o.hint?`<div class="abh">${esc(o.hint)}</div>`:''}
   ${o.skip?`<label class="abk"><input type="checkbox" id="abS"><i></i>다시 보지 않기</label>`:''}<div class="acts"><button class="btn pale" data-x>취소</button><button class="btn ${o.danger?'g4':''}" data-ok>${esc(o.ok||'확인')}</button></div></div>`;
  const inp=w.querySelector('#abI');if(inp)setTimeout(()=>{inp.focus();inp.select()},60);
  {const vv=window.visualViewport;if(vv){const fit=()=>{w.style.height=vv.height+'px';w.style.top=vv.offsetTop+'px';w.style.bottom='auto'};fit();vv.addEventListener('resize',fit);vv.addEventListener('scroll',fit);const rm=w.remove.bind(w);w.remove=()=>{vv.removeEventListener('resize',fit);vv.removeEventListener('scroll',fit);rm()}}}
