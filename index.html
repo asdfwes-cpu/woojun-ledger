@@ -179,6 +179,10 @@ textarea.field{height:64px;padding:10px 12px;resize:none}
 .cseg{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:#f1eaf9;border-radius:13px;padding:3px}.cseg button{height:34px;border-radius:10px;font-size:13.5px;color:#8a7aa3}.cseg button.on{background:#fff;color:var(--ink);box-shadow:0 1px 4px rgba(120,90,170,.12)}
 .askb .box h3{text-align:center;margin-bottom:12px;font-size:16px}.askb .abh{font-size:12.5px;color:#857a96;line-height:1.55;margin-top:10px;background:#faf6fe;border-radius:12px;padding:9px 11px}.askb .field{text-align:center}
 .abk{display:flex;align-items:center;gap:7px;margin-top:12px;font-size:12.5px;color:#857a96}.abk input{position:absolute;opacity:0;pointer-events:none}.abk i{width:18px;height:18px;border-radius:6px;border:1.5px solid #d9cbe9;background:#fff;display:inline-flex;align-items:center;justify-content:center}.abk input:checked+i{background:#b9a3ec;border-color:#b9a3ec}.abk input:checked+i::after{content:'✓';color:#fff;font-size:11px;font-style:normal}
+.byt{font-style:normal;font-size:10.5px;margin-left:5px;padding:1px 6px;border-radius:7px}
+.vbar{position:fixed;left:50%;top:calc(10px + env(safe-area-inset-top));transform:translateX(-50%);z-index:400;display:flex;align-items:center;gap:10px;padding:8px 8px 8px 16px;border-radius:20px;background:#fff;box-shadow:0 6px 20px rgba(120,90,170,.22);font-size:13px;white-space:nowrap}.vbar .btn{height:30px;font-size:12.5px;border-radius:12px}
+.nst{font-size:12.5px;color:#8a76ad;background:#fbf7fe;border-radius:12px;padding:9px 11px;margin:4px 0 8px;line-height:1.5}
+.shst{display:flex;align-items:center;gap:8px;font-size:13px;margin:4px 0 10px}.shst i{width:9px;height:9px;border-radius:50%;background:#d6cce3}.shst i.on{background:#7fcfae}.shst i.err{background:#ee86b2}
 .ctool{display:flex;justify-content:flex-end;gap:6px;margin:-2px 0 6px}.ctool .btn{min-width:52px}.ctool .btn.on{background:var(--pink)}
 .cbody .crow{display:flex;align-items:center;gap:6px;flex-wrap:wrap;border-top:1px solid #f6f0f9;padding-top:10px;min-height:40px}.cbody .crow:first-child{border-top:0;padding-top:4px}.cbody .crow .cmn{font-weight:600;font-size:15px;margin-right:2px}.cbody .crow .chip.cmain{height:28px;padding:0 10px;font-size:11.5px}
 .cchips{padding:4px 0 10px}
@@ -226,7 +230,7 @@ textarea.field{height:64px;padding:10px 12px;resize:none}
 <script>
 'use strict';
 /* ========== 저장 ========== */
-const P='lg_',R=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(P+k));return v==null?d:v}catch(e){return d}},W=(k,v)=>localStorage.setItem(P+k,JSON.stringify(v));
+const P='lg_',R=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(P+k));return v==null?d:v}catch(e){return d}},W=(k,v)=>{localStorage.setItem(P+k,JSON.stringify(v));try{window.__lgKick&&__lgKick(k)}catch(e){}};
 const $=s=>document.querySelector(s),esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pad=n=>String(n).padStart(2,'0'),ymd=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`,today=()=>ymd(new Date()),ymOf=d=>d.slice(0,7);
 const ymAdd=(ym,n)=>{let[y,m]=ym.split('-').map(Number);m+=n;y+=Math.floor((m-1)/12);m=((m-1)%12+12)%12+1;return `${y}-${pad(m)}`},ymDiff=(a,b)=>{const[ay,am]=a.split('-').map(Number),[by,bm]=b.split('-').map(Number);return(by-ay)*12+bm-am};
@@ -315,12 +319,12 @@ const fxEnd=f=>f.inst?ymAdd(f.start,f.inst-1):(f.end||'');
 const fxTag=(f,ym)=>{if(!f)return '';if(f.inst){const n=ymDiff(f.start,ym)+1;return n>=1&&n<=f.inst?`할부 ${n}/${f.inst}`:''}return f.end?`~${f.end.replace('-','.')}`:''};
 function autoFixed(){const fx=fixedL();if(!fx.length)return;const t=today(),tym=ymOf(t),a=ledger();let ch=0,chf=0;
  fx.forEach(f=>{f.done=f.done||[];const end=fxEnd(f);for(let ym=f.start,g=0;g<120&&ym<=tym&&(!end||ym<=end);g++,ym=ymAdd(ym,1)){if(f.done.includes(ym))continue;const dim=new Date(+ym.slice(0,4),+ym.slice(5),0).getDate(),date=`${ym}-${pad(Math.min(f.day,dim))}`;if(date>t)continue;
-  a.push({id:uid(),date,kind:'out',main:'고정지출',sub:f.sub||'',pay:f.pay,payId:f.payId||'',item:f.name,amount:String(f.amount),fixed:f.id});f.done.push(ym);ch=chf=1}});
+  a.push({id:'fx_'+f.id+'_'+ym,date,kind:'out',main:'고정지출',sub:f.sub||'',pay:f.pay,payId:f.payId||'',item:f.name,amount:String(f.amount),fixed:f.id});f.done.push(ym);ch=chf=1}});
  if(ch)setLedger(a);if(chf)W('fixed',fx)}
 
 /* ========== 공용 조각 ========== */
 const itemRow=(x,opt={})=>{const f=x.fixed&&fixedL().find(y=>y.id===x.fixed),tg=fxTag(f,ymOf(x.date||''));const cls=x.kind==='out'?(x.pay==='voucher'?'c-vou':'c-out'):'c-'+x.kind;
- return `<div class="it" data-id="${x.id}"><span class="nm">${esc(x.item||x.sub||x.main)}${tg?`<em class="inst">${esc(tg)}</em>`:''}${x.settle?'<em class="inst" style="background:var(--pale);color:#8a76ad">1/N</em>':''}</span><i class="ld"></i><b class="${cls}">${x.kind==='out'?'-':x.kind==='in'?'+':''}${won(x.amount)}</b><span class="sm"><em class="tag ${x.kind}">${KINDS[x.kind]}</em>${esc(x.main||'')}${x.sub?' › '+esc(x.sub):''}${x.kind==='out'?' · '+esc(payName(x)):''}${opt.date?' · '+x.date.slice(5).replace('-','.'):''}<span class="ea"><button class="btn xs pale" data-ed>수정</button><button class="btn xs pink" data-dl>삭제</button></span></span></div>`};
+ return `<div class="it" data-id="${x.id}"><span class="nm">${esc(x.item||x.sub||x.main)}${tg?`<em class="inst">${esc(tg)}</em>`:''}${x.settle?'<em class="inst" style="background:var(--pale);color:#8a76ad">1/N</em>':''}</span><i class="ld"></i><b class="${cls}">${x.kind==='out'?'-':x.kind==='in'?'+':''}${won(x.amount)}</b><span class="sm"><em class="tag ${x.kind}">${KINDS[x.kind]}</em>${esc(x.main||'')}${x.sub?' › '+esc(x.sub):''}${x.kind==='out'?' · '+esc(payName(x)):''}${opt.date?' · '+x.date.slice(5).replace('-','.'):''}${x.by&&R('sync',{}).url?`<em class="byt" style="${byCol(x.by)}">${esc(x.by)}</em>`:''}<span class="ea"><button class="btn xs pale" data-ed>수정</button><button class="btn xs pink" data-dl>삭제</button></span></span></div>`};
 const dayGroups=rows=>{let last='',h='';rows.forEach(x=>{if(x.date!==last){const dr=rows.filter(z=>z.date===x.date),t=totals(dr),d=new Date(x.date+'T12:00');h+=`<div class="dayh"><span>${d.getMonth()+1}월 ${d.getDate()}일 <small>${WD[d.getDay()]}요일</small></span><span class="tt">${t.in?`<i class="c-in">+${won(t.in)}</i>`:''}${t.sav?`<i class="c-sav">${won(t.sav)}</i>`:''}${t.out+t.vou?`<i class="c-out">-${won(t.out+t.vou)}</i>`:''}</span></div>`;last=x.date}h+=itemRow(x)});return h};
 const sortD=a=>a.slice().sort((p,q)=>q.date.localeCompare(p.date)||String(q.id).localeCompare(String(p.id)));
 function donut(list,total,pal,label){const R2=44,C=2*Math.PI*R2;let off=0;const seg=list.map(([n,v],i)=>{const l=total?v/total*C:0,s=`<circle cx="60" cy="60" r="${R2}" fill="none" stroke="${pal[i%pal.length]}" stroke-width="18" stroke-dasharray="${l} ${C-l}" stroke-dashoffset="${-off}" transform="rotate(-90 60 60)"/>`;off+=l;return s}).join('');
@@ -526,7 +530,7 @@ function yearView(){const Y=S.month.slice(0,4),yr=ledger().filter(x=>(x.date||''
 BIND.stat=()=>{$('#view').onclick=e=>{const t=e.target;const mv=t.closest('[data-mv]');if(mv){S.month=ymAdd(S.month,+mv.dataset.mv);return render()}const sm=t.closest('[data-sm]');if(sm){S.statMode=sm.dataset.sm;return render()}if(t.closest('[data-rep]'))return reportSheet(S.month);if(t.closest('[data-xly]'))return exportXlsx(S.month.slice(0,4))}};
 
 /* ========== 메뉴 ========== */
-const MENU=[['기록',[['내역입력','plus'],['상세내역 (수정·삭제)','list'],['엑셀로 저장','xlsx']]],['통계',[['월별 통계','stat'],['연별 통계','statY'],['월간 리포트','report']]],['정산',[['1/N 정산하기','settle']]],['관리',[['고정지출','fixed'],['예산 (분류별)','budget'],['적금·예금','savings'],['이 달의 이벤트','events']]],['결제수단',[['계좌·카드','accounts']]],['설정',[['분류 설정','cats'],['홈 위젯 순서','wset'],['홈 화면 (한마디·D-day)','homeset'],['한 달 시작일','pset'],['리포트 알림','repset'],['백업·불러오기','backup'],['사용 안내 다시 보기','guide']]]];
+const MENU=[['기록',[['내역입력','plus'],['상세내역 (수정·삭제)','list'],['엑셀로 저장','xlsx']]],['통계',[['월별 통계','stat'],['연별 통계','statY'],['월간 리포트','report']]],['정산',[['1/N 정산하기','settle']]],['관리',[['고정지출','fixed'],['예산 (분류별)','budget'],['적금·예금','savings'],['이 달의 이벤트','events']]],['결제수단',[['계좌·카드','accounts']]],['설정',[['함께 쓰기 (공용 가계부)','share'],['분류 설정','cats'],['홈 위젯 순서','wset'],['홈 화면 (한마디·D-day)','homeset'],['한 달 시작일','pset'],['알림 설정','repset'],['백업·불러오기','backup'],['사용 안내 다시 보기','guide']]]];
 VIEWS.menu=()=>`<div class="mtop"><b class="mtt">${IC.won}${esc(R('set',{}).title||'나의 가계부')}</b></div>
  <div class="mic"><button data-m="settle"><span style="background:var(--butter)">${IC.split}</span>1/N 정산</button><button data-m="savings"><span style="background:var(--pink)">${IC.sav}</span>적금·예금</button><button data-m="accounts"><span style="background:var(--lav)">${IC.bank}</span>계좌·카드</button><button data-m="homeset"><span style="background:var(--blush)">${IC.fx}</span>D-day 설정</button><button data-m="cats"><span style="background:var(--pale)">${IC.cat}</span>분류 설정</button></div>
  <div class="mbody"><div class="mleft">${MENU.map(([g],i)=>`<button class="${S.menuSec===i?'on':''}" data-sec="${i}" style="--dc:${PAL[i%PAL.length]}">${g}</button>`).join('')}</div>
@@ -736,6 +740,56 @@ function askBox(o,cb){const sk=o.skip&&R('set',{})['noAsk_'+o.skip];if(sk){cb();
  if(inp)inp.onkeydown=e=>{if(e.key==='Enter')ok()};
  w.onclick=e=>{if(e.target===w||e.target.closest('[data-x]'))return w.remove();if(e.target.closest('[data-ok]'))ok()}}
 
+
+/* ========== 함께 쓰기: Cloudflare Worker 서버와 동기화 ========== */
+const SYNC_DOCS=['cats','fixed','budgets','budgetDefault','events','savings','accounts','cards','friends','settles','ddays'];
+const syncH=o=>{const c={...o};delete c.u;delete c.by;return JSON.stringify(c)};
+let syncBusy=false,syncAgain=false,syncT=0,syncApplying=false,syncErr='';
+window.__lgKick=k=>{if(syncApplying)return;const c=R('sync',{});if(!c.url)return;if(k!=='ledger'&&!SYNC_DOCS.includes(k))return;clearTimeout(syncT);syncT=setTimeout(()=>syncNow(),1200)};
+async function syncNow(manual){const c=R('sync',{});if(!c.url||!c.key)return false;if(syncBusy){syncAgain=true;return false}syncBusy=true;
+ try{const base=R('syncBase',{rows:{},docs:{}}),first=!c.done,now=Date.now();
+  let L=ledger(),fix=0;L.forEach(x=>{if(!x.id){x.id=uid();fix=1}});if(fix)localStorage.setItem(P+'ledger',JSON.stringify(L));
+  const ids=new Set(L.map(x=>x.id)),rows=[],sent={},sentD={};
+  L.forEach(x=>{const h=syncH(x);if(base.rows[x.id]!==h){rows.push({...x,by:x.by||c.who||'',u:now});sent[x.id]=h}});
+  Object.keys(base.rows).forEach(id=>{if(!ids.has(id)){rows.push({id,del:1,u:now});sent[id]='DEL'}});
+  const docs=[];SYNC_DOCS.forEach(k=>{const raw=localStorage.getItem(P+k);if(raw==null)return;if(base.docs[k]!==raw){docs.push({k,v:JSON.parse(raw),u:first?0:now});sentD[k]=raw}});
+  const res=await fetch(c.url.replace(/\/+$/,'')+'/sync',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({key:c.key,who:c.who||'',since:first?0:(c.since||0),rows,docs})});
+  const o=await res.json().catch(()=>({}));if(!res.ok||!o.ok)throw new Error(o.error||('서버 응답 '+res.status));
+  /* 받은 것 합치기: 보내는 사이 이 폰에서 또 고친 기록은 건드리지 않고 다음 번에 보냄 */
+  const nb=R('syncBase',{rows:{},docs:{}}),cur=ledger(),map=new Map(cur.map(x=>[x.id,x]));let busy=false;
+  const meW=c.who||'',newOthers=(o.rows||[]).filter(r=>!r.del&&!map.has(r.id)&&r.by&&r.by!==meW&&!String(r.id).startsWith('fx_')&&!first);
+  (o.rows||[]).forEach(r=>{const loc=map.get(r.id);
+   if(loc){const lh=syncH(loc);if(lh!==nb.rows[r.id]&&lh!==sent[r.id]){busy=true;return}}
+   else if(!r.del&&(nb.rows[r.id]!==undefined||(sent[r.id]&&sent[r.id]!=='DEL'))){busy=true;return}
+   if(r.del){map.delete(r.id);delete nb.rows[r.id]}else{const x={...r};delete x.u;map.set(r.id,x);nb.rows[r.id]=syncH(x)}});
+  syncApplying=true;
+  localStorage.setItem(P+'ledger',JSON.stringify([...map.values()]));
+  Object.entries(o.docs||{}).forEach(([k,d])=>{if(!SYNC_DOCS.includes(k))return;const loc=localStorage.getItem(P+k);if(loc!=null&&loc!==nb.docs[k]&&loc!==sentD[k]){busy=true;return}const raw=JSON.stringify(d.v);localStorage.setItem(P+k,raw);nb.docs[k]=raw});
+  syncApplying=false;if(busy)syncAgain=true;
+  {/* 처음 합칠 때 같은 달 고정지출이 두 번 생긴 경우 하나만 남김 */const all=ledger(),seen={},dup=[];all.forEach(x=>{if(!x.fixed)return;const k=x.fixed+'|'+String(x.date||'').slice(0,7);if(seen[k]){const keep=String(x.id).startsWith('fx_')?x:seen[k];dup.push(keep===x?seen[k].id:x.id);seen[k]=keep}else seen[k]=x});if(dup.length){localStorage.setItem(P+'ledger',JSON.stringify(all.filter(x=>!dup.includes(x.id))));syncAgain=true}}
+  localStorage.setItem(P+'syncBase',JSON.stringify(nb));localStorage.setItem(P+'sync',JSON.stringify({...R('sync',{}),done:1,last:Date.now(),since:(o.at||now)-120000}));syncErr='';
+  if((o.rows||[]).length||Object.keys(o.docs||{}).length){if(!document.querySelector('.sheet,.gd')&&S.view!=='entry'){const v=$('#view'),y=v?v.scrollTop:0;render();if(v)v.scrollTop=y}}else if(S.view==='share')render();
+  if(newOthers.length&&!R('pushOn',0)&&R('set',{}).nRec!==false){const f=newOthers[0];localNotify(newOthers.length===1?`${f.by}님이 적었어요`:`${f.by}님이 ${newOthers.length}건을 적었어요`,newOthers.length===1?`${f.item||f.sub||f.main||''} ${won(f.amount)}`:`합계 ${won(newOthers.reduce((a,x)=>a+num(x.amount),0))}`)}
+  if(manual)toast(`함께 쓰기 맞춤 완료 · 기록 ${ledger().length}건`);return true}
+ catch(e){syncApplying=false;syncErr=String(e.message||e);if(manual)toast('동기화 실패: '+syncErr);if(S.view==='share')render();return false}
+ finally{syncBusy=false;if(syncAgain){syncAgain=false;setTimeout(()=>syncNow(),800)}}}
+setInterval(()=>{if(document.visibilityState==='visible'&&R('sync',{}).url)syncNow()},20000);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&R('sync',{}).url)syncNow()});
+setTimeout(()=>{if(R('sync',{}).url)syncNow()},1500);
+VIEWS.share=()=>{const c=R('sync',{}),on=!!c.url,t=c.last?new Date(c.last):null;return `<div class="page">${back('함께 쓰기')}
+ <div class="card mb10"><div class="wh">공용 가계부</div><div class="t">가족이 각자 폰에서 같은 가계부를 같이 써요. 우리 가족 전용 서버(Cloudflare, 무료) 주소와 비밀번호를 똑같이 넣으면 기록·분류·고정지출·예산이 서로 맞춰져요. 앱을 열 때와 쓰는 동안 20초마다, 기록을 고치면 바로 맞춰요.</div>
+ <div class="shst"><i class="${on?(syncErr?'err':'on'):''}"></i>${on?(syncErr?'연결 문제: '+esc(syncErr):`연결됨${t?` · 마지막 맞춤 ${t.getMonth()+1}/${t.getDate()} ${pad(t.getHours())}:${pad(t.getMinutes())}`:''}`):'아직 연결 안 됨'}</div>
+ <span class="lbl">서버 주소</span><input class="field" id="shU" value="${esc(c.url||'')}" placeholder="https://ledger.○○○.workers.dev" autocapitalize="off" autocorrect="off">
+ <span class="lbl">비밀번호</span><input class="field" id="shK" type="password" value="${esc(c.key||'')}" placeholder="서버에 정한 비밀번호">
+ <span class="lbl">내 이름 <small class="t">기록 옆에 누가 적었는지 보여요</small></span><input class="field" id="shW" maxlength="6" value="${esc(c.who||'')}" placeholder="예: 엄마">
+ <div class="acts">${on?'<button class="btn pale" data-off>연결 끊기</button><button class="btn pale" data-now>지금 맞추기</button>':''}<button class="btn" data-on>${on?'저장':'연결하기'}</button></div></div>
+ <div class="card"><div class="wh">처음 연결할 때</div><div class="t">이 폰에 있던 기록은 서버 기록과 합쳐져요(지워지지 않아요). 분류·고정지출·예산 같은 설정은 서버에 이미 있으면 서버 것을 따라가요. 연결 끊기를 해도 이 폰의 기록은 그대로 남아요.</div></div></div>`};
+BIND.share=()=>{bindBack();$('#view').onclick=async e=>{const t=e.target;
+ if(t.closest('[data-on]')){const url=$('#shU').value.trim(),key=$('#shK').value.trim(),who=$('#shW').value.trim();if(!/^https:\/\//.test(url))return toast('https:// 로 시작하는 서버 주소를 넣어 주세요');if(!key)return toast('비밀번호를 넣어 주세요');
+  const old=R('sync',{}),same=old.url===url&&old.key===key;W('sync',{...(same?old:{}),url,key,who});if(!same)W('syncBase',{rows:{},docs:{}});toast('서버에 연결하는 중…');const ok=await syncNow(true);if(ok)pushSync();if(!ok&&!same){}render();return}
+ if(t.closest('[data-now]')){await syncNow(true);return render()}
+ if(t.closest('[data-off]')){if(!confirm('함께 쓰기 연결을 끊을까요?\n이 폰의 기록은 그대로 남아요.'))return;localStorage.removeItem(P+'sync');localStorage.removeItem(P+'syncBase');syncErr='';toast('연결을 끊었어요');render()}}};
+
 /* ========== 홈 설정 (한마디·D-day) ========== */
 VIEWS.homeset=()=>{const s=R('set',{}),D=R('ddays',[]);return `<div class="page">${back('홈 화면')}<div class="card mb10"><span class="lbl" style="margin-top:0">앱 이름</span><input class="field" id="hsT" value="${esc(s.title||'')}" placeholder="나의 가계부"><span class="lbl">오늘 한마디</span><input class="field" id="hsQ" value="${esc(s.quote||'')}" placeholder="오늘도 차곡차곡, 작은 돈이 모여 큰 돈"><button class="btn" style="width:100%;margin-top:10px" data-save>저장</button></div>
  <div class="card"><div class="wh">D-day</div>${D.map((d,i)=>`<div class="row">${esc(d.name)}<span class="t">${d.date.replace(/-/g,'.')}</span><b><button class="btn sm pale" data-dd="${i}">삭제</button></b></div>`).join('')||'<div class="empty">월급날·여행처럼 기다리는 날을 넣어 보세요</div>'}
@@ -757,8 +811,44 @@ VIEWS.pset=()=>{const sd=sday();return `<div class="page">${back('한 달 시작
 BIND.pset=()=>{bindBack();const set=d=>{d=Math.min(28,Math.max(1,parseInt(d,10)||1));W('set',{...R('set',{}),startDay:d});S.month=curP();toast(`한 달을 ${d}일부터 시작해요`);render()};$('#view').onclick=e=>{const b=e.target.closest('[data-sd]');if(b)return set(b.dataset.sd);if(e.target.closest('[data-sdok]'))set($('#sdN').value)}};
 
 /* ========== 리포트 ========== */
-VIEWS.repset=()=>{const s=R('set',{});return `<div class="page">${back('리포트 알림')}<div class="card"><div class="tg"><span>매달 1일, 지난달 리포트 볼지 물어보기</span><button class="sw${s.repAsk!==false?' on':''}" data-k="repAsk"></button></div><div class="tg"><span>리포트를 엑셀로 저장할지도 물어보기</span><button class="sw${s.repXl!==false?' on':''}" data-k="repXl"></button></div><div class="t" style="margin-top:6px">앱을 그달 처음 열 때 물어봐요.</div></div></div>`};
-BIND.repset=()=>{bindBack();$('#view').onclick=e=>{const k=e.target.closest('[data-k]');if(!k)return;const s=R('set',{});s[k.dataset.k]=!(s[k.dataset.k]!==false);W('set',s);render()}};
+VIEWS.repset=()=>{const s=R('set',{}),perm=typeof Notification==='undefined'?'none':Notification.permission,sh=!!R('sync',{}).url,po=R('pushOn',0);
+ const tg=(k,t,d)=>`<div class="tg"><span>${t}${d?`<br><small class="t">${d}</small>`:''}</span><button class="sw${s[k]!==false?' on':''}" data-k="${k}"></button></div>`;
+ return `<div class="page">${back('알림 설정')}
+ <div class="card mb10"><div class="wh">휴대폰 알림</div>
+  <div class="nst">${perm==='none'?'이 폰(브라우저)은 알림을 지원하지 않아요. 아이폰은 홈 화면에 추가한 가계부에서 켤 수 있어요(iOS 16.4 이상).':perm==='granted'?(sh?(po?'✓ 알림이 켜져 있어요. 앱을 닫아 둬도 알림이 와요.':'알림은 허용됐어요. 함께 쓰기 서버에 등록하는 중이에요.'):'✓ 알림이 허용됐어요. 앱을 열 때 알려 드려요. 함께 쓰기를 연결하면 앱을 닫아 둬도 와요.'):perm==='denied'?'알림이 막혀 있어요. 휴대폰 설정 › 앱(또는 사파리) › 알림에서 허용해 주세요.':'아래 버튼을 눌러 알림을 허용해 주세요.'}</div>
+  ${perm==='default'?'<button class="btn" style="width:100%;margin-bottom:6px" data-perm>알림 허용하기</button>':''}
+  ${tg('nRec','함께 쓰기 기록 알림','가족이 기록을 올리면 "아빠님이 커피 4,500원을 적었어요"')}
+  ${tg('nRep','월간 리포트 도착 알림','매달 1일, 지난달 수입·지출 정리')}
+  ${tg('nDue','이벤트·고정지출 하루 전 알림','내일 나갈 돈이 있으면 전날 아침에')}
+  ${perm==='granted'?'<button class="btn pale" style="width:100%;margin-top:4px" data-ntest>테스트 알림 보내기</button>':''}</div>
+ <div class="card"><div class="wh">앱 열 때</div>${tg('repAsk','매달 1일, 지난달 리포트 볼지 물어보기')}${tg('repXl','리포트를 엑셀로 저장할지도 물어보기')}<div class="t" style="margin-top:6px">앱을 그달 처음 열 때 물어봐요.</div></div></div>`};
+BIND.repset=()=>{bindBack();$('#view').onclick=async e=>{const t=e.target;
+ if(t.closest('[data-perm]')){try{await Notification.requestPermission()}catch(x){}await pushSync();return render()}
+ if(t.closest('[data-ntest]')){const c=R('sync',{});if(R('pushOn',0)&&c.url){try{const o=await syncPost('/test',{endpoint:R('pushEp','')});toast(o.ok?'테스트 알림을 보냈어요':'보내지 못했어요 ('+(o.error||o.status)+')')}catch(x){toast('보내지 못했어요')}}else localNotify('알림 테스트','가계부 알림이 잘 와요 🙂');return}
+ const k=t.closest('[data-k]');if(!k)return;const s=R('set',{});s[k.dataset.k]=!(s[k.dataset.k]!==false);W('set',s);pushSync();render()}};
+/* ---------- 알림 도우미 ---------- */
+async function localNotify(title,body){try{if(typeof Notification!=='undefined'&&Notification.permission==='granted'&&navigator.serviceWorker){const reg=await navigator.serviceWorker.getRegistration();if(reg){await reg.showNotification(title,{body,icon:'icon-512.png',tag:title});return}}}catch(e){}toast(title+(body?' · '+body:''))}
+async function syncPost(path,o){const c=R('sync',{});const r=await fetch(c.url.replace(/\/+$/,'')+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({key:c.key,...o})});return r.json()}
+const b64ToU8=s=>{s=s.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';return Uint8Array.from(atob(s),c=>c.charCodeAt(0))};
+async function pushSync(){const c=R('sync',{});try{if(!c.url||typeof Notification==='undefined'||Notification.permission!=='granted'||!('PushManager' in window)||!navigator.serviceWorker)return;
+ const reg=await navigator.serviceWorker.ready;let sub=await reg.pushManager.getSubscription();
+ if(!sub){const v=await syncPost('/vapid',{});if(!v.pub)return;sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64ToU8(v.pub)})}
+ const s=R('set',{}),o=await syncPost('/subscribe',{who:c.who||'',sub:sub.toJSON(),prefs:{rec:s.nRec!==false,rep:s.nRep!==false,due:s.nDue!==false}});
+ if(o.ok){W('pushOn',1);W('pushEp',sub.endpoint)}}catch(e){}}
+/* 앱 열 때: 서버 알림을 못 쓰는 폰은 내일 나갈 돈을 여기서 알려 줌 (하루 한 번) */
+function localDue(){const s=R('set',{});if(s.nDue===false||R('pushOn',0))return;const d=new Date();d.setDate(d.getDate()+1);const T=`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;if(R('dueShown','')===T)return;
+ const it=[];R('events',[]).forEach(e=>{if(e.date===T)it.push(`${e.title||'이벤트'}${num(e.amount)?' '+won(e.amount):''}`)});
+ const tym=T.slice(0,7),dim=new Date(+tym.slice(0,4),+tym.slice(5),0).getDate();fixedL().forEach(f=>{const end=fxEnd(f);if(!f.day||(f.start&&tym<f.start)||(end&&tym>end))return;if(Math.min(+f.day,dim)===+T.slice(8))it.push(`${f.name||'고정지출'} ${won(f.amount)}`)});
+ W('dueShown',T);if(it.length)localNotify('내일 나갈 돈이 있어요',it.join(' · '))}
+/* 적은 사람 이름표 색: 수입(보라)·지출(분홍)과 겹치지 않는 색을 이름마다 고정 */
+function byCol(n){const P2=[['#e2f5ec','#2f8a67'],['#e5effb','#3a6fb3'],['#fff0e1','#bb6a28'],['#fbf4d4','#9a7b12'],['#eef0f4','#5b6478']];let h=0;for(const ch of String(n))h=(h*31+ch.charCodeAt(0))>>>0;const c=R('sync',{}),i=n===c.who?0:1+h%(P2.length-1);return `background:${P2[i][0]};color:${P2[i][1]}`}
+/* 새 버전 알림: 서버의 가계부 파일이 바뀌면 위에 띄움 */
+let verTag='';async function verCheck(){if(location.protocol!=='https:')return;try{const r=await fetch(location.pathname,{method:'HEAD',cache:'no-store'});const t=r.headers.get('etag')||r.headers.get('last-modified')||'';if(!t)return;if(!verTag){verTag=t;return}if(t!==verTag&&!document.querySelector('.vbar')){const b=document.createElement('div');b.className='vbar';b.innerHTML='✨ 새 버전이 나왔어요<button class="btn" data-up>업데이트</button><button class="btn pale" data-later>나중에</button>';document.body.append(b);b.onclick=e=>{if(e.target.closest('[data-up]'))location.reload();if(e.target.closest('[data-later]')){verTag=t;b.remove()}}}}catch(e){}}
+verCheck();setInterval(verCheck,30*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)verCheck()});
+/* 알림을 눌러 열었을 때: 리포트 바로 보기 */
+function openFromUrl(u){try{const q=new URL(u,location.href).searchParams.get('report');if(q&&/^\d{4}-\d{2}$/.test(q))setTimeout(()=>reportSheet(q),600)}catch(e){}}
+openFromUrl(location.href);if(navigator.serviceWorker)navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.open)openFromUrl(e.data.open)});
+setTimeout(()=>{localDue();pushSync()},2500);
 function reportSheet(ym){const rows=monthRows(ym),T=totals(rows),P=totals(monthRows(ymAdd(ym,-1))),cl=sumBy(rows.filter(x=>x.kind==='out'&&x.pay!=='voucher'),x=>x.main).slice(0,5),big=rows.filter(x=>x.kind==='out').sort((a,b)=>num(b.amount)-num(a.amount)).slice(0,3);
  const diff=(a,b)=>{const d=a-b;return d?`<span class="${d>0?'c-out':'c-in'}" style="font-size:11px">${d>0?'▲':'▼'}${man(Math.abs(d))}</span>`:''};
  const w=document.createElement('div');w.className='sheet center';document.body.append(w);
