@@ -184,6 +184,7 @@ textarea.field{height:64px;padding:10px 12px;resize:none}
 .vbar{position:fixed;left:50%;top:calc(10px + env(safe-area-inset-top));transform:translateX(-50%);z-index:400;display:flex;align-items:center;gap:10px;padding:8px 8px 8px 16px;border-radius:20px;background:#fff;box-shadow:0 6px 20px rgba(120,90,170,.22);font-size:13px;white-space:nowrap}.vbar .btn{height:30px;font-size:12.5px;border-radius:12px}
 .nst{font-size:12.5px;color:#8a76ad;background:#fbf7fe;border-radius:12px;padding:9px 11px;margin:4px 0 8px;line-height:1.5}
 .shst{display:flex;align-items:center;gap:8px;font-size:13px;margin:4px 0 10px}.shst i{width:9px;height:9px;border-radius:50%;background:#d6cce3}.shst i.on{background:#7fcfae}.shst i.err{background:#ee86b2}
+.catup .cu-l{font-size:12px;color:#9a8fb0;margin:4px 2px 6px}.catup .cu-chips{display:flex;flex-wrap:wrap;gap:5px;max-height:120px;overflow:auto}.catup .cu-chips span{font-size:12px;padding:4px 9px;border-radius:10px;background:#f6f0fc;color:#6d5a8a}
 .ctool{display:flex;justify-content:flex-end;gap:6px;margin:-2px 0 6px}.ctool .btn{min-width:52px}.ctool .btn.on{background:var(--pink)}
 .cbody .crow{display:flex;align-items:center;gap:6px;flex-wrap:wrap;border-top:1px solid #f6f0f9;padding-top:10px;min-height:40px}.cbody .crow:first-child{border-top:0;padding-top:4px}.cbody .crow .cmn{font-weight:600;font-size:15px;margin-right:2px}.cbody .crow .chip.cmain{height:28px;padding:0 10px;font-size:11.5px}
 .cchips{padding:4px 0 10px}
@@ -959,7 +960,20 @@ BIND.backup=()=>{bindBack();$('#view').onclick=e=>{if(e.target.closest('[data-bk
  if(e.target.closest('[data-rs]'))$('#bkF').click()};$('#bkF').onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{try{const o=JSON.parse(t);if(o&&o.type==='woojun-ledger-cats'&&o.cats&&o.cats.out){const n=o.cats.out.main.length+(o.cats.in||{main:[]}).main.length+(o.cats.sav||{main:[]}).main.length;if(!confirm(`분류를 이 파일 내용으로 바꿀까요? (대분류 ${n}개)\n지금까지 적은 기록은 그대로 남아요.`))return;const c=o.cats;['in','sav'].forEach(k=>{c[k]=c[k]&&c[k].main?c[k]:{main:[],sub:{}};c[k].sub=c[k].sub||{}});W('cats',c);toast('분류를 바꿨어요');return go('cats')}if(o&&o.type==='woojun-family-ledger'){const c=(o.rows||[]).length;if(!confirm(`우준앱 가계부 기록 ${c}건을 지금 기록에 더할까요?\n지금 기록은 그대로 두고, 같은 기록은 건너뛰어요.`))return;const n=importFamily(o);toast(`${n}건을 더했어요`);return go('home')}if(!confirm('지금 기록을 백업 파일 내용으로 바꿀까요?'))return;Object.entries(o).forEach(([k,v])=>{if(k.startsWith(P))localStorage.setItem(k,v)});toast('불러왔어요');go('home')}catch(er){toast('백업 파일이 아니에요')}})}};
 
 /* ========== 시작 ========== */
-render();setTimeout(()=>{if(!R('guided',0))guide(0);else monthlyAsk()},800);
+/* 새 기본 분류 틀이 나오면: 이미 쓰던 사람에게 바꿀지 한 번 물어봄 */
+const CAT_VER='2026-12a';
+function catUpdateAsk(){if(R('catVer','')===CAT_VER)return false;const saved=R('cats',null);
+ if(!saved||JSON.stringify(saved)===JSON.stringify(DEFCATS)){W('catVer',CAT_VER);return false}
+ const w=document.createElement('div');w.className='sheet center askb catup';document.body.append(w);
+ const chips=DEFCATS.out.main.map(m=>`<span>${esc(m)}</span>`).join('');
+ w.innerHTML=`<div class="box"><h3>새 분류 틀이 생겼어요</h3><div class="t" style="text-align:center;margin-bottom:10px">새 분류로 바꿀까요, 지금 쓰던 분류를 계속 쓸까요?</div>
+  <div class="cu-l">새 지출 대분류 ${DEFCATS.out.main.length}개</div><div class="cu-chips">${chips}</div>
+  <div class="abh">새 분류로 바꿔도 지금까지 적은 기록은 지워지지 않고, 예전 분류 이름 그대로 남아요. 분류 설정에서 언제든 다시 고칠 수 있어요.</div>
+  <div class="acts"><button class="btn pale" data-keep>지금 분류 계속</button><button class="btn" data-new>새 분류로 바꾸기</button></div></div>`;
+ w.onclick=e=>{if(e.target.closest('[data-keep]')){W('catVer',CAT_VER);w.remove();toast('지금 분류를 그대로 쓸게요');monthlyAsk()}
+  else if(e.target.closest('[data-new]')){W('cats',JSON.parse(JSON.stringify(DEFCATS)));W('catVer',CAT_VER);w.remove();toast('새 분류로 바꿨어요');render();monthlyAsk()}};
+ return true}
+render();setTimeout(()=>{if(!R('guided',0)){W('catVer',CAT_VER);guide(0)}else if(!catUpdateAsk())monthlyAsk()},800);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){render();monthlyAsk()}});
 
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
