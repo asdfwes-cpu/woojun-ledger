@@ -93,7 +93,7 @@ textarea.field{height:64px;padding:10px 12px;resize:none}
 .mnav{display:flex;align-items:center;justify-content:center;gap:10px;margin:4px 0 10px}
 .mnav button{width:38px;height:34px;border-radius:12px;background:var(--pink);font-size:16px}
 .mnav b{font-size:17px;font-weight:400;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;min-width:120px;text-align:center}
-.row{display:flex;align-items:center;gap:6px;font-size:13px;padding:4px 0}.row b{margin-left:auto;font-weight:400;white-space:nowrap}
+.row{display:flex;align-items:center;gap:6px;font-size:13px;padding:4px 0}.smrow{cursor:pointer;border-bottom:1px dashed #eee6f6;padding:6px 0}.smrow.off{opacity:.38;text-decoration:line-through}.row b{margin-left:auto;font-weight:400;white-space:nowrap}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .mb10{margin-bottom:10px}
 /* 홈 */
@@ -380,8 +380,8 @@ VIEWS.home=()=>{const t=today(),d=new Date(),ym=curP(),rows=monthRows(ym),T=tota
 const WLIST=[['quick','빠른 입력'],['last','지난달 한눈에'],['month','이번 달 한눈에 (달력)'],['budget','예산'],['settle','정산 대기'],['fixed','다가오는 고정지출'],['events','이 달의 이벤트'],['recent','최근 내역']];
 function widgetOrder(){const sv=R('widgets',null)||[];const out=sv.filter(w=>WLIST.some(x=>x[0]===w.k));WLIST.forEach(([k])=>{if(!out.some(w=>w.k===k))out.push({k,on:true})});return out}
 BIND.home=()=>{
- $('#view').onclick=e=>{if(e.target.closest('[data-qr]'))return readReceipt(p=>entrySheet(null,{kind:'out',amount:p.amt?String(p.amt):'',date:p.date||today(),item:p.store||'',main:p.main}),m=>toast(m));if(e.target.closest('[data-qs]'))return smsSheet();const g=e.target.closest('[data-go]');if(g)return go(g.dataset.go);const q=e.target.closest('[data-qk]');if(q){S.qkind=q.dataset.qk;return render()}const qp=e.target.closest('[data-qp]');if(qp){S.qpay=qp.dataset.qp;document.querySelectorAll('[data-qp]').forEach(b=>b.classList.toggle('on',b===qp));return}const it=e.target.closest('.it');if(it)return entrySheet(it.dataset.id);const dy=e.target.closest('[data-day]');if(dy)return go('list',{month:ymOf(dy.dataset.day),fd:dy.dataset.day})};
- if(!$('#qSave'))return;$('#qSave').onclick=()=>{const amt=num($('#qAmt').value);if(!amt){$('#qAmt').focus();return}const k=S.qkind||'out',a=ledger();const item=$('#qItem').value.trim(),main=k==='out'?guessMain(item):$('#qMain').value;a.push({id:uid(),date:today(),kind:k,main,sub:'',pay:k==='out'?(S.qpay||'card'):'',item,amount:String(amt)});setLedger(a);toast(k==='out'?`${main}(으)로 저장했어요`:'저장했어요');render()};
+ $('#view').onclick=e=>{if(e.target.closest('[data-qr]'))return readReceipt(p=>entrySheet(null,{kind:'out',amount:p.amt?String(p.amt):'',date:p.date||today(),item:p.store||'',main:p.main,sub:p.sub||''}),m=>toast(m));if(e.target.closest('[data-qs]'))return smsSheet();const g=e.target.closest('[data-go]');if(g)return go(g.dataset.go);const q=e.target.closest('[data-qk]');if(q){S.qkind=q.dataset.qk;return render()}const qp=e.target.closest('[data-qp]');if(qp){S.qpay=qp.dataset.qp;document.querySelectorAll('[data-qp]').forEach(b=>b.classList.toggle('on',b===qp));return}const it=e.target.closest('.it');if(it)return entrySheet(it.dataset.id);const dy=e.target.closest('[data-day]');if(dy)return go('list',{month:ymOf(dy.dataset.day),fd:dy.dataset.day})};
+ if(!$('#qSave'))return;$('#qSave').onclick=()=>{const amt=num($('#qAmt').value);if(!amt){$('#qAmt').focus();return}const k=S.qkind||'out',a=ledger();const item=$('#qItem').value.trim(),gq=k==='out'?guessCat(item):null,main=k==='out'?gq.main:$('#qMain').value;a.push({id:uid(),date:today(),kind:k,main,sub:gq?gq.sub:'',pay:k==='out'?(S.qpay||'card'):'',item,amount:String(amt)});setLedger(a);toast(k==='out'?`${main}(으)로 저장했어요`:'저장했어요');render()};
  $('#qAmt').oninput=e=>{const v=num(e.target.value);e.target.value=v?v.toLocaleString('ko-KR'):''}};
 
 /* ========== 자세히 입력 / 수정 ========== */
@@ -400,7 +400,7 @@ function entrySheet(id,pre){const a=ledger(),old=id&&a.find(x=>x.id===id);const 
  const dcRe=()=>{const el=w.querySelector('.edc');if(el)el.outerHTML=dcHTML();const h=w.querySelector('#eDate');if(h)h.value=e.date};
  const draw=()=>{const C=cats()[e.kind];if(!C.main.includes(e.main))e.main=(e.kind==='out'&&C.main.includes('식비')?'식비':C.main.find(x=>x!=='고정지출'))||C.main[0]||'';const subs=C.sub[e.main]||[];const subL=e.kind==='out'&&e.pay==='transfer'?accts():e.kind==='out'&&e.pay==='card'?cardsL():[];
   w.innerHTML=`<div class="ph"><button class="back" data-x>‹</button><h2>${old?'기록 수정':'내역입력'}</h2></div><div class="card">
-  <div class="chips" style="margin-top:10px"><button class="chip ac" data-rcpt>${KIC.cam}영수증 촬영</button><button class="chip ac" data-sms>${KIC.sms}문자 붙여넣기</button></div><span class="t" id="eMsg" style="display:block;margin-top:4px"></span>
+  <div class="chips" style="margin-top:10px"><button class="chip ac" data-rcpt>${KIC.cam}영수증·명세서 사진</button><button class="chip ac" data-sms>${KIC.sms}문자 붙여넣기</button></div><span class="t" id="eMsg" style="display:block;margin-top:4px"></span>
   <span class="lbl">날짜</span><input type="hidden" id="eDate" value="${e.date}">${dcHTML()}
   <span class="lbl">구분</span><div class="chips">${Object.entries(KINDS).map(([k,n])=>`<button class="chip${e.kind===k?' on':''}" data-k="${k}">${KIC[k]}${n}</button>`).join('')}</div>
   <span class="lbl">대분류</span><div class="chips">${C.main.map(x=>`<button class="chip${e.main===x?' on':''}" data-m="${esc(x)}">${esc(x)}</button>`).join('')}</div>
@@ -417,7 +417,7 @@ function entrySheet(id,pre){const a=ledger(),old=id&&a.find(x=>x.id===id);const 
  w.oninput=ev=>{if(ev.target.id==='eAmt'){const v=num(ev.target.value);ev.target.value=v?v.toLocaleString('ko-KR'):''}};
  w.onclick=ev=>{const t=ev.target;if(t.closest('[data-x]'))return leave();keep();
   {const dc=t.closest('[data-dc]');if(dc){e.date=dc.dataset.dc;dcm=e.date.slice(0,7);return dcRe()}const dm=t.closest('[data-dcm]');if(dm){dcm=ymAdd(dcm,+dm.dataset.dcm);return dcRe()}if(t.closest('[data-dct]')){e.date=today();dcm=e.date.slice(0,7);return dcRe()}}
-  if(t.closest('[data-rcpt]'))return readReceipt(p=>{if(p.amt)e.amount=String(p.amt);if(p.date)e.date=p.date;if(p.store&&!e.item)e.item=p.store;e.kind='out';draw();w.querySelector('#eMsg').textContent=p.amt?'읽었어요. 내용을 확인하고 저장해 주세요. (사진은 저장하지 않아요)':'금액을 찾지 못했어요. 직접 입력해 주세요.'},m=>{const x=w.querySelector('#eMsg');if(x)x.textContent=m});
+  if(t.closest('[data-rcpt]'))return readReceipt(p=>{if(p.amt)e.amount=String(p.amt);if(p.date)e.date=p.date;if(p.store&&!e.item)e.item=p.store;e.kind='out';if(p.main&&!e.main){e.main=p.main;e.sub=p.sub||''}draw();w.querySelector('#eMsg').textContent=p.amt?'읽었어요. 내용을 확인하고 저장해 주세요. (사진은 저장하지 않아요)':'금액을 찾지 못했어요. 직접 입력해 주세요.'},m=>{const x=w.querySelector('#eMsg');if(x)x.textContent=m});
   if(t.closest('[data-sms]'))return smsSheet()
   if(t.closest('[data-calc]')){calcOn=!calcOn;if(calcOn&&!cx&&num(e.amount))cx=String(num(e.amount));cEval();return draw()}
   const ck=t.closest('[data-ck]');if(ck){const k=ck.dataset.ck;if(k==='C')cx='';else if(k==='⌫')cx=cx.slice(0,-1);else cx+=k;cEval();const d=w.querySelector('.cd');if(d)d.innerHTML=`${esc(cx||'0')}<small>${cxv!==''?'= '+Number(cxv).toLocaleString('ko-KR'):''}</small>`;return}
@@ -432,10 +432,10 @@ function entrySheet(id,pre){const a=ledger(),old=id&&a.find(x=>x.id===id);const 
 }
 
 /* ========== 영수증 촬영 · 카드 문자 (가족 앱에서 가져옴) ========== */
-function readReceipt(done,status){const f=document.createElement('input');f.type='file';f.accept='image/*';f.capture='environment';f.onchange=async()=>{const file=f.files[0];if(!file)return;status('영수증을 읽는 중이에요… (처음엔 조금 걸려요)');
+function readReceipt(done,status){const f=document.createElement('input');f.type='file';f.accept='image/*';/* capture 없음: 카메라·사진첩(명세서 캡처) 둘 다 고를 수 있게 */f.onchange=async()=>{const file=f.files[0];if(!file)return;status('사진을 읽는 중이에요… (처음엔 조금 걸려요)');
  try{if(!window.Tesseract)await new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';sc.onload=ok;sc.onerror=no;document.head.append(sc)});
   const c=await new Promise((ok,no)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{const r=Math.min(2,1800/Math.max(im.width,im.height)),cv=document.createElement('canvas');cv.width=Math.round(im.width*r);cv.height=Math.round(im.height*r);const g=cv.getContext('2d');g.drawImage(im,0,0,cv.width,cv.height);try{const d=g.getImageData(0,0,cv.width,cv.height),p=d.data;for(let i=0;i<p.length;i+=4){let y=0.299*p[i]+0.587*p[i+1]+0.114*p[i+2];y=Math.max(0,Math.min(255,(y-128)*1.5+140));p[i]=p[i+1]=p[i+2]=y}g.putImageData(d,0,0)}catch(_){}URL.revokeObjectURL(u);ok(cv)};im.onerror=no;im.src=u});
-  const r=await Tesseract.recognize(c,'kor+eng');done(parseReceipt(r.data.text||''))}catch(er){status('읽지 못했어요. 인터넷 연결을 확인하거나 직접 입력해 주세요.')}};f.click()}
+  const r=await Tesseract.recognize(c,'kor+eng'),tx=r.data.text||'';const st=parseStatement(tx);if(st.length>=2){status(st.length+'건을 찾았어요');return smsSheet(st)}done(parseReceipt(tx))}catch(er){status('읽지 못했어요. 인터넷 연결을 확인하거나 직접 입력해 주세요.')}};f.click()}
 function parseReceipt(text){
  /* 글자 인식 오류 보정: 숫자 사이 O→0, l·I→1, 콤마 대신 찍힌 점·공백 */
  const fix=x=>x.replace(/(?<=[\d,.])[Oo]+(?=[\d,.원\s]|$)/g,m=>'0'.repeat(m.length)).replace(/(?<=\d)[Oo](?=\d)/g,'0').replace(/(?<=\d)[lI|](?=\d)/g,'1').replace(/₩|W(?=\s*\d)/g,'').replace(/(\d)\s*[,.]\s*(\d{3})(?!\d)/g,'$1,$2').replace(/(\d{1,3})\s(\d{3})(?=\s*원)/g,'$1,$2');
@@ -462,16 +462,48 @@ function parseReceipt(text){
  let store='';const sl=lines.find(l=>/(상\s*호|가맹점\s*명|매장\s*명|점\s*포\s*명)/.test(l));if(sl)store=sl.replace(/.*(상\s*호|가맹점\s*명|매장\s*명|점\s*포\s*명)\s*[:：]?\s*/,'');
  if(!store)store=lines.find(l=>/[가-힣]{2,}/.test(l)&&!/(영수증|사업자|전화|tel|주소|카드|승인|매출|대표|일시|번호|합계|금액|부가세)/i.test(l))||'';
  store=store.replace(/[^가-힣A-Za-z0-9 &]/g,' ').replace(/\s+/g,' ').trim().slice(0,30);
- return{amt,date,store,main:guessMain(store+' '+text)}}
+ const gc=guessCat(store+' '+text);return{amt,date,store,main:gc.main,sub:gc.sub}}
+/* 가게 이름 → 대분류·소분류. 소분류는 앞에 있는 이름부터, 내 분류에 있는 걸로 (예: '빵집' 소분류를 만들면 거기로) */
+const SUBKEY=[
+ ['식비',['간식/카페','카페','간식'],['이마트24','GS25','CU ','씨유','세븐일레븐','편의점','스타벅스','투썸','이디야','메가커피','메가MGC','컴포즈','빽다방','폴바셋','할리스','커피','카페','배스킨','던킨','공차']],
+ ['식비',['빵집','베이커리','간식/카페','간식'],['파리바게뜨','파리바게트','파리크라상','뚜레쥬르','베이커리','제과','빵']],
+ ['식비',['마트','장보기'],['이마트','홈플러스','롯데마트','세이브존','코스트코','트레이더스','노브랜드','하나로','농협','GS더프레시','롯데슈퍼','킴스클럽','식자재','정육','청과','컬리','오아시스','마트']],
+ ['식비',['외식/배달','배달','외식'],['우아한형제들','배달의민족','배민','요기요','쿠팡이츠','위대한상상','식당','치킨','피자','김밥','맥도날드','버거킹','롯데리아','맘스터치','한식','분식','국밥']],
+ ['의복/미용',['화장품','뷰티/헤어','뷰티'],['올리브영','화장품','아리따움','이니스프리','시코르','롭스','랄라블라','미용실','헤어','네일']],
+ ['의복/미용',['의류/잡화','의류'],['에프알엘코리아','유니클로','무신사','지그재그','에이블리','자라','탑텐','스파오','에잇세컨즈']],
+ ['생활용품',['생필품/소모품','생필품'],['다이소']],
+ ['자동차',['주유/하이패스','주유'],['주유','칼텍스','SK에너지','S-OIL','에쓰오일','하이패스']],
+ ['자동차',['택시비','택시'],['택시','카카오T']],
+ ['자동차',['대중교통'],['티머니','버스','지하철','코레일']],
+ ['자동차',['주차/세차'],['주차','세차']],
+ ['건강',['약국'],['약국']],
+ ['건강',['병원'],['병원','의원','치과','한의원']],
+ ['취미/문화생활',['OTT/구독','구독'],['넷플릭스','유튜브','왓챠','티빙','디즈니','쿠팡플레이','멜론']]];
+function guessCat(t){t=(t||'').toLowerCase();const C=cats().out;
+ for(const[m,subs,ks]of SUBKEY){if(!C.main.includes(m)||!ks.some(k=>t.includes(k.toLowerCase())))continue;const sl=C.sub[m]||[];return{main:m,sub:subs.find(x=>sl.includes(x))||''}}
+ return{main:guessMain(t),sub:''}}
 function guessMain(t){t=(t||'').toLowerCase();const M=cats().out.main;for(const[c,ks]of CATKEY){if(M.includes(c)&&ks.some(k=>t.includes(k.toLowerCase())))return c}return M.includes('기타')?'기타':M.includes('생활')?'생활':M[0]||'기타'}
 const CATKEY=[['식비',['마트','편의점','GS25','CU','세븐일레븐','이마트','홈플러스','롯데마트','스타벅스','카페','커피','투썸','이디야','메가','컴포즈','식당','치킨','피자','배달','배민','요기요','쿠팡이츠','베이커리','빵','김밥','한식','분식','맥도날드','버거','롯데리아']],['자동차',['택시','카카오T','버스','지하철','티머니','주유','칼텍스','에너지','오일','하이패스','주차','세차','코레일','KTX','SRT']],['건강',['병원','의원','약국','치과','한의원','정형외과','내과','피부과','헬스','필라테스','요가']],['육아',['아가','키즈','유아','분유','기저귀','유치원','학원','베이비','소아과','토이','장난감']],['고정지출',['통신','KT','SKT','LG유플러스','관리비','보험','어린이집','렌탈','코웨이','세금','국세','지방세']],['취미/문화생활',['넷플릭스','유튜브','왓챠','티빙','디즈니','쿠팡플레이','멜론','CGV','메가박스','롯데시네마','교보','예스24','알라딘','영풍']],['의복/미용',['무신사','지그재그','에이블리','유니클로','자라','미용실','헤어','네일','세탁']],['생활용품',['쿠팡','올리브영','다이소','이케아','11번가','네이버','G마켓','옥션','오늘의집','전기','가스','수도']]];
+/* 명세서에 회사 이름으로 찍히는 곳 → 알아보기 쉬운 이름 */
+const STORE_ALIAS={'우아한형제들':'배달의민족','에프알엘코리아':'유니클로','위대한상상':'요기요','쿠팡이츠서비스':'쿠팡이츠','비바리퍼블리카':'토스','카카오모빌리티':'카카오T'};
+/* 카드 명세서·이용내역 캡처: 가게 금액원 / 26.11.30 이 여러 번 나오는 화면 */
+function parseStatement(text){const now=new Date(),out=[];let cur=null,pend='';
+ const fix=x=>x.replace(/(?<=\d)[Oo](?=[\d,])/g,'0').replace(/(?<=\d)[lI|](?=\d)/g,'1').replace(/(\d)\s*[.]\s*(\d{3})(?=\s*[원윈])/g,'$1,$2');
+ const dRe=/(?<!\d)(20\d\d|\d{2})\s*[.\-\/]\s*(\d{1,2})\s*[.\-\/]\s*(\d{1,2})(?!\d)/,aRe=/(\d{1,3}(?:,\d{3})+|\d{3,7})\s*[원윈월]/;
+ text.split(/\n/).map(l=>fix(l.trim())).filter(Boolean).forEach(l=>{
+  const am=l.match(aRe),dm=l.match(dRe);
+  if(am){const name=l.slice(0,am.index).replace(dRe,' ').replace(/[^가-힣A-Za-z0-9()&㈜ ]/g,' ').replace(/\s+/g,' ').trim();
+   cur={amt:+am[1].replace(/,/g,''),store:name||pend,date:'',cancel:/취소/.test(l)};pend='';out.push(cur)}
+  if(dm){let y=dm[1].length===2?2000+ +dm[1]:+dm[1];const mo=+dm[2],d=+dm[3];if(mo>=1&&mo<=12&&d>=1&&d<=31){const ds=`${y}-${pad(mo)}-${pad(d)}`;if(cur&&!cur.date)cur.date=ds}if(cur&&cur.date)cur=null;return}
+  if(!am&&/[가-힣A-Za-z]{2,}/.test(l)&&!/(명세서|이용내역|합계|총액|결제\s*예정|청구)/.test(l)){const t=l.replace(/[^가-힣A-Za-z0-9()&㈜ ]/g,' ').replace(/\s+/g,' ').trim();if(cur&&!cur.date)cur.store=(cur.store+t).slice(0,30);else pend=(pend+t).slice(0,30)}});
+ return out.filter(x=>x.date&&x.amt>=100&&!x.cancel).map(x=>{let store=x.store.replace(/㈜|\(주\)|주식회사/g,'').trim()||'카드 결제';const gc=guessCat(x.store);store=STORE_ALIAS[store]||store;return{amt:x.amt,date:x.date,store,main:gc.main,sub:gc.sub,pay:'card'}})}
 function smsParse(text){const msgs=text.split(/(?=\[Web발신\])|\n\s*\n/).map(x=>x.replace(/\[Web발신\]/g,'').trim()).filter(x=>/원/.test(x)),now=new Date(),out=[];
  msgs.forEach(m=>{let amt=0;for(const a of m.matchAll(/([\d,]{3,12})\s*원/g)){const pre=m.slice(Math.max(0,a.index-8),a.index);if(/(누적|잔액|한도|포인트)/.test(pre))continue;amt=+a[1].replace(/,/g,'');break}if(!amt)return;
   const dm=m.match(/(\d{1,2})\s*[\/.]\s*(\d{1,2})(?!\d)/),tm=m.match(/(\d{1,2}):(\d{2})/);let date=today();if(dm){let y=now.getFullYear();const mo=+dm[1],d=+dm[2];if(mo>=1&&mo<=12&&d>=1&&d<=31){if(new Date(y,mo-1,d)-now>31*864e5)y--;date=`${y}-${pad(mo)}-${pad(d)}`}}
   let store='';if(tm){store=m.slice(tm.index+tm[0].length).split(/누적|잔액|한도|\n/)[0]}else{const k=m.match(/(일시불|할부\d*)\)?/);if(k)store=m.slice(k.index+k[0].length).split(/누적|잔액|한도|\n/)[0]}
   store=store.replace(/[\d,]+\s*원/g,' ').replace(/(승인|일시불|할부\d*개?월?)/g,' ').replace(/[()\[\]]/g,' ').replace(/\s+/g,' ').trim().slice(0,24);if(!store)store=(m.split(/\n/).find(l=>/[가-힣]{2,}/.test(l)&&!/(카드|승인|원|님)/.test(l))||'').trim().slice(0,24);
-  const card=(m.match(/(신한|KB국민|국민|삼성|현대|롯데|하나|우리|NH농협|농협|BC|비씨|씨티)\s*카드?/)||[])[1]||'';let main='';const hay=store+' '+m;for(const[c,ks]of CATKEY){if(ks.some(k=>hay.toLowerCase().includes(k.toLowerCase()))){main=c;break}}
-  out.push({amt,date,store:store||card+' 카드',main,cancel:/취소/.test(m)})});return out}
+  const card=(m.match(/(신한|KB국민|국민|삼성|현대|롯데|하나|우리|NH농협|농협|BC|비씨|씨티)\s*카드?/)||[])[1]||'';const gc=guessCat(store+' '+m);
+  out.push({amt,date,store:store||card+' 카드',main:gc.main,sub:gc.sub,cancel:/취소/.test(m)})});return out}
 
 /* 우준앱 장보기 → '가계부로 보내기' 문구:  [우준앱 장보기] / 12/08 쿠팡 장보기 45,800원 (카드) */
 function shopParse(text){const out=[],now=new Date(),C=cats().out;const sub=(C.sub['식비']||[]).find(x=>/장보기|마트|식재료/.test(x))||'';
@@ -487,12 +519,16 @@ function importFamily(o){const rows=(o.rows||[]).filter(x=>x&&x.date&&x.amount&&
   const pay=k!=='out'?'':(PAYS[x.pay]?x.pay:'card');
   a.push({id:uid(),date:x.date,kind:k,main:x.main||'',sub:x.sub||'',pay,item:String(x.item||'').slice(0,40),amount:String(num(x.amount)),from:'woojun'});n++});
  setLedger(a);W('cats',C);return n}
-function smsSheet(){const w=document.createElement('div');w.className='sheet';document.body.append(w);let items=[];
- w.innerHTML=`<div class="box"><h3>카드 문자 붙여넣기</h3><div class="t" style="text-align:center">카드사 승인 문자를 복사해서 붙여 넣으면 금액·날짜·가게를 채워 줘요. 여러 건도 한 번에 돼요.</div><textarea class="field" id="smT" style="height:120px;margin-top:10px" placeholder="[Web발신] 신한카드 승인 홍*동 12/07 12:30 35,000원 일시불 이마트"></textarea><div class="t" style="margin-top:6px">우준앱 장보기에서 ‘가계부로 보내기’로 복사한 내용도 붙여 넣으면 돼요.</div><button class="chip ac" style="margin-top:8px" data-pst>${KIC.sms}복사한 문자 붙여넣기</button><div id="smR" style="margin-top:8px"></div><div class="acts"><button class="btn pale" data-x>닫기</button><button class="btn" data-go>인식</button></div></div>`;
+function smsSheet(pre){const w=document.createElement('div');w.className='sheet';document.body.append(w);let items=pre||[];
+ w.innerHTML=`<div class="box"><h3>${pre?'명세서에서 찾은 내역':'카드 문자 붙여넣기'}</h3><div class="t" style="text-align:center">카드사 승인 문자를 복사해서 붙여 넣으면 금액·날짜·가게를 채워 줘요. 여러 건도 한 번에 돼요.</div><textarea class="field" id="smT" style="height:120px;margin-top:10px" placeholder="[Web발신] 신한카드 승인 홍*동 12/07 12:30 35,000원 일시불 이마트"></textarea><div class="t" style="margin-top:6px">우준앱 장보기에서 ‘가계부로 보내기’로 복사한 내용도 붙여 넣으면 돼요.</div><button class="chip ac" style="margin-top:8px" data-pst>${KIC.sms}복사한 문자 붙여넣기</button><button class="chip ac" style="margin-top:8px" data-shot>${KIC.cam}명세서 캡처 사진</button><div id="smR" style="margin-top:8px"></div><div class="acts"><button class="btn pale" data-x>닫기</button><button class="btn" data-go>인식</button></div></div>`;
  w.onclick=async e=>{const t=e.target;if(t===w||t.closest('[data-x]'))return w.remove();
   if(t.closest('[data-pst]')){try{const x=await navigator.clipboard.readText();if(x)w.querySelector('#smT').value=x;else toast('복사한 문자가 없어요')}catch(er){toast('길게 눌러 붙여 넣어 주세요')}return}
-  if(t.closest('[data-go]')){if(items.length){if(items.length===1){const p=items[0];w.remove();return entrySheet(null,{kind:'out',amount:String(p.amt),date:p.date,item:p.store,main:p.main||'',sub:p.sub||'',pay:p.pay||'card'})}const a=ledger();items.forEach(p=>a.push({id:uid(),date:p.date,kind:'out',main:p.main||'생활',sub:p.sub||'',pay:p.pay||'card',item:p.store,amount:String(p.amt)}));setLedger(a);w.remove();toast(items.length+'건을 저장했어요');return render()}
-   {const tx=w.querySelector('#smT').value;items=(/\[우준앱\s*장보기\]/.test(tx)?shopParse(tx):smsParse(tx)).filter(x=>!x.cancel)}w.querySelector('#smR').innerHTML=items.length?items.map(p=>`<div class="row">${p.date.slice(5).replace('-','.')} ${esc(p.store)}<span class="t">${esc(p.main||'')}</span><b>${won(p.amt)}</b></div>`).join(''):'<div class="empty">승인 내역을 찾지 못했어요</div>';if(items.length)t.closest('[data-go]').textContent=items.length===1?'입력 칸에 넣기':items.length+'건 저장'}}}
+  if(t.closest('[data-shot]')){w.remove();return readReceipt(p=>entrySheet(null,{kind:'out',amount:p.amt?String(p.amt):'',date:p.date||today(),item:p.store||'',main:p.main,sub:p.sub||''}),m=>toast(m))}
+  const ix=t.closest('[data-ix]');if(ix){const p=items[+ix.dataset.ix];p.off=!p.off;return list()}
+  if(t.closest('[data-go]')){items=items.filter(p=>!p.off);if(items.length){if(items.length===1){const p=items[0];w.remove();return entrySheet(null,{kind:'out',amount:String(p.amt),date:p.date,item:p.store,main:p.main||'',sub:p.sub||'',pay:p.pay||'card'})}const a=ledger();items.forEach(p=>a.push({id:uid(),date:p.date,kind:'out',main:p.main||'생활',sub:p.sub||'',pay:p.pay||'card',item:p.store,amount:String(p.amt)}));setLedger(a);w.remove();toast(items.length+'건을 저장했어요');return render()}
+   {const tx=w.querySelector('#smT').value;items=(/\[우준앱\s*장보기\]/.test(tx)?shopParse(tx):smsParse(tx)).filter(x=>!x.cancel)}list()}};
+ function list(){const on=items.filter(p=>!p.off).length;w.querySelector('#smR').innerHTML=items.length?(items.length>1?'<div class="t" style="margin-bottom:4px">빼고 싶은 건 눌러서 끄세요.</div>':'')+items.map((p,i)=>`<div class="row smrow${p.off?' off':''}" data-ix="${i}">${p.date.slice(5).replace('-','.')} ${esc(p.store)}<span class="t">${esc(p.main||'')}${p.sub?' · '+esc(p.sub):''}</span><b>${won(p.amt)}</b></div>`).join(''):'<div class="empty">승인 내역을 찾지 못했어요</div>';const g=w.querySelector('[data-go]');if(items.length)g.textContent=on===1?'입력 칸에 넣기':on+'건 저장'}
+ if(pre){w.querySelector('#smT').style.display='none';w.querySelectorAll('[data-pst],[data-shot]').forEach(b=>b.style.display='none');w.querySelector('.box>.t').textContent='사진에서 읽은 내역이에요. 금액·날짜를 확인하고 저장해 주세요.';[...w.querySelectorAll('.box>.t')].slice(1).forEach(x=>x.style.display='none');list()}}
 
 /* ========== 내역 ========== */
 VIEWS.list=()=>{const ym=S.month,lv=S.lv||'all';let rows=monthRows(ym);if(S.fk)rows=rows.filter(x=>x.kind===S.fk);if(S.fd)rows=rows.filter(x=>x.date===S.fd);rows=sortD(rows);
