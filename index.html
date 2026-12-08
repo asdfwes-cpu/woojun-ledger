@@ -168,6 +168,7 @@ textarea.field{height:64px;padding:10px 12px;resize:none}
 .news .box{max-width:360px}.nw-badge{align-self:center;margin:0 auto 4px;display:table;font-size:11.5px;color:#8a76ad;background:var(--pale);border-radius:10px;padding:3px 10px}
 .nw-h{font-size:12.5px;font-weight:600;margin:10px 0 4px;display:flex;align-items:center;gap:6px}.nw-h.add{color:#8a6fc7}.nw-h.fix{color:#d0678f}.nw-h::before{content:'';width:8px;height:8px;border-radius:50%;background:currentColor;opacity:.55}
 .nw-l{margin:0;padding:8px 10px 8px 26px;border-radius:14px;font-size:13px;line-height:1.55;color:var(--ink)}.nw-l li{margin:2px 0}.nw-l.add{background:#f6f1fd}.nw-l.fix{background:#fdf1f6}
+.srbox{display:flex;gap:6px;margin-bottom:10px}.srbox .field{flex:1;min-width:0}.srbox .btn{flex:0 0 auto;min-width:64px}.srsum{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;font-size:13px;color:#7a6c90}.srsum b{font-size:15px;color:var(--ink);margin-right:4px}.srsum i{font-style:normal;font-weight:600}
 .sheet{position:fixed;inset:0;z-index:100;background:rgba(90,70,120,.28);display:flex;align-items:flex-end;justify-content:center}
 .sheet .box{width:100%;max-width:520px;max-height:92%;overflow-y:auto;background:linear-gradient(170deg,#fffcfe,#fbf5fe);border-radius:24px 24px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom))}
 .sheet.center{align-items:center;padding:16px}.sheet.center .box{border-radius:22px;max-width:360px}
@@ -294,7 +295,7 @@ function go(v,opt,nopush){if(!nopush&&v!==S.view){S.hist.push(S.view==='entry'?(
 function goBack(){history.back()}
 addEventListener('popstate',()=>{const sh=document.querySelector('.sheet');if(sh){sh.remove();history.pushState({lg:1},'');return}go(S.hist.pop()||'home',null,true)});
 history.replaceState({lg:0},'');
-function renderTab(){setTimeout(drawBar);const t=[['home','홈'],['list','내역'],['plus',''],['stat','통계'],['menu','메뉴']];const main=S.view==='entry'?'plus':['home','list','stat','menu'].includes(S.view)?S.view:'menu';
+function renderTab(){setTimeout(drawBar);const t=[['home','홈'],['list','내역'],['plus',''],['stat','통계'],['menu','메뉴']];const main=S.view==='entry'?'plus':S.view==='search'?'list':['home','list','stat','menu'].includes(S.view)?S.view:'menu';
  $('#tab').innerHTML=t.map(([k,n])=>k==='plus'?`<button data-tab="plus" class="${main==='plus'?'on':''}" aria-label="내역입력"><span class="plus"><svg viewBox="0 0 24 24" width="24" height="24"><path d="M12 5v14M5 12h14" stroke="#7560a5" stroke-width="2.4" stroke-linecap="round"/></svg></span></button>`:`<button data-tab="${k}" class="${main===k?'on':''}"><svg class="ico" viewBox="0 0 24 24">${TABI[k].replace(/#C/g,main===k?'#8a76ad':'#b5a6c8').replace(/#F/g,main===k?'#d3c4f3':'#fff')}</svg><span class="pl">${n}</span></button>`).join('')}
 $('#tab').onclick=e=>{const b=e.target.closest('[data-tab]');if(!b)return;if(b.dataset.tab==='plus')return entrySheet();go(b.dataset.tab)};
 /* 옆으로 밀어서 탭 이동: 홈 → 내역 → 통계 → 메뉴 (반대로 밀면 앞 탭으로) */
@@ -459,8 +460,8 @@ function entrySheet(id,pre){const a=ledger(),old=id&&a.find(x=>x.id===id);const 
 /* ========== 영수증 촬영 · 카드 문자 (가족 앱에서 가져옴) ========== */
 function readReceipt(done,status){const f=document.createElement('input');f.type='file';f.accept='image/*';/* capture 없음: 카메라·사진첩(명세서 캡처) 둘 다 고를 수 있게 */f.onchange=async()=>{const file=f.files[0];if(!file)return;status('사진을 읽는 중이에요… (처음엔 조금 걸려요)');
  try{if(!window.Tesseract)await new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';sc.onload=ok;sc.onerror=no;document.head.append(sc)});
-  const c=await new Promise((ok,no)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{const r=im.height>im.width*1.6?Math.min(2,1500/im.width):Math.min(2,1800/Math.max(im.width,im.height)),cv=document.createElement('canvas');cv.width=Math.round(im.width*r);cv.height=Math.round(im.height*r);const g=cv.getContext('2d');g.drawImage(im,0,0,cv.width,cv.height);try{const d=g.getImageData(0,0,cv.width,cv.height),p=d.data;for(let i=0;i<p.length;i+=4){let y=0.299*p[i]+0.587*p[i+1]+0.114*p[i+2];y=Math.max(0,Math.min(255,(y-128)*1.5+140));p[i]=p[i+1]=p[i+2]=y}g.putImageData(d,0,0)}catch(_){}URL.revokeObjectURL(u);ok(cv)};im.onerror=no;im.src=u});
-  const r=await Tesseract.recognize(c,'kor+eng'),tx=r.data.text||'';const st=parseStatement(tx);if(st.length>=2){status(st.length+'건을 찾았어요');return smsSheet(st)}done(parseReceipt(tx))}catch(er){status('읽지 못했어요. 인터넷 연결을 확인하거나 직접 입력해 주세요.')}};f.click()}
+  const c=await new Promise((ok,no)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{const r=Math.min(2,1800/Math.max(im.width,im.height)),cv=document.createElement('canvas');cv.width=Math.round(im.width*r);cv.height=Math.round(im.height*r);const g=cv.getContext('2d');g.drawImage(im,0,0,cv.width,cv.height);try{const d=g.getImageData(0,0,cv.width,cv.height),p=d.data;for(let i=0;i<p.length;i+=4){let y=0.299*p[i]+0.587*p[i+1]+0.114*p[i+2];y=Math.max(0,Math.min(255,(y-128)*1.5+140));p[i]=p[i+1]=p[i+2]=y}g.putImageData(d,0,0)}catch(_){}URL.revokeObjectURL(u);ok(cv)};im.onerror=no;im.src=u});
+  const wk=await Tesseract.createWorker('kor+eng');await wk.setParameters({tessedit_pageseg_mode:'6'});/* 한 덩어리로 읽기: 가게·금액이 같은 줄로 읽혀 명세서가 잘 나옴 */const r=await wk.recognize(c);wk.terminate();const tx=r.data.text||'';const st=parseStatement(tx);if(st.length>=2){status(st.length+'건을 찾았어요');return smsSheet(st)}done(parseReceipt(tx))}catch(er){status('읽지 못했어요. 인터넷 연결을 확인하거나 직접 입력해 주세요.')}};f.click()}
 function parseReceipt(text){
  /* 글자 인식 오류 보정: 숫자 사이 O→0, l·I→1, 콤마 대신 찍힌 점·공백 */
  const fix=x=>x.replace(/(?<=[\d,.])[Oo]+(?=[\d,.원\s]|$)/g,m=>'0'.repeat(m.length)).replace(/(?<=\d)[Oo](?=\d)/g,'0').replace(/(?<=\d)[lI|](?=\d)/g,'1').replace(/₩|W(?=\s*\d)/g,'').replace(/(\d)\s*[,.]\s*(\d{3})(?!\d)/g,'$1,$2').replace(/(\d{1,3})\s(\d{3})(?=\s*원)/g,'$1,$2');
@@ -510,7 +511,7 @@ function guessCat(t){t=(t||'').toLowerCase();const C=cats().out;
 function guessMain(t){t=(t||'').toLowerCase();const M=cats().out.main;for(const[c,ks]of CATKEY){if(M.includes(c)&&ks.some(k=>t.includes(k.toLowerCase())))return c}return M.includes('기타')?'기타':M.includes('생활')?'생활':M[0]||'기타'}
 const CATKEY=[['식비',['마트','편의점','GS25','CU','세븐일레븐','이마트','홈플러스','롯데마트','스타벅스','카페','커피','투썸','이디야','메가','컴포즈','식당','치킨','피자','배달','배민','요기요','쿠팡이츠','베이커리','빵','김밥','한식','분식','맥도날드','버거','롯데리아']],['자동차',['택시','카카오T','버스','지하철','티머니','주유','칼텍스','에너지','오일','하이패스','주차','세차','코레일','KTX','SRT']],['건강',['병원','의원','약국','치과','한의원','정형외과','내과','피부과','헬스','필라테스','요가']],['육아',['아가','키즈','유아','분유','기저귀','유치원','학원','베이비','소아과','토이','장난감']],['고정지출',['통신','KT','SKT','LG유플러스','관리비','보험','어린이집','렌탈','코웨이','세금','국세','지방세']],['취미/문화생활',['넷플릭스','유튜브','왓챠','티빙','디즈니','쿠팡플레이','멜론','CGV','메가박스','롯데시네마','교보','예스24','알라딘','영풍']],['의복/미용',['무신사','지그재그','에이블리','유니클로','자라','미용실','헤어','네일','세탁']],['생활용품',['쿠팡','올리브영','다이소','이케아','11번가','네이버','G마켓','옥션','오늘의집','전기','가스','수도']]];
 /* 명세서에 회사 이름으로 찍히는 곳 → 알아보기 쉬운 이름 */
-const STORE_ALIAS={'우아한형제들':'배달의민족','에프알엘코리아':'유니클로','위대한상상':'요기요','쿠팡이츠서비스':'쿠팡이츠','비바리퍼블리카':'토스','카카오모빌리티':'카카오T'};
+const STORE_ALIAS={'구팡':'쿠팡','쿠광':'쿠팡','쿠팜':'쿠팡','우아한형제':'배달의민족','에프알엘코리아':'유니클로','위대한상상':'요기요','쿠팡이츠서비스':'쿠팡이츠','비바리퍼블리카':'토스','카카오모빌리티':'카카오T'};
 /* 명세서 가게 이름 다듬기: (주)·주식회사 빼고, 앞의 아이콘이 글자로 잘못 읽힌 것(o, ©, 떠 …) 빼고, 회사 이름은 가게 이름으로 */
 function cleanStore(t){t=String(t||'')
   .replace(/㈜|㈕|\(\s*[주추쥐유]\s*\)|\(\s*[주추쥐]\b|\b[주추쥐]\s*\)|주식\s*회사|유한\s*회사|\(\s*유\s*\)/g,' ')
@@ -522,13 +523,14 @@ function cleanStore(t){t=String(t||'')
 /* 카드 명세서·이용내역 캡처: 가게 금액원 / 26.11.30 이 여러 번 나오는 화면 */
 function parseStatement(text){const now=new Date(),out=[];let cur=null,pend='';
  const fix=x=>x.replace(/(?<=\d)[Oo](?=[\d,])/g,'0').replace(/(?<=\d)[lI|](?=\d)/g,'1').replace(/(\d)\s*[.]\s*(\d{3})(?=\s*[원윈])/g,'$1,$2');
- const dRe=/(?<!\d)(20\d\d|\d{2})\s*[.\-\/]\s*(\d{1,2})\s*[.\-\/]\s*(\d{1,2})(?!\d)/,aRe=/(\d{1,3}(?:,\d{3})+|\d{3,7})\s*[원윈월]/;
+ const dRe=/(?<!\d)(20\d\d|\d{2})\s*[.\-\/]\s*(\d{1,2})\s*[.\-\/]\s*(\d{1,2})(?!\d)/,aRe=/(\d{1,3}(?:,\d{3})+|\d{3,7})\s*(?:[원윈월웬#=]|$)|(\d{1,3}(?:,\d{3})+)\s+\S\s*$/;
  text.split(/\n/).map(l=>fix(l.trim())).filter(Boolean).forEach(l=>{
-  const am=l.match(aRe),dm=l.match(dRe);
+  if(/(할인|혜택|적립|캐시백)/.test(l)||/-\s*[\d,]{3,}/.test(l))return; /* 할인 줄은 건너뜀 */
+  const am=l.replace(new RegExp(dRe.source,'g'),m=>' '.repeat(m.length)).match(aRe),dm=l.match(dRe);
   if(am){const name=l.slice(0,am.index).replace(dRe,' ').replace(/[^가-힣A-Za-z0-9()&㈜ ]/g,' ').replace(/\s+/g,' ').trim();
-   cur={amt:+am[1].replace(/,/g,''),store:name||pend,date:'',cancel:/취소/.test(l)};pend='';out.push(cur)}
+   cur={amt:+(am[1]||am[2]).replace(/,/g,''),store:name||pend,date:'',cancel:/취소/.test(l)};pend='';out.push(cur)}
   if(dm){let y=dm[1].length===2?2000+ +dm[1]:+dm[1];const mo=+dm[2],d=+dm[3];if(mo>=1&&mo<=12&&d>=1&&d<=31){const ds=`${y}-${pad(mo)}-${pad(d)}`;if(cur&&!cur.date)cur.date=ds}if(cur&&cur.date)cur=null;return}
-  if(!am&&/[가-힣A-Za-z]{2,}/.test(l)&&!/(명세서|이용내역|합계|총액|결제\s*예정|청구)/.test(l)){const t=l.replace(/[^가-힣A-Za-z0-9()&㈜ ]/g,' ').replace(/\s+/g,' ').trim();if(cur&&!cur.date)cur.store=(cur.store+t).slice(0,30);else pend=(pend+t).slice(0,30)}});
+  if(!am&&(/[가-힣A-Za-z]{2,}/.test(l)||(cur&&!cur.date&&/^[가-힣]\s*[.,'·]?\s*$/.test(l)))&&!/(명세서|이용내역|합계|총액|결제\s*예정|청구)/.test(l)){const t=l.replace(/[^가-힣A-Za-z0-9()&㈜ ]/g,' ').replace(/\s+/g,' ').trim();if(cur&&!cur.date)cur.store=(cur.store+t).slice(0,30);else pend=(pend+t).slice(0,30)}});
  return out.filter(x=>x.date&&x.amt>=100&&!x.cancel).map(x=>{const store=cleanStore(x.store),gc=guessCat(store+' '+x.store);return{amt:x.amt,date:x.date,store,main:gc.main,sub:gc.sub,pay:'card'}})}
 function smsParse(text){const msgs=text.split(/(?=\[Web발신\])|\n\s*\n/).map(x=>x.replace(/\[Web발신\]/g,'').trim()).filter(x=>/원/.test(x)),now=new Date(),out=[];
  msgs.forEach(m=>{let amt=0;for(const a of m.matchAll(/([\d,]{3,12})\s*원/g)){const pre=m.slice(Math.max(0,a.index-8),a.index);if(/(누적|잔액|한도|포인트)/.test(pre))continue;amt=+a[1].replace(/,/g,'');break}if(!amt)return;
@@ -573,7 +575,7 @@ function smsSheet(pre){const w=document.createElement('div');w.className='sheet'
 /* ========== 내역 ========== */
 VIEWS.list=()=>{const ym=S.month,lv=S.lv||'all';let rows=monthRows(ym);if(S.fk)rows=rows.filter(x=>x.kind===S.fk);if(S.fd)rows=rows.filter(x=>x.date===S.fd);rows=sortD(rows);
  const F=rows.filter(x=>x.kind==='out'&&x.main==='고정지출'),O=rows.filter(x=>!(x.kind==='out'&&x.main==='고정지출')),T=totals(monthRows(ym));
- return `<div class="page"><div class="ph"><h2>상세내역</h2><span class="r"><button class="btn sm pale" data-xl>엑셀</button><button class="btn sm${S.ledit?'':' pale'}" data-ledit>${S.ledit?'완료':'편집'}</button></span></div>
+ return `<div class="page"><div class="ph"><h2>상세내역</h2><span class="r"><button class="btn sm pale" data-srch aria-label="검색">🔍</button><button class="btn sm pale" data-xl>엑셀</button><button class="btn sm${S.ledit?'':' pale'}" data-ledit>${S.ledit?'완료':'편집'}</button></span></div>
  <div class="mnav"><button data-mv="-1">‹</button><b>${pLabel(ym)}</b><button data-mv="1">›</button></div>
  <div class="sum4 mb10"><div class="bx-in"><small>수입</small><b class="c-in">${man(T.in)}</b></div><div class="bx-out"><small>지출</small><b class="c-out">${man(T.out)}</b></div><div class="bx-sav"><small>저축</small><b class="c-sav">${man(T.sav)}</b></div><div class="bx-left"><small>바우처</small><b class="c-vou">${man(T.vou)}</b></div></div>
  <div class="chips mb10"><button class="chip${!S.fk?' on':''}" data-fk="">전체</button>${Object.entries(KINDS).map(([k,n])=>`<button class="chip${S.fk===k?' on':''}" data-fk="${k}">${KIC[k]}${n}</button>`).join('')}${S.fd?`<button class="chip on" data-fdx>${+S.fd.slice(8)}일만 보기 ✕</button>`:''}</div>
@@ -581,7 +583,7 @@ VIEWS.list=()=>{const ym=S.month,lv=S.lv||'all';let rows=monthRows(ym);if(S.fk)r
  <div class="card${S.ledit?' editing':''}">${lv!=='etc'?`<div class="subh">고정지출 내역<small>${won(F.reduce((a,x)=>a+num(x.amount),0))}</small></div>${F.length?dayGroups(F):'<div class="empty">이번 달 고정지출 기록이 없어요</div>'}`:''}${lv!=='fix'?`<div class="subh">그 외 내역<small>${O.filter(x=>x.kind==='out').length?'지출 '+won(O.filter(x=>x.kind==='out').reduce((a,x)=>a+num(x.amount),0)):''}</small></div>${O.length?dayGroups(O):'<div class="empty">기록이 없어요</div>'}`:''}</div>
  <div class="t" style="text-align:center;margin:10px 0">${S.ledit?'수정을 누르면 그 자리에서 바로 고쳐요':'줄을 누르면 수정할 수 있어요 · 오른쪽 위 편집으로 한 번에 삭제'}</div></div>`};
 BIND.list=()=>{$('#view').onclick=e=>{const t=e.target;const mv=t.closest('[data-mv]');if(mv){S.month=ymAdd(S.month,+mv.dataset.mv);S.fd='';return render()}
- const fk=t.closest('[data-fk]');if(fk){S.fk=fk.dataset.fk;return render()}const lv=t.closest('[data-lv]');if(lv){S.lv=lv.dataset.lv;return render()}if(t.closest('[data-ledit]')){S.ledit=!S.ledit;IE=null;return render()}if(t.closest('[data-fdx]')){S.fd='';return render()}if(t.closest('[data-xl]'))return exportXlsx(S.month);
+ const fk=t.closest('[data-fk]');if(fk){S.fk=fk.dataset.fk;return render()}const lv=t.closest('[data-lv]');if(lv){S.lv=lv.dataset.lv;return render()}if(t.closest('[data-ledit]')){S.ledit=!S.ledit;IE=null;return render()}if(t.closest('[data-fdx]')){S.fd='';return render()}if(t.closest('[data-xl]'))return exportXlsx(S.month);if(t.closest('[data-srch]'))return go('search');
  const dl=t.closest('[data-dl]');if(dl){const it2=dl.closest('.it');if(confirm('이 기록을 삭제할까요?')){setLedger(ledger().filter(x=>x.id!==it2.dataset.id));toast('삭제했어요');render()}return}
  const keep=()=>{const y=scrollY;render();scrollTo(0,y)};
  const edb=t.closest('[data-ed]');if(edb){const id=edb.closest('.it').dataset.id,r=ledger().find(x=>x.id===id);if(r){IE={id,e:{...r}};keep()}return}
@@ -598,6 +600,28 @@ BIND.list=()=>{$('#view').onclick=e=>{const t=e.target;const mv=t.closest('[data
   return}
  const it=t.closest('.it');if(it)entrySheet(it.dataset.id)};
  $('#view').oninput=e=>{const f=e.target.closest('[data-if]');if(!f||!IE)return;let v=f.value;if(f.dataset.if==='amount'){const n=num(v);v=String(n);const s2=n?n.toLocaleString('ko-KR'):'';if(f.value!==s2)f.value=s2}IE.e[f.dataset.if]=v}};
+
+/* ========== 검색: 가게 이름·메모·분류·카드·금액으로 모든 달에서 찾기 ========== */
+VIEWS.search=()=>{const q=(S.sq||'').trim(),per=S.sper||'all',Y=today().slice(0,4);
+ let rows=[];if(q){const ql=q.toLowerCase().replace(/\s+/g,''),qn=num(q);
+  rows=sortD(ledger().filter(x=>{if(per==='year'&&!String(x.date).startsWith(Y))return false;if(per==='last'&&!String(x.date).startsWith(String(+Y-1)))return false;if(per==='3m'&&x.date<ymd(new Date(Date.now()-92*864e5)))return false;
+   const hay=[x.item,x.memo,x.main,x.sub,payLabel(x),KINDS[x.kind]].join(' ').toLowerCase().replace(/\s+/g,'');return hay.includes(ql)||(qn>=100&&num(x.amount)===qn)}))}
+ const sk=k=>rows.filter(x=>x.kind===k).reduce((a,x)=>a+num(x.amount),0),so=sk('out'),si=sk('in'),sv=sk('sav');
+ const recent=R('srchRecent',[]);
+ return `<div class="page">${back('검색')}
+ <div class="srbox"><input class="field" id="srQ" placeholder="가게 이름, 메모, 분류, 카드, 금액" value="${esc(q)}" autocomplete="off"><button class="btn" data-sgo>찾기</button></div>
+ <div class="chips mb10">${[['all','전체 기간'],['3m','최근 3개월'],['year',Y+'년'],['last',(+Y-1)+'년']].map(([k,n])=>`<button class="chip${per===k?' on':''}" data-sper="${k}">${n}</button>`).join('')}</div>
+ ${!q?(recent.length?`<div class="t mb10">최근 찾은 것</div><div class="chips">${recent.map(r=>`<button class="chip" data-srec="${esc(r)}">${esc(r)}</button>`).join('')}</div>`:'<div class="empty" style="margin-top:30px">예: 쿠팡 · 병원 · 삼성 · 외식/배달 · 13180</div>')
+  :`<div class="card mb10 srsum"><b>${rows.length}건</b>${so?`<span>지출 <i class="c-out">${won(so)}</i></span>`:''}${si?`<span>수입 <i class="c-in">${won(si)}</i></span>`:''}${sv?`<span>저축 <i class="c-sav">${won(sv)}</i></span>`:''}</div>
+  <div class="card">${rows.length?srGroups(rows):'<div class="empty">찾은 기록이 없어요</div>'}</div>`}</div>`};
+const srGroups=rows=>{let last='',h='';rows.forEach(x=>{const ym=x.date.slice(0,7);if(ym!==last){const t=rows.filter(z=>z.date.startsWith(ym)&&z.kind==='out').reduce((a,z)=>a+num(z.amount),0);h+=`<div class="dayh"><span>${ym.slice(0,4)}년 ${+ym.slice(5)}월</span><span class="tt">${t?`<i class="c-out">-${won(t)}</i>`:''}</span></div>`;last=ym}h+=itemRow(x,{date:1})});return h};
+BIND.search=()=>{bindBack();const inp=$('#srQ');if(inp&&!S.sq)setTimeout(()=>inp.focus(),80);
+ const run=v=>{S.sq=(v!=null?v:inp.value).trim();if(S.sq){const r=R('srchRecent',[]).filter(x=>x!==S.sq);r.unshift(S.sq);W('srchRecent',r.slice(0,8))}render()};
+ if(inp)inp.onkeydown=e=>{if(e.key==='Enter'){inp.blur();run()}};
+ $('#view').onclick=e=>{const t=e.target;if(t.closest('[data-back]'))return;if(t.closest('[data-sgo]'))return run();
+  const sp=t.closest('[data-sper]');if(sp){S.sper=sp.dataset.sper;return render()}
+  const rc=t.closest('[data-srec]');if(rc)return run(rc.dataset.srec);
+  const it=t.closest('.it');if(it)entrySheet(it.dataset.id)}};
 
 /* ========== 통계 ========== */
 VIEWS.stat=()=>{if(S.statMode==='year')return yearView();const ym=S.month,rows=monthRows(ym),T=totals(rows),outs=rows.filter(x=>x.kind==='out'),outC=outs.filter(x=>x.pay!=='voucher');
@@ -1054,7 +1078,7 @@ BIND.backup=()=>{bindBack();$('#view').onclick=e=>{if(e.target.closest('[data-bk
 const CAT_VER='2026-12a';
 /* ===== 업데이트 소식: 새 버전을 처음 열 때 한 번 보여 줌 (새로 설치한 사람은 안 보여 줌) =====
    다음 업데이트 때는 ver를 바꾸고 add/fix만 고쳐 쓰면 돼요 */
-const NEWS={ver:'2026-12-09',add:['가게 이름만 적어도 대분류·소분류를 알아서 골라요','명세서 캡처로 여러 건을 한 번에 올려요 (이미 적은 내역은 알아서 빼요)','상세내역에서 ‘수정’을 누르면 그 자리에서 바로 고치고 저장해요 (메모도 돼요)','상세내역에 ‘카드 › 삼성’처럼 고른 카드 이름이 보여요'],fix:['날짜 고르는 달력에 테마가 적용되지 않던 것']};
+const NEWS={ver:'2026-12-09b',add:['상세내역 🔍 검색: 가게 이름·메모·분류·카드·금액으로 지난 기록까지 찾아요','가게 이름만 적어도 대분류·소분류를 알아서 골라요','명세서 캡처로 여러 건을 한 번에 올려요 (이미 적은 내역은 알아서 빼요)','상세내역에서 ‘수정’을 누르면 그 자리에서 바로 고치고 저장해요 (메모도 돼요)','상세내역에 ‘카드 › 삼성’처럼 고른 카드 이름이 보여요'],fix:['날짜 고르는 달력에 테마가 적용되지 않던 것','명세서 캡처가 잘 안 읽히던 것 (더 정확하게 읽어요)']};
 function newsSheet(after){const w=document.createElement('div');w.className='sheet center askb news';document.body.append(w);
  const li=a=>a.map(x=>`<li>${esc(x)}</li>`).join('');
  w.innerHTML=`<div class="box"><div class="nw-badge">✨ 업데이트</div><h3>이런 게 달라졌어요</h3>
