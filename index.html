@@ -93,7 +93,7 @@ textarea.field{height:64px;padding:10px 12px;resize:none}
 .mnav{display:flex;align-items:center;justify-content:center;gap:10px;margin:4px 0 10px}
 .mnav button{width:38px;height:34px;border-radius:12px;background:var(--pink);font-size:16px}
 .mnav b{font-size:17px;font-weight:400;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;min-width:120px;text-align:center}
-.row{display:flex;align-items:center;gap:6px;font-size:13px;padding:4px 0}.smrow{cursor:pointer;border-bottom:1px dashed #eee6f6;padding:6px 0}.smrow.off{opacity:.38;text-decoration:line-through}.sme{border-bottom:1px dotted #b9a7d8}.dupt{font-style:normal;font-size:10.5px;color:#8a76ad;background:#efe7fa;border-radius:8px;padding:1px 6px;text-decoration:none;display:inline-block}.smrow.off .dupt{opacity:1}.sme.bad{color:#d06a8c}.row b{margin-left:auto;font-weight:400;white-space:nowrap}
+.row{display:flex;align-items:center;gap:6px;font-size:13px;padding:4px 0}.smrow{cursor:pointer;border-bottom:1px dashed #eee6f6;padding:6px 0}.smrow.off{opacity:.38;text-decoration:line-through}.sme{border-bottom:1px dotted #b9a7d8}.sug{display:flex;flex-wrap:wrap;gap:4px;margin:-2px 0 8px}.sug:empty{display:none}.sug .chip{height:28px;font-size:12px;padding:0 10px}.sgl{flex:0 0 100%;font-size:11px;color:#a79bb3}.ocrv{margin-left:4px;vertical-align:middle}.ocrt{height:46vh;font-size:12px;line-height:1.45;margin-top:8px;white-space:pre}.dupt{font-style:normal;font-size:10.5px;color:#8a76ad;background:#efe7fa;border-radius:8px;padding:1px 6px;text-decoration:none;display:inline-block}.smrow.off .dupt{opacity:1}.sme.bad{color:#d06a8c}.row b{margin-left:auto;font-weight:400;white-space:nowrap}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .mb10{margin-bottom:10px}
 /* 홈 */
@@ -438,15 +438,19 @@ function entrySheet(id,pre){const a=ledger(),old=id&&a.find(x=>x.id===id);const 
   ${subL.length?`<span class="lbl">${e.pay==='transfer'?'출금 계좌':'카드'}</span><div class="chips">${subL.map(x=>`<button class="chip${e.payId===x.id?' on':''}" data-pi="${x.id}">${esc(x.name)}</button>`).join('')}</div>`:e.pay==='transfer'||e.pay==='card'?`<div class="t" style="margin-top:6px">메뉴 › 계좌·카드에서 ${e.pay==='transfer'?'계좌':'카드'}를 등록하면 골라 쓸 수 있어요.</div>`:''}
   ${e.pay==='transfer'?`<span class="lbl">받는 사람</span><input class="field" id="eTo" value="${esc(e.to||'')}" placeholder="예: 집주인, 엄마">`:''}`:''}
   <div class="two"><div><span class="lbl">내역</span><input class="field" id="eItem" maxlength="30" value="${esc(e.item)}" placeholder="예: 마트 장보기"></div><div><span class="lbl">금액<button class="calcbtn" data-calc><span class="abacus" aria-hidden="true">🧮</span>계산기</button></span><input class="field" id="eAmt" inputmode="numeric" value="${e.amount?num(e.amount).toLocaleString('ko-KR'):''}" placeholder="0" style="text-align:right"></div></div>
+  <div class="sug" id="eSug"></div>
   ${calcOn?`<div class="calc"><div class="cd">${esc(cx||'0')}<small>${cxv!==''?'= '+Number(cxv).toLocaleString('ko-KR'):''}</small></div><div class="ck2">${['C','(',')','⌫','7','8','9','÷','4','5','6','×','1','2','3','−','0','00','.','+'].map(k=>`<button class="${'÷×−+'.includes(k)?'op':k==='C'||k==='⌫'?'fn':''}" data-ck="${k}">${k}</button>`).join('')}</div><button class="btn" style="width:100%;margin-top:6px" data-cuse>금액에 넣기</button></div>`:''}
   <span class="lbl">메모</span><textarea class="field" id="eMemo" placeholder="선택">${esc(e.memo||'')}</textarea>
   <div class="acts">${old?'<button class="btn pink" data-del>삭제</button>':''}<button class="btn pale" data-x>닫기</button><button class="btn" data-ok>${old?'저장':'추가'}</button></div></div>`};
  const keep=()=>{const g=i=>w.querySelector(i);if(!g('#eDate'))return;e.date=g('#eDate').value||today();e.item=g('#eItem').value.trim();e.amount=String(num(g('#eAmt').value));e.memo=g('#eMemo').value.trim();if(g('#eTo'))e.to=g('#eTo').value.trim()};
  draw();
- w.oninput=ev=>{if(ev.target.id==='eAmt'){const v=num(ev.target.value);ev.target.value=v?v.toLocaleString('ko-KR'):''}};
+ w.oninput=ev=>{if(ev.target.id==='eAmt'){const v=num(ev.target.value);ev.target.value=v?v.toLocaleString('ko-KR'):''}if(ev.target.id==='eItem')sugFill(w)};
+ w.addEventListener('focusin',ev=>{if(ev.target.id==='eItem')sugFill(w)});
  w.onclick=ev=>{const t=ev.target;if(t.closest('[data-x]'))return leave();keep();
+  {const sg=t.closest('[data-sug]');if(sg){e.item=sg.dataset.sug;const r=sortD(ledger()).find(x=>x.item===e.item);if(r){e.kind=r.kind;e.main=r.main||'';e.sub=r.sub||'';if(r.kind==='out'){e.pay=r.pay||e.pay;e.payId=r.payId||''}}else if(e.kind==='out'){const g=guessCat(e.item);e.main=g.main;e.sub=g.sub}return draw()}}
+  if(t.closest('[data-ocrv]'))return ocrView();
   {const dc=t.closest('[data-dc]');if(dc){e.date=dc.dataset.dc;dcm=e.date.slice(0,7);return dcRe()}const dm=t.closest('[data-dcm]');if(dm){dcm=ymAdd(dcm,+dm.dataset.dcm);return dcRe()}if(t.closest('[data-dct]')){e.date=today();dcm=e.date.slice(0,7);return dcRe()}}
-  if(t.closest('[data-rcpt]'))return readReceipt(p=>{if(p.amt)e.amount=String(p.amt);if(p.date)e.date=p.date;if(p.store&&!e.item)e.item=p.store;e.kind='out';if(p.main&&!e.main){e.main=p.main;e.sub=p.sub||''}draw();w.querySelector('#eMsg').textContent=p.amt?'읽었어요. 내용을 확인하고 저장해 주세요. (사진은 저장하지 않아요)':'금액을 찾지 못했어요. 직접 입력해 주세요.'},m=>{const x=w.querySelector('#eMsg');if(x)x.textContent=m});
+  if(t.closest('[data-rcpt]'))return readReceipt(p=>{if(p.amt)e.amount=String(p.amt);if(p.date)e.date=p.date;if(p.store&&!e.item)e.item=p.store;e.kind='out';if(p.main&&!e.main){e.main=p.main;e.sub=p.sub||''}draw();{const mg=w.querySelector('#eMsg');mg.textContent=p.amt?'읽었어요. 내용을 확인하고 저장해 주세요. (사진은 저장하지 않아요)':'금액을 찾지 못했어요. 직접 입력해 주세요.';if(window.LAST_OCR&&LAST_OCR.length)mg.insertAdjacentHTML('beforeend',' <button class="chip sm2 ocrv" data-ocrv>읽은 글자 보기</button>')}},m=>{const x=w.querySelector('#eMsg');if(x)x.textContent=m});
   if(t.closest('[data-sms]'))return smsSheet()
   if(t.closest('[data-calc]')){calcOn=!calcOn;if(calcOn&&!cx&&num(e.amount))cx=String(num(e.amount));cEval();return draw()}
   const ck=t.closest('[data-ck]');if(ck){const k=ck.dataset.ck;if(k==='C')cx='';else if(k==='⌫')cx=cx.slice(0,-1);else cx+=k;cEval();const d=w.querySelector('.cd');if(d)d.innerHTML=`${esc(cx||'0')}<small>${cxv!==''?'= '+Number(cxv).toLocaleString('ko-KR'):''}</small>`;return}
@@ -463,10 +467,14 @@ function entrySheet(id,pre){const a=ledger(),old=id&&a.find(x=>x.id===id);const 
 /* ========== 영수증 촬영 · 카드 문자 (가족 앱에서 가져옴) ========== */
 function readReceipt(done,status){const f=document.createElement('input');f.type='file';f.accept='image/*';/* capture 없음: 카메라·사진첩(명세서 캡처) 둘 다 고를 수 있게 */f.onchange=async()=>{const file=f.files[0];if(!file)return;status('사진을 읽는 중이에요… (처음엔 조금 걸려요)');
  try{if(!window.Tesseract)await new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';sc.onload=ok;sc.onerror=no;document.head.append(sc)});
-  const c=await new Promise((ok,no)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{const r=Math.min(2,1800/Math.max(im.width,im.height)),cv=document.createElement('canvas');cv.width=Math.round(im.width*r);cv.height=Math.round(im.height*r);const g=cv.getContext('2d');g.drawImage(im,0,0,cv.width,cv.height);try{const d=g.getImageData(0,0,cv.width,cv.height),p=d.data;for(let i=0;i<p.length;i+=4){let y=0.299*p[i]+0.587*p[i+1]+0.114*p[i+2];y=Math.max(0,Math.min(255,(y-128)*1.5+140));p[i]=p[i+1]=p[i+2]=y}g.putImageData(d,0,0)}catch(_){}URL.revokeObjectURL(u);ok(cv)};im.onerror=no;im.src=u});
-  const wk=await Tesseract.createWorker('kor+eng');let tx='',best=[];
-  /* 읽는 방식 3가지(한 덩어리·줄 단위·자동)를 차례로 써 보고 명세서 줄이 가장 많이 나온 걸 씀 */
-  for(const m of ['6','4','3']){try{await wk.setParameters({tessedit_pageseg_mode:m});const r=await wk.recognize(c),t=r.data.text||'',st=parseStatement(t);if(!tx)tx=t;if(st.length>best.length){best=st;tx=t}if(best.length>=3)break;status('다시 읽어 보는 중이에요…')}catch(_){}}
+  const im=await new Promise((ok,no)=>{const u=URL.createObjectURL(file),x=new Image();x.onload=()=>{URL.revokeObjectURL(u);ok(x)};x.onerror=no;x.src=u});
+  /* 사진 준비: 휴대폰 캡처면 맨 위 상태바는 빼고, 흐린 회색 글씨(날짜)가 진하게 보이도록 어둡게(dark) 또는 흑백(bin)으로 */
+  const tall=im.height>im.width*1.8,top=tall?Math.round(im.height*0.05):0;
+  const prep=mode=>{const r=Math.min(2,(tall?2400:1800)/Math.max(im.width,im.height-top)),cv=document.createElement('canvas');cv.width=Math.round(im.width*r);cv.height=Math.round((im.height-top)*r);const g=cv.getContext('2d');g.drawImage(im,0,top,im.width,im.height-top,0,0,cv.width,cv.height);
+   try{const d=g.getImageData(0,0,cv.width,cv.height),p=d.data;for(let i=0;i<p.length;i+=4){let y=0.299*p[i]+0.587*p[i+1]+0.114*p[i+2];y=mode==='dark'?255*Math.pow(y/255,2.2):mode==='bin'?(y<200?0:255):Math.max(0,Math.min(255,(y-128)*1.5+140));p[i]=p[i+1]=p[i+2]=y}g.putImageData(d,0,0)}catch(_){}return cv};
+  const wk=await Tesseract.createWorker('kor+eng');let tx='',best=[];window.LAST_OCR=[];
+  /* 사진 준비 × 읽는 방식(6 한 덩어리 · 4 줄 단위 · 3 자동)을 차례로 써 보고 명세서 줄이 가장 많이 나온 걸 씀 */
+  for(const [pm,m] of [['dark','6'],['bin','6'],['dark','4'],['old','3']]){try{await wk.setParameters({tessedit_pageseg_mode:m});const r=await wk.recognize(prep(pm)),t=r.data.text||'',st=parseStatement(t);LAST_OCR.push({m:pm+'/'+m,t});if(!tx)tx=t;if(st.length>best.length){best=st;tx=t}if(best.length>=3)break;status('다시 읽어 보는 중이에요…')}catch(_){}}
   wk.terminate();if(best.length>=2){status(best.length+'건을 찾았어요');return smsSheet(best)}done(parseReceipt(tx))}catch(er){status('읽지 못했어요. 인터넷 연결을 확인하거나 직접 입력해 주세요.')}};f.click()}
 function parseReceipt(text){
  /* 글자 인식 오류 보정: 숫자 사이 O→0, l·I→1, 콤마 대신 찍힌 점·공백 */
@@ -561,6 +569,15 @@ function importFamily(o){const rows=(o.rows||[]).filter(x=>x&&x.date&&x.amount&&
   a.push({id:uid(),date:x.date,kind:k,main:x.main||'',sub:x.sub||'',pay,item:String(x.item||'').slice(0,40),amount:String(num(x.amount)),from:'woojun'});n++});
  setLedger(a);W('cats',C);return n}
 /* 이미 적은 내역 거르기: 같은 날짜·같은 금액의 지출이 있으면 '이미 있어요'로 꺼 둠 (캡처 위·아래가 겹쳐도 두 번 안 들어가게) */
+/* 내역 칸 추천: 전에 적은 이름을 테마 칩으로 (브라우저 기본 자동완성 대신) — 고르면 그때 분류·결제도 그대로 */
+function sugFill(w){const box=w.querySelector('#eSug'),inp=w.querySelector('#eItem');if(!box||!inp)return;const q=inp.value.trim().toLowerCase();
+ const cnt={},last={};ledger().forEach(x=>{const n=String(x.item||'').trim();if(!n)return;cnt[n]=(cnt[n]||0)+1;if(!last[n]||x.date>last[n])last[n]=x.date});
+ const L=Object.keys(cnt).filter(n=>!q||(n.toLowerCase().includes(q)&&n.toLowerCase()!==q)).sort((a,b)=>cnt[b]-cnt[a]||String(last[b]).localeCompare(last[a])).slice(0,8);
+ box.innerHTML=L.length?`<span class="sgl">${q?'비슷한 기록':'자주 쓰는 내역'}</span>`+L.map(n=>`<button type="button" class="chip" data-sug="${esc(n)}">${esc(n)}</button>`).join(''):''}
+/* 사진에서 읽은 글자 그대로 보기 (명세서가 안 읽힐 때 원인 확인용) */
+function ocrView(){const w=document.createElement('div');w.className='sheet';document.body.append(w);const all=(window.LAST_OCR||[]).map(o=>`[읽기 방식 ${o.m}]\n${o.t}`).join('\n\n');
+ w.innerHTML=`<div class="box"><h3>사진에서 읽은 글자</h3><div class="t" style="text-align:center">명세서가 잘 안 읽힐 때 이 글자를 복사해서 보내 주시면 고칠 수 있어요.</div><textarea class="field ocrt" readonly>${esc(all)}</textarea><div class="acts"><button class="btn pale" data-x>닫기</button><button class="btn" data-cp>복사하기</button></div></div>`;
+ w.onclick=async e=>{if(e.target===w||e.target.closest('[data-x]'))return w.remove();if(e.target.closest('[data-cp]')){try{await navigator.clipboard.writeText(all);toast('복사했어요')}catch(_){w.querySelector('.ocrt').select();toast('길게 눌러 복사해 주세요')}}}}
 function markDup(items){const have=ledger().filter(x=>x.kind==='out'),seen=new Set(),used=new Set();
  items.forEach(p=>{const k=p.date+'|'+p.amt+'|'+String(p.store||'').replace(/\s/g,'');
   if(seen.has(k)){p.dup='twice';p.off=true;return}seen.add(k);
@@ -1084,7 +1101,7 @@ BIND.backup=()=>{bindBack();$('#view').onclick=e=>{if(e.target.closest('[data-bk
 const CAT_VER='2026-12a';
 /* ===== 업데이트 소식: 새 버전을 처음 열 때 한 번 보여 줌 (새로 설치한 사람은 안 보여 줌) =====
    다음 업데이트 때는 ver를 바꾸고 add/fix만 고쳐 쓰면 돼요 */
-const NEWS={ver:'2026-12-09b',add:['상세내역 🔍 검색: 가게 이름·메모·분류·카드·금액으로 지난 기록까지 찾아요','가게 이름만 적어도 대분류·소분류를 알아서 골라요','명세서 캡처로 여러 건을 한 번에 올려요 (이미 적은 내역은 알아서 빼요)','상세내역에서 ‘수정’을 누르면 그 자리에서 바로 고치고 저장해요 (메모도 돼요)','상세내역에 ‘카드 › 삼성’처럼 고른 카드 이름이 보여요'],fix:['날짜 고르는 달력에 테마가 적용되지 않던 것','명세서 캡처가 잘 안 읽히던 것 (더 정확하게 읽어요)','도넛 그래프 조각 경계가 삐뚤게 보이던 것']};
+const NEWS={ver:'2026-12-09c',add:['내역 칸을 누르면 전에 적은 이름이 칩으로 떠요. 고르면 분류·카드도 그대로 채워져요','상세내역 🔍 검색: 가게 이름·메모·분류·카드·금액으로 지난 기록까지 찾아요','가게 이름만 적어도 대분류·소분류를 알아서 골라요','명세서 캡처로 여러 건을 한 번에 올려요 (이미 적은 내역은 알아서 빼요)','상세내역에서 ‘수정’을 누르면 그 자리에서 바로 고치고 저장해요 (메모도 돼요)','상세내역에 ‘카드 › 삼성’처럼 고른 카드 이름이 보여요'],fix:['날짜 고르는 달력에 테마가 적용되지 않던 것','명세서 캡처가 잘 안 읽히던 것 (더 정확하게 읽어요)','도넛 그래프 조각 경계가 삐뚤게 보이던 것']};
 function newsSheet(after){const w=document.createElement('div');w.className='sheet center askb news';document.body.append(w);
  const li=a=>a.map(x=>`<li>${esc(x)}</li>`).join('');
  w.innerHTML=`<div class="box"><div class="nw-badge">✨ 업데이트</div><h3>이런 게 달라졌어요</h3>
@@ -1115,7 +1132,8 @@ if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceW
  const P2=n=>String(n).padStart(2,'0'),WDK=['일','월','화','수','목','금','토'];
  const conv=el=>{if(el.dataset.dp)return;const t=el.type;if(t!=='date'&&t!=='month')return;el.dataset.dp=t;el.type='text';el.readOnly=true;el.inputMode='none';el.classList.add('dpf');show(el)};
  const show=el=>{const v=el.value||'';el.dataset.v=v;};
- const scan=r=>{(r.querySelectorAll?r.querySelectorAll('input[type=date],input[type=month]'):[]).forEach(conv);if(r.matches&&r.matches('input[type=date],input[type=month]'))conv(r)};
+ const ac=r=>{(r.querySelectorAll?r.querySelectorAll('input:not([autocomplete]),textarea:not([autocomplete])'):[]).forEach(x=>x.setAttribute('autocomplete','off'));if(r.matches&&r.matches('input:not([autocomplete]),textarea:not([autocomplete])'))r.setAttribute('autocomplete','off')};/* 브라우저 기본 자동완성 목록 끄기 (테마 추천 칩을 씀) */
+ const scan=r=>{ac(r);(r.querySelectorAll?r.querySelectorAll('input[type=date],input[type=month]'):[]).forEach(conv);if(r.matches&&r.matches('input[type=date],input[type=month]'))conv(r)};
  new MutationObserver(ms=>ms.forEach(m=>m.addedNodes.forEach(n=>n.nodeType===1&&scan(n)))).observe(document.documentElement,{childList:true,subtree:true});
  document.addEventListener('DOMContentLoaded',()=>scan(document));scan(document);
  let pop=null,tgt=null,view='';
