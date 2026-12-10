@@ -151,7 +151,7 @@ textarea.field{height:64px;padding:10px 12px;resize:none}
 .it>b{flex:0 0 auto;font-weight:400;font-size:14px;white-space:nowrap}
 .it .sm{flex:0 0 100%;font-size:12px;color:#968ca5;display:flex;align-items:center;gap:5px}
 .it .ea{display:none;margin-left:auto;gap:4px;flex:0 0 auto}.editing .it .ea{display:flex}.it .ea .btn{height:24px;min-width:0;font-size:11px;padding:0 8px;border-radius:9px}.it .sm{min-width:0}.it .ea .btn.xs{flex:0 0 auto}
-.fixsec{background:linear-gradient(135deg,#f8f3fe,#fdf3f8);border-radius:18px;padding:2px 4px 8px;margin:-4px -4px 0;box-shadow:inset 0 0 0 1.5px #ece1f8}.fixsec .subh{margin-top:12px}
+.subh .pin{align-self:center;margin-right:-1px}
 .secdiv{display:flex;align-items:center;gap:8px;margin:18px 6px 4px;color:#c9b6ea;font-size:11px}.secdiv i{flex:1;height:0;border-top:2px dashed #e3d6f5}
 .subh{display:flex;align-items:baseline;gap:6px;margin:16px 0 2px 10px;padding:3px 0 3px 9px;border-left:3px solid #cdb8f2;font-size:13px;font-weight:700;color:#6d5a8c}.subh small{font-weight:400;font-size:11.5px;color:#968ca5}
 .inst{font-style:normal;font-size:10.5px;padding:0 6px;border-radius:8px;line-height:17px;color:#b0841a;background:linear-gradient(135deg,#fff7d6,#f7e7a8);margin-left:4px}
@@ -416,7 +416,7 @@ BIND.home=()=>{
  $('#qAmt').oninput=e=>{const v=num(e.target.value);e.target.value=v?v.toLocaleString('ko-KR'):''}};
 
 /* ========== 자세히 입력 / 수정 ========== */
-function entrySheet(id,pre){const a=ledger(),old=id&&a.find(x=>x.id===id);const LP=R('lastPay',{pay:'card',payId:''})||{},e=old?{...old}:{kind:'out',date:today(),main:'',sub:'',pay:LP.pay||'card',payId:LP.payId||'',item:'',amount:'',memo:'',...(pre||{})};if(!old&&pre&&pre.pay&&pre.pay!==LP.pay&&!pre.payId)e.payId='';else if(!old&&pre&&pre.pay===LP.pay&&!pre.payId)e.payId=LP.payId||'';/* 지난번에 고른 카드가 눌러진 채로 */
+function entrySheet(id,pre){const a=ledger(),old=id&&a.find(x=>x.id===id);const e=old?{...old}:{kind:'out',date:today(),main:'',sub:'',pay:'card',payId:'',item:'',amount:'',memo:'',...(pre||{})};
  const prev=S.view==='entry'?(S.prevView||'home'):S.view;if(S.view!=='entry'){S.hist.push(prev);history.pushState({lg:1},'')}S.prevView=prev;S.view='entry';renderTab();const w=document.createElement('div');w.className='entrypage page';$('#view').innerHTML='';$('#view').append(w);$('#view').scrollTop=0;
  const leave=()=>goBack();let calcOn=!!(pre&&pre._calc),cx='',cxv='';delete e._calc;
  const cEval=()=>{const x=cx.replace(/÷/g,'/').replace(/×/g,'*').replace(/−/g,'-');if(!x||!/^[\d+\-*/(). ]+$/.test(x)){cxv='';return}try{const v=Function('return ('+x+')')();cxv=isFinite(v)?String(Math.round(v)):''}catch(er){cxv=''}};
@@ -460,10 +460,10 @@ function entrySheet(id,pre){const a=ledger(),old=id&&a.find(x=>x.id===id);const 
   const k=t.closest('[data-k]');if(k){e.kind=k.dataset.k;e.main='';e.sub='';return draw()}
   const m=t.closest('[data-m]');if(m){e.main=m.dataset.m;e.sub='';return draw()}
   const s=t.closest('[data-s]');if(s){e.sub=e.sub===s.dataset.s?'':s.dataset.s;return draw()}
-  const p=t.closest('[data-p]');if(p){e.pay=p.dataset.p;const lp=R('lastPay',{})||{};e.payId=lp.pay===e.pay?(lp.payId||''):'';return draw()}
+  const p=t.closest('[data-p]');if(p){e.pay=p.dataset.p;e.payId='';return draw()}
   const pi=t.closest('[data-pi]');if(pi){e.payId=e.payId===pi.dataset.pi?'':pi.dataset.pi;return draw()}
   if(t.closest('[data-del]')){if(!confirm('이 기록을 삭제할까요?'))return;setLedger(a.filter(x=>x.id!==id));toast('삭제했어요');return leave()}
-  if(t.closest('[data-ok]')){if(!num(e.amount)){toast('금액을 입력해 주세요');return}if(e.kind!=='out'){e.pay='';e.payId=''}else W('lastPay',{pay:e.pay,payId:e.payId||''});const b=ledger();if(old){const i=b.findIndex(x=>x.id===id);b[i]={...b[i],...e}}else b.push({id:uid(),...e});setLedger(b);toast(old?'수정했어요':'추가했어요');leave()}};
+  if(t.closest('[data-ok]')){if(!num(e.amount)){toast('금액을 입력해 주세요');return}if(e.kind!=='out'){e.pay='';e.payId=''}e.item=stripCorp(e.item);const b=ledger();if(old){const i=b.findIndex(x=>x.id===id);b[i]={...b[i],...e}}else b.push({id:uid(),...e});setLedger(b);toast(old?'수정했어요':'추가했어요');leave()}};
 }
 
 /* ========== 영수증 촬영 · 카드 문자 (가족 앱에서 가져옴) ========== */
@@ -504,7 +504,7 @@ function parseReceipt(text){
  let store='';const sl=lines.find(l=>/(상\s*호|가맹점\s*명|매장\s*명|점\s*포\s*명)/.test(l));if(sl)store=sl.replace(/.*(상\s*호|가맹점\s*명|매장\s*명|점\s*포\s*명)\s*[:：]?\s*/,'');
  if(!store)store=lines.find(l=>/[가-힣]{2,}/.test(l)&&!/(영수증|사업자|전화|tel|주소|카드|승인|매출|대표|일시|번호|합계|금액|부가세)/i.test(l))||'';
  store=store.replace(/[^가-힣A-Za-z0-9 &]/g,' ').replace(/\s+/g,' ').trim().slice(0,30);
- const gc=guessCat(store+' '+text);return{amt,date,store,main:gc.main,sub:gc.sub}}
+ const gc=guessCat(store+' '+text);store=cleanStore(store);return{amt,date,store,main:gc.main,sub:gc.sub}}
 /* 가게 이름 → 대분류·소분류. 소분류는 앞에 있는 이름부터, 내 분류에 있는 걸로 (예: '빵집' 소분류를 만들면 거기로) */
 const SUBKEY=[
  ['식비',['간식/카페','카페','간식'],['이마트24','GS25','CU ','씨유','세븐일레븐','편의점','스타벅스','투썸','이디야','메가커피','메가MGC','컴포즈','빽다방','폴바셋','할리스','커피','카페','배스킨','던킨','공차']],
@@ -529,7 +529,9 @@ const CATKEY=[['식비',['마트','편의점','GS25','CU','세븐일레븐','이
 /* 명세서에 회사 이름으로 찍히는 곳 → 알아보기 쉬운 이름 */
 const STORE_ALIAS={'구팡':'쿠팡','쿠광':'쿠팡','쿠팜':'쿠팡','우아한형제':'배달의민족','에프알엘코리아':'유니클로','위대한상상':'요기요','쿠팡이츠서비스':'쿠팡이츠','비바리퍼블리카':'토스','카카오모빌리티':'카카오T'};
 /* 명세서 가게 이름 다듬기: (주)·주식회사 빼고, 앞의 아이콘이 글자로 잘못 읽힌 것(o, ©, 떠 …) 빼고, 회사 이름은 가게 이름으로 */
-function cleanStore(t){t=String(t||'')
+/* (주)·㈜·주식회사 같은 회사 표시는 빼고 저장 */
+const stripCorp=t=>String(t||'').replace(/㈜|㈕|\(\s*[주유]\s*\)|주식\s*회사|유한\s*회사/g,' ').replace(/\s+/g,' ').trim();
+function cleanStore(t){if(/^\s*(?:[oO°©]\s*)?(?:A[gq]|Aq|A9|Ag\.?)\s*$/.test(String(t||'')))return '쿠팡';/* '쿠팡'이 가끔 Ag로 읽힘 */t=String(t||'')
   .replace(/㈜|㈕|\(\s*[주추쥐유]\s*\)|\(\s*[주추쥐]\b|\b[주추쥐]\s*\)|주식\s*회사|유한\s*회사|\(\s*유\s*\)/g,' ')
   .replace(/^\s*(?:[^가-힣A-Za-z0-9\s]+|[A-Za-z0-9]{1,2}(?=\s))\s*/g,'')
   .replace(/\s+/g,' ').trim();
@@ -554,7 +556,7 @@ function smsParse(text){const msgs=text.split(/(?=\[Web발신\])|\n\s*\n/).map(x
   let store='';if(tm){store=m.slice(tm.index+tm[0].length).split(/누적|잔액|한도|\n/)[0]}else{const k=m.match(/(일시불|할부\d*)\)?/);if(k)store=m.slice(k.index+k[0].length).split(/누적|잔액|한도|\n/)[0]}
   store=store.replace(/[\d,]+\s*원/g,' ').replace(/(승인|일시불|할부\d*개?월?)/g,' ').replace(/[()\[\]]/g,' ').replace(/\s+/g,' ').trim().slice(0,24);if(!store)store=(m.split(/\n/).find(l=>/[가-힣]{2,}/.test(l)&&!/(카드|승인|원|님)/.test(l))||'').trim().slice(0,24);
   const card=(m.match(/(신한|KB국민|국민|삼성|현대|롯데|하나|우리|NH농협|농협|BC|비씨|씨티)\s*카드?/)||[])[1]||'';const gc=guessCat(store+' '+m);
-  out.push({amt,date,store:store||card+' 카드',main:gc.main,sub:gc.sub,cancel:/취소/.test(m)})});return out}
+  out.push({amt,date,store:stripCorp(store)||card+' 카드',main:gc.main,sub:gc.sub,cancel:/취소/.test(m)})});return out}
 
 /* 우준앱 장보기 → '가계부로 보내기' 문구:  [우준앱 장보기] / 12/08 쿠팡 장보기 45,800원 (카드) */
 function shopParse(text){const out=[],now=new Date(),C=cats().out;const sub=(C.sub['식비']||[]).find(x=>/장보기|마트|식재료/.test(x))||'';
@@ -625,7 +627,7 @@ VIEWS.list=()=>{const ym=S.month,lv=S.lv||'all';let rows=monthRows(ym);if(S.fk)r
  <div class="sum4 mb10"><div class="bx-in"><small>수입</small><b class="c-in">${man(T.in)}</b></div><div class="bx-out"><small>지출</small><b class="c-out">${man(T.out)}</b></div><div class="bx-sav"><small>저축</small><b class="c-sav">${man(T.sav)}</b></div><div class="bx-left"><small>바우처</small><b class="c-vou">${man(T.vou)}</b></div></div>
  <div class="chips mb10"><button class="chip${!S.fk?' on':''}" data-fk="">전체</button>${Object.entries(KINDS).map(([k,n])=>`<button class="chip${S.fk===k?' on':''}" data-fk="${k}">${KIC[k]}${n}</button>`).join('')}${S.fd?`<button class="chip on" data-fdx>${+S.fd.slice(8)}일만 보기 ✕</button>`:''}</div>
  <div class="chips mb10"><button class="chip${lv==='all'?' on':''}" data-lv="all">전체 내역</button><button class="chip${lv==='fix'?' on':''}" data-lv="fix">고정지출 내역</button><button class="chip${lv==='etc'?' on':''}" data-lv="etc">그 외 내역</button></div>
- <div class="card${S.ledit?' editing':''}">${lv!=='etc'?`<div class="fixsec"><div class="subh">📌 고정지출 내역<small>${won(F.reduce((a,x)=>a+num(x.amount),0))}</small></div>${F.length?dayGroups(F):'<div class="empty">이번 달 고정지출 기록이 없어요</div>'}</div>`:''}${lv==='all'?'<div class="secdiv"><i></i><span>✦</span><i></i></div>':''}${lv!=='fix'?`<div class="subh">그 외 내역<small>${O.filter(x=>x.kind==='out').length?'지출 '+won(O.filter(x=>x.kind==='out').reduce((a,x)=>a+num(x.amount),0)):''}</small></div>${O.length?dayGroups(O):'<div class="empty">기록이 없어요</div>'}`:''}</div>
+ <div class="card${S.ledit?' editing':''}">${lv!=='etc'?`<div class="fixsec"><div class="subh"><svg class="pin" viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="M6 1.8h4l-.6 4.1 2.3 2.2H4.3l2.3-2.2z" fill="#e9defa" stroke="#9c86c7" stroke-width="1.3" stroke-linejoin="round"/><path d="M8 8.2v6" stroke="#9c86c7" stroke-width="1.3" stroke-linecap="round"/></svg>고정지출 내역<small>${won(F.reduce((a,x)=>a+num(x.amount),0))}</small></div>${F.length?dayGroups(F):'<div class="empty">이번 달 고정지출 기록이 없어요</div>'}</div>`:''}${lv==='all'?'<div class="secdiv"><i></i><span>✦</span><i></i></div>':''}${lv!=='fix'?`<div class="subh">그 외 내역<small>${O.filter(x=>x.kind==='out').length?'지출 '+won(O.filter(x=>x.kind==='out').reduce((a,x)=>a+num(x.amount),0)):''}</small></div>${O.length?dayGroups(O):'<div class="empty">기록이 없어요</div>'}`:''}</div>
  <div class="t" style="text-align:center;margin:10px 0">${S.ledit?'수정을 누르면 그 자리에서 바로 고쳐요':'줄을 누르면 수정할 수 있어요 · 오른쪽 위 편집으로 한 번에 삭제'}</div></div>`};
 BIND.list=()=>{$('#view').onclick=e=>{const t=e.target;const mv=t.closest('[data-mv]');if(mv){S.month=ymAdd(S.month,+mv.dataset.mv);S.fd='';return render()}
  const fk=t.closest('[data-fk]');if(fk){S.fk=fk.dataset.fk;return render()}const lv=t.closest('[data-lv]');if(lv){S.lv=lv.dataset.lv;return render()}if(t.closest('[data-ledit]')){S.ledit=!S.ledit;IE=null;return render()}if(t.closest('[data-fdx]')){S.fd='';return render()}if(t.closest('[data-xl]'))return exportXlsx(S.month);if(t.closest('[data-srch]'))return go('search');
@@ -1123,7 +1125,7 @@ BIND.backup=()=>{bindBack();$('#view').onclick=e=>{if(e.target.closest('[data-bk
 const CAT_VER='2026-12a';
 /* ===== 업데이트 소식: 새 버전을 처음 열 때 한 번 보여 줌 (새로 설치한 사람은 안 보여 줌) =====
    다음 업데이트 때는 ver를 바꾸고 add/fix만 고쳐 쓰면 돼요 */
-const NEWS={ver:'2026-12-10',add:['‘사진 인식’으로 통장·은행 앱 거래내역 캡처도 읽어요 (입금은 수입으로)','버튼 이름이 ‘사진 인식’·‘문자 인식’으로 바뀌었어요','지난번에 고른 카드가 다음 입력에도 눌러져 있어요','상세내역에서 고정지출과 그 외 내역이 확실히 나뉘어 보여요'],fix:['금액 칸 중간에 커서를 두고 지우면 맨 뒤 숫자가 지워지던 것']};
+const NEWS={ver:'2026-12-10',add:['‘사진 인식’으로 통장·은행 앱 거래내역 캡처도 읽어요 (입금은 수입으로)','버튼 이름이 ‘사진 인식’·‘문자 인식’으로 바뀌었어요','가게 이름의 (주)·주식회사는 빼고 저장해요 (예전 기록도 정리)','상세내역에서 고정지출과 그 외 내역이 확실히 나뉘어 보여요'],fix:['금액 칸 중간에 커서를 두고 지우면 맨 뒤 숫자가 지워지던 것','사진 인식에서 쿠팡이 Ag로 읽히던 것']};
 function newsSheet(after){const w=document.createElement('div');w.className='sheet center askb news';document.body.append(w);
  const li=a=>a.map(x=>`<li>${esc(x)}</li>`).join('');
  w.innerHTML=`<div class="box"><div class="nw-badge">✨ 업데이트</div><h3>이런 게 달라졌어요</h3>
@@ -1143,6 +1145,7 @@ function catUpdateAsk(){if(R('catVer','')===CAT_VER)return false;const saved=R('
  w.onclick=e=>{if(e.target.closest('[data-keep]')){W('catVer',CAT_VER);w.remove();toast('지금 분류를 그대로 쓸게요');newsAsk(monthlyAsk)}
   else if(e.target.closest('[data-new]')){W('cats',JSON.parse(JSON.stringify(DEFCATS)));W('catVer',CAT_VER);w.remove();toast('새 분류로 바꿨어요');render();newsAsk(monthlyAsk)}};
  return true}
+if(!R('corpClean',0)){const b=ledger();let ch=0;b.forEach(x=>{const n=stripCorp(x.item);if(n&&n!==x.item){x.item=n;ch++}});if(ch)setLedger(b);W('corpClean',1)}/* 예전 기록의 (주)도 한 번 정리 */
 render();setTimeout(()=>{if(!R('guided',0)){W('catVer',CAT_VER);W('newsVer',NEWS.ver);guide(0)}else if(!catUpdateAsk())newsAsk(monthlyAsk)},800);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){render();monthlyAsk()}});
 
