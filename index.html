@@ -686,7 +686,7 @@ BIND.search=()=>{bindBack();const inp=$('#srQ');if(inp&&!S.sq)setTimeout(()=>inp
 VIEWS.stat=()=>{if(S.statMode==='year')return yearView();const ym=S.month,rows=monthRows(ym),T=totals(rows),outs=rows.filter(x=>x.kind==='out'),outC=outs.filter(x=>x.pay!=='voucher');
  const cl=[...sumBy(outC,x=>x.main),...(T.vou?[['바우처 사용',T.vou]]:[])],pl=sumBy(outs,x=>payName(x)),tot=T.out+T.vou,wk=weeksP(ym);
  const wkl=src=>{const p=wk.map(([a,b],k)=>[k+1,src.filter(x=>x.date>=a&&x.date<=b).reduce((s,x)=>s+num(x.amount),0)]);return `<div class="wkl" style="grid-template-columns:repeat(${p.length},1fr)">${p.map(([k,v])=>`<span${v?'':' class="z"'}><small>${k}주</small>${v?v.toLocaleString('ko-KR'):'-'}</span>`).join('')}</div>`};
- return `<div class="page"><div class="ph"><h2>통계</h2><span class="r"><button class="btn sm pale" data-rep>${+ym.slice(5)}월 리포트</button></span></div>
+ return `<div class="page"><div class="ph"><h2>통계</h2><span class="r"><button class="btn sm pale" data-rep>${+ym.slice(5)}월 ${pEnded(ym)?'리포트':'중간 점검'}</button></span></div>
  <div class="seg"><button class="chip on">월별</button><button class="chip" data-sm="year">연별</button></div>
  <div class="mnav"><button data-mv="-1">‹</button><b>${pLabel(ym)}</b><button data-mv="1">›</button></div>
  <div class="card mb10"><div class="wh">총지출<small>${pLabel(ym)}</small></div><div class="sttot"><b class="c-out">${won(T.out)}</b>${T.vou?`<span>바우처 <i class="c-vou">${won(T.vou)}</i></span>`:''}<span>수입 <i class="c-in">${won(T.in)}</i></span><span>저축 <i class="c-sav">${won(T.sav)}</i></span></div>${monthCal(ym)}</div>
@@ -1029,7 +1029,23 @@ verCheck();setInterval(verCheck,30*60*1000);document.addEventListener('visibilit
 function openFromUrl(u){try{const q=new URL(u,location.href).searchParams.get('report');if(q&&/^\d{4}-\d{2}$/.test(q))setTimeout(()=>reportSheet(q),600)}catch(e){}}
 openFromUrl(location.href);if(navigator.serviceWorker)navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.open)openFromUrl(e.data.open)});
 setTimeout(()=>{localDue();pushSync()},2500);
-function reportSheet(ym){const rows=monthRows(ym),T=totals(rows),P=totals(monthRows(ymAdd(ym,-1))),cl=sumBy(rows.filter(x=>x.kind==='out'&&x.pay!=='voucher'),x=>x.main).slice(0,5),big=rows.filter(x=>x.kind==='out').sort((a,b)=>num(b.amount)-num(a.amount)).slice(0,3);
+const pEnded=ym=>{const d=pDays(ym);return d[d.length-1]<today()};
+/* 한 달이 아직 안 끝났으면: 리포트 대신 가볍게 '중간 점검' */
+function midSheet(ym){const t=today(),ds=pDays(ym),passed=ds.filter(x=>x<=t).length,left=ds.length-passed,rows=monthRows(ym),T=totals(rows),outs=rows.filter(x=>x.kind==='out');
+ const P=totals(monthRows(ymAdd(ym,-1))),lastSame=monthRows(ymAdd(ym,-1)).filter(x=>x.kind==='out'&&x.date<=pDays(ymAdd(ym,-1))[Math.min(passed,pDays(ymAdd(ym,-1)).length)-1]).reduce((a,x)=>a+num(x.amount),0);
+ const avg=passed?Math.round(T.out/passed):0,proj=Math.round(avg*ds.length),bud=getBud(ym).total,top=sumBy(outs.filter(x=>x.main!=='고정지출'),x=>x.main)[0];
+ const msg=(()=>{const a=[];if(!outs.length)return '아직 이번 달 지출 기록이 없어요.';
+  if(bud){const r=Math.round(T.out/bud*100),tp=Math.round(passed/ds.length*100);a.push(r>tp+10?`예산의 ${r}%를 썼어요. 한 달의 ${tp}%가 지났으니 조금 빠른 편이에요.`:`예산의 ${r}%를 썼어요. 한 달의 ${tp}%가 지났으니 잘 지키고 있어요 👍`);if(bud>T.out&&left)a.push(`남은 ${left}일 동안 하루 ${man(Math.floor((bud-T.out)/left))} 안으로 쓰면 예산 안이에요.`)}
+  else if(lastSame)a.push(T.out>lastSame*1.1?`지난달 같은 때보다 ${man(T.out-lastSame)} 더 썼어요.`:T.out<lastSame*.9?`지난달 같은 때보다 ${man(lastSame-T.out)} 덜 썼어요 👍`:'지난달 같은 때와 비슷하게 쓰고 있어요.');
+  else a.push(`이대로면 이번 달 지출은 ${man(proj)} 정도 될 것 같아요.`);
+  if(top&&T.out&&top[1]>T.out*.3)a.push(`지금까지는 ‘${top[0]}’ 지출이 가장 커요.`);return a.join(' ')})();
+ const w=document.createElement('div');w.className='sheet center';document.body.append(w);
+ w.innerHTML=`<div class="box"><h3>${+ym.slice(5)}월 중간 점검</h3><div class="t" style="text-align:center;margin-bottom:10px">${passed}일 지남 · ${left}일 남음 · 리포트는 달이 끝나면 볼 수 있어요</div>
+ <div class="row">지금까지 지출<b class="c-out">${won(T.out)}</b></div><div class="row">하루 평균<b>${won(avg)}</b></div>${bud?`<div class="row">예산<b>${won(bud)} 중 ${Math.round(T.out/bud*100)}%</b></div>`:`<div class="row">이대로면 한 달<b>약 ${man(proj)}</b></div>`}${lastSame?`<div class="row">지난달 같은 때<b>${won(lastSame)}</b></div>`:''}
+ <div class="rpc"><div class="rpc-h">💬 중간 한마디</div><div class="rpc-t">${esc(msg)}</div></div>
+ <div class="acts"><button class="btn" data-x>닫기</button></div></div>`;
+ w.onclick=e=>{if(e.target===w||e.target.closest('[data-x]'))w.remove()}}
+function reportSheet(ym){if(!pEnded(ym))return midSheet(ym);const rows=monthRows(ym),T=totals(rows),P=totals(monthRows(ymAdd(ym,-1))),cl=sumBy(rows.filter(x=>x.kind==='out'&&x.pay!=='voucher'),x=>x.main).slice(0,5),big=rows.filter(x=>x.kind==='out').sort((a,b)=>num(b.amount)-num(a.amount)).slice(0,3);
  const diff=(a,b)=>{const d=a-b;return d?`<span class="${d>0?'c-out':'c-in'}" style="font-size:11px">${d>0?'▲':'▼'}${man(Math.abs(d))}</span>`:''};
  const outs=rows.filter(x=>x.kind==='out'),md=['🥇','🥈','🥉'];
  const rk=(title,list)=>list.length?`<div class="wh" style="margin-top:12px">${title}</div>${list.slice(0,3).map(([n,v,sub],i)=>`<div class="row"><span class="rkm">${md[i]}</span>${esc(n)}${sub?`<span class="t">${esc(sub)}</span>`:''}<b>${won(v)}</b></div>`).join('')}`:'';
@@ -1161,7 +1177,7 @@ BIND.backup=()=>{bindBack();$('#view').onclick=e=>{if(e.target.closest('[data-bk
 const CAT_VER='2026-12a';
 /* ===== 업데이트 소식: 새 버전을 처음 열 때 한 번 보여 줌 (새로 설치한 사람은 안 보여 줌) =====
    다음 업데이트 때는 ver를 바꾸고 add/fix만 고쳐 쓰면 돼요 */
-const NEWS={ver:'2026-12-10b',add:['통계 맨 위에 총지출과 날짜 달력·주별 지출이 보여요','월 리포트에 가장 많이 쓴 결제수단·주·날 순위 (🥇🥈🥉)','월 리포트 끝에 앱이 보는 ‘이번 달 한마디’ — 잘한 점과 아껴 볼 곳을 알려 줘요','사진 인식으로 통장·은행 앱 거래내역도 읽어요','가게 이름의 (주)·주식회사는 빼고 저장해요','지난번에 고른 결제 수단·카드가 다음 입력에도 눌러져 있어요'],fix:['금액 칸에 0이 남아 숫자 뒤에 0이 붙던 것','금액 칸 중간에서 지우면 맨 뒤 숫자가 지워지던 것','통장 거래내역에서 잔액을 거래로 읽던 것','사진 인식에서 쿠팡이 Ag로 읽히던 것']};
+const NEWS={ver:'2026-12-10b',add:['통계 맨 위에 총지출과 날짜 달력·주별 지출이 보여요','월 리포트에 가장 많이 쓴 결제수단·주·날 순위 (🥇🥈🥉)','달이 끝나기 전에는 리포트 대신 가벼운 ‘중간 점검’을 보여 줘요','월 리포트 끝에 앱이 보는 ‘이번 달 한마디’ — 잘한 점과 아껴 볼 곳을 알려 줘요','사진 인식으로 통장·은행 앱 거래내역도 읽어요','가게 이름의 (주)·주식회사는 빼고 저장해요','지난번에 고른 결제 수단·카드가 다음 입력에도 눌러져 있어요'],fix:['금액 칸에 0이 남아 숫자 뒤에 0이 붙던 것','금액 칸 중간에서 지우면 맨 뒤 숫자가 지워지던 것','통장 거래내역에서 잔액을 거래로 읽던 것','사진 인식에서 쿠팡이 Ag로 읽히던 것']};
 function newsSheet(after){const w=document.createElement('div');w.className='sheet center askb news';document.body.append(w);
  const li=a=>a.map(x=>`<li>${esc(x)}</li>`).join('');
  w.innerHTML=`<div class="box"><div class="nw-badge">✨ 업데이트</div><h3>이런 게 달라졌어요</h3>
