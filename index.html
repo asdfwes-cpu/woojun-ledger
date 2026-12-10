@@ -171,6 +171,8 @@ textarea.field{height:64px;padding:10px 12px;resize:none}
 .nw-h{font-size:12.5px;font-weight:600;margin:10px 0 4px;display:flex;align-items:center;gap:6px}.nw-h.add{color:#8a6fc7}.nw-h.fix{color:#d0678f}.nw-h::before{content:'';width:8px;height:8px;border-radius:50%;background:currentColor;opacity:.55}
 .nw-l{margin:0;padding:8px 10px 8px 26px;border-radius:14px;font-size:13px;line-height:1.55;color:var(--ink)}.nw-l li{margin:2px 0}.nw-l.add{background:#f6f1fd}.nw-l.fix{background:#fdf1f6}
 .srbox{display:flex;gap:6px;margin-bottom:10px}.srbox .field{flex:1;min-width:0}.srbox .btn{flex:0 0 auto;min-width:64px}.srsum{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;font-size:13px;color:#7a6c90}.srsum b{font-size:15px;color:var(--ink);margin-right:4px}.srsum i{font-style:normal;font-weight:600}
+.sttot{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;margin:2px 0 6px;font-size:12px;color:#8d849d}.sttot b{font-size:22px;font-weight:600;margin-right:4px}.sttot i{font-style:normal;font-weight:600}
+.rkm{width:20px;display:inline-block}.rpc{margin-top:14px;padding:12px 14px;border-radius:16px;background:linear-gradient(135deg,#f6f0fd,#fdf2f7);box-shadow:inset 0 0 0 1.5px #ece1f8}.rpc-h{font-size:12.5px;font-weight:700;color:#8a6fc7;margin-bottom:4px}.rpc-t{font-size:13px;line-height:1.6;color:var(--ink)}
 .sheet{position:fixed;inset:0;z-index:100;background:rgba(90,70,120,.28);display:flex;align-items:flex-end;justify-content:center}
 .sheet .box{width:100%;max-width:520px;max-height:92%;overflow-y:auto;background:linear-gradient(170deg,#fffcfe,#fbf5fe);border-radius:24px 24px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom))}
 .sheet.center{align-items:center;padding:16px}.sheet.center .box{border-radius:22px;max-width:360px}
@@ -368,6 +370,12 @@ const weeksOf=ym=>{const[y,m]=ym.split('-').map(Number),days=new Date(y,m,0).get
 const bars4=(t,title)=>{const B=[['수입',t.in,'#f9f6fe','#b196ee'],['지출',t.out,'#fef3f7','#ee86b2'],...(t.vou?[['바우처',t.vou,'#fbeef4','#c46b9a']]:[]),['저축',t.sav,'#fffaf0','#f2c94c']],mx=Math.max(1,...B.map(b=>b[1])),W2=132,H=150,T=22,BT=18,bw=B.length>3?24:30,gap=(W2-bw*B.length)/(B.length+1);
  return `<svg viewBox="0 0 ${W2} ${H}" role="img" aria-label="${title}"><defs>${B.map((b,i)=>`<linearGradient id="g${i}${title.length}" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="${b[2]}"/><stop offset="1" stop-color="${b[3]}"/></linearGradient>`).join('')}</defs>${B.map(([n,v],i)=>{const h=Math.max(v?3:0,(H-T-BT)*v/mx),x=gap+(bw+gap)*i;return `<rect x="${x}" y="${H-BT-h}" width="${bw}" height="${h}" rx="7" fill="url(#g${i}${title.length})"/><text x="${x+bw/2}" y="${H-BT-h-5}" text-anchor="middle" font-size="8.5" fill="#8a76ad">${v?man(v):''}</text><text x="${x+bw/2}" y="${H-5}" text-anchor="middle" font-size="9.5" fill="#8d849d">${n}</text>`}).join('')}</svg>`};
 
+/* 한 달 달력 + 주별 지출 (홈·통계 같이 씀) */
+function monthCal(ym){const t=today(),rows=monthRows(ym),ds=pDays(ym),dm={};rows.filter(x=>x.kind==='out').forEach(x=>{dm[x.date]=(dm[x.date]||0)+num(x.amount)});
+ const wk=weeksP(ym),wO=wk.map(([a,b])=>Object.entries(dm).filter(([k])=>k>=a&&k<=b).reduce((s2,[,v])=>s2+v,0)),wmx=Math.max(1,...wO),passed=ds.filter(x=>x<=t).length,spentN=Object.keys(dm).filter(k=>k<=t).length;
+ let cal=`<div class="hd">쓴 날 ${spentN}일 · 안 쓴 날 ${passed-spentN}일</div><div class="hd2">주별 지출</div>`+[...WD].map((w,i)=>`<b class="w${i===0?' su':i===6?' sa':''}">${w}</b>`).join('')+'<i></i>'+'<i></i>'.repeat(new Date(ds[0]+'T12:00').getDay());
+ ds.forEach(x=>{const dow=new Date(x+'T12:00').getDay(),dn=+x.slice(8);cal+=`<span class="d${dm[x]?' sp':''}${x===t?' td':''}" data-day="${x}">${dn===1&&sday()>1?`<small>${+x.slice(5,7)}/</small>`:''}${dn}</span>`;const wi=wk.findIndex(w=>w[1]===x);if(wi>=0)cal+='<i></i>'.repeat(6-dow)+`<span class="wb"><span class="wt"><i style="width:${wO[wi]?Math.max(4,wO[wi]/wmx*100):0}%"></i></span><small>${wO[wi]?won(wO[wi]):'-'}</small></span>`});
+ return `<div class="mcal">${cal}</div>`}
 /* ========== 홈 ========== */
 const VIEWS={},BIND={};
 VIEWS.home=()=>{const t=today(),d=new Date(),ym=curP(),rows=monthRows(ym),T=totals(rows),bal=T.in-T.out-T.sav;const set=R('set',{});
@@ -681,6 +689,7 @@ VIEWS.stat=()=>{if(S.statMode==='year')return yearView();const ym=S.month,rows=m
  return `<div class="page"><div class="ph"><h2>통계</h2><span class="r"><button class="btn sm pale" data-rep>${+ym.slice(5)}월 리포트</button></span></div>
  <div class="seg"><button class="chip on">월별</button><button class="chip" data-sm="year">연별</button></div>
  <div class="mnav"><button data-mv="-1">‹</button><b>${pLabel(ym)}</b><button data-mv="1">›</button></div>
+ <div class="card mb10"><div class="wh">총지출<small>${pLabel(ym)}</small></div><div class="sttot"><b class="c-out">${won(T.out)}</b>${T.vou?`<span>바우처 <i class="c-vou">${won(T.vou)}</i></span>`:''}<span>수입 <i class="c-in">${won(T.in)}</i></span><span>저축 <i class="c-sav">${won(T.sav)}</i></span></div>${monthCal(ym)}</div>
  <div class="card mb10"><div class="wh">이번 달 돈 흐름</div><div class="figs"><div>${bars4(T,'월막대')}</div><div>${donut(cl,tot,PAL,'카테고리별')}</div><div>${donut(pl,tot,PPAL,'결제수단별')}</div></div>
   <div class="t" style="text-align:center;margin-top:6px">${T.in?`저축률 ${Math.round(T.sav/T.in*100)}% · 지출률 ${Math.round(T.out/T.in*100)}%`:'수입을 입력하면 저축률이 계산돼요'}</div></div>
  <div class="card mb10"><div class="wh">카테고리별 주간 지출</div><div class="lst">${cl.length?cl.map(([n,v],i)=>`<div class="r"><i style="background:${PAL[i%PAL.length]}"></i><span>${esc(n)}</span><b>${won(v)}</b><em>${tot?Math.round(v/tot*100):0}%</em></div>${wkl(n==='바우처 사용'?outs.filter(x=>x.pay==='voucher'):outC.filter(x=>x.main===n))}`).join(''):'<div class="empty">지출이 없어요</div>'}</div></div>
@@ -694,7 +703,7 @@ function yearView(){const Y=S.month.slice(0,4),yr=ledger().filter(x=>(x.date||''
  <div class="ytot mb10"><div class="bx-in"><small>총 수입</small><b class="c-in">${man(T.in)}</b></div><div class="bx-sav"><small>총 저축</small><b class="c-sav">${man(T.sav)}</b></div><div class="bx-out"><small>총 지출</small><b class="c-out">${man(T.out)}</b></div></div>
  <div class="card mb10"><div class="wh">월별 수입·저축·지출</div>${svg}</div>
  <div class="card mb10"><div class="wh">지출 대분류</div>${cl.map(([n,v],i)=>`<div class="hb"><span>${esc(n)}</span><span class="tr"><i style="width:${Math.max(2,v/cmx*100)}%;background:linear-gradient(90deg,#fff,${PAL[i%PAL.length]})"></i></span><b style="font-weight:400">${man(v)}</b></div>`).join('')||'<div class="empty">지출이 없어요</div>'}</div></div>`}
-BIND.stat=()=>{$('#view').onclick=e=>{const t=e.target;const mv=t.closest('[data-mv]');if(mv){S.month=ymAdd(S.month,+mv.dataset.mv);return render()}const sm=t.closest('[data-sm]');if(sm){S.statMode=sm.dataset.sm;return render()}if(t.closest('[data-rep]'))return reportSheet(S.month);if(t.closest('[data-xly]'))return exportXlsx(S.month.slice(0,4))}};
+BIND.stat=()=>{$('#view').onclick=e=>{const t=e.target;{const dy=t.closest('[data-day]');if(dy)return go('list',{month:ymOf(dy.dataset.day),fd:dy.dataset.day})}const mv=t.closest('[data-mv]');if(mv){S.month=ymAdd(S.month,+mv.dataset.mv);return render()}const sm=t.closest('[data-sm]');if(sm){S.statMode=sm.dataset.sm;return render()}if(t.closest('[data-rep]'))return reportSheet(S.month);if(t.closest('[data-xly]'))return exportXlsx(S.month.slice(0,4))}};
 
 /* ========== 메뉴 ========== */
 const MENU=[['기록',[['내역입력','plus'],['상세내역 (수정·삭제)','list'],['엑셀로 저장','xlsx']]],['통계',[['월별 통계','stat'],['연별 통계','statY'],['월간 리포트','report']]],['정산',[['1/N 정산하기','settle']]],['관리',[['고정지출','fixed'],['예산 (분류별)','budget'],['적금·예금','savings'],['이 달의 이벤트','events']]],['결제수단',[['계좌·카드','accounts']]],['설정',[['함께 쓰기 (공용 가계부)','share'],['분류 설정','cats'],['홈 위젯 순서','wset'],['홈 화면 (한마디·D-day)','homeset'],['한 달 시작일','pset'],['알림 설정','repset'],['백업·불러오기','backup'],['사용 안내 다시 보기','guide']]]];
@@ -1022,11 +1031,35 @@ openFromUrl(location.href);if(navigator.serviceWorker)navigator.serviceWorker.ad
 setTimeout(()=>{localDue();pushSync()},2500);
 function reportSheet(ym){const rows=monthRows(ym),T=totals(rows),P=totals(monthRows(ymAdd(ym,-1))),cl=sumBy(rows.filter(x=>x.kind==='out'&&x.pay!=='voucher'),x=>x.main).slice(0,5),big=rows.filter(x=>x.kind==='out').sort((a,b)=>num(b.amount)-num(a.amount)).slice(0,3);
  const diff=(a,b)=>{const d=a-b;return d?`<span class="${d>0?'c-out':'c-in'}" style="font-size:11px">${d>0?'▲':'▼'}${man(Math.abs(d))}</span>`:''};
+ const outs=rows.filter(x=>x.kind==='out'),md=['🥇','🥈','🥉'];
+ const rk=(title,list)=>list.length?`<div class="wh" style="margin-top:12px">${title}</div>${list.slice(0,3).map(([n,v,sub],i)=>`<div class="row"><span class="rkm">${md[i]}</span>${esc(n)}${sub?`<span class="t">${esc(sub)}</span>`:''}<b>${won(v)}</b></div>`).join('')}`:'';
+ const payR=sumBy(outs,x=>payLabel(x)||'기타');
+ const wkR=weeksP(ym).map(([a,b],i)=>[`${i+1}주`,outs.filter(x=>x.date>=a&&x.date<=b).reduce((s2,x)=>s2+num(x.amount),0),`${+a.slice(5,7)}.${+a.slice(8)}~${+b.slice(5,7)}.${+b.slice(8)}`]).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]);
+ const dayR=Object.entries(outs.reduce((m,x)=>(m[x.date]=(m[x.date]||0)+num(x.amount),m),{})).sort((a,b)=>b[1]-a[1]).map(([d,v])=>{const its=outs.filter(x=>x.date===d).sort((a,b)=>num(b.amount)-num(a.amount));return [`${+d.slice(5,7)}월 ${+d.slice(8)}일 (${WD[new Date(d+'T12:00').getDay()]})`,v,its[0]?(its[0].item||its[0].main)+(its.length>1?` 외 ${its.length-1}건`:''):'']});
+ /* 앱이 보는 이번 달 한마디: 지출률·저축률·식비 비중·지난달 대비·예산·큰 지출을 보고 골라 씀 */
+ const comment=(()=>{if(!outs.length&&!T.in)return '이번 달은 아직 기록이 거의 없어요. 하루에 하나씩만 적어도 다음 달엔 흐름이 보여요.';
+  const tips=[],food=outs.filter(x=>x.main==='식비').reduce((a,x)=>a+num(x.amount),0),out=T.out||1,fr=Math.round(food/out*100),dl=outs.filter(x=>x.main==='식비'&&/배달|외식/.test(x.sub||'')).reduce((a,x)=>a+num(x.amount),0);
+  const bud=(typeof getBud==='function'?getBud(ym).total:0),sr=T.in?Math.round(T.sav/T.in*100):null,er=T.in?Math.round(T.out/T.in*100):null,pd=P.out?Math.round((T.out-P.out)/P.out*100):null;
+  let head='';
+  if(T.in&&T.out>T.in)head='이번 달은 들어온 돈보다 쓴 돈이 더 많았어요. 다음 달엔 꼭 써야 하는 것부터 정해 두면 좋겠어요.';
+  else if(bud&&T.out>bud)head=`예산 ${man(bud)}을 ${man(T.out-bud)} 넘겼어요.`;
+  else if(sr!=null&&sr>=30)head=`저축률 ${sr}%! 아주 잘하셨어요 👏`;
+  else if(pd!=null&&pd<=-10)head=`지난달보다 ${-pd}% 덜 썼어요. 잘하셨어요 👍`;
+  else if(pd!=null&&pd>=15)head=`지난달보다 지출이 ${pd}% 늘었어요.`;
+  else head=bud?`예산 안에서 잘 쓰셨어요 (${Math.round(T.out/bud*100)}% 사용).`:'큰 무리 없이 한 달을 보냈어요.';
+  if(fr>=40)tips.push(`식비가 지출의 ${fr}%로 높은 편이에요.${dl>food*.4?' 특히 외식·배달이 많아요 — 주 1~2번만 줄여도 차이가 커요.':' 장보기 목록을 미리 적어 가면 줄일 수 있어요.'}`);
+  else if(dl>=100000&&dl>out*.15)tips.push(`외식·배달에 ${man(dl)}을 썼어요. 조금만 줄여 보면 어떨까요?`);
+  const top=sumBy(outs.filter(x=>x.main!=='고정지출'&&x.main!=='식비'),x=>x.main)[0];if(top&&top[1]>out*.25)tips.push(`‘${top[0]}’에 ${man(top[1])}(${Math.round(top[1]/out*100)}%)을 써서 가장 컸어요. 이 부분을 한번 살펴보세요.`);
+  const small=outs.filter(x=>num(x.amount)<10000&&x.main!=='고정지출'),sm=small.reduce((a,x)=>a+num(x.amount),0);if(small.length>=15&&sm>out*.1)tips.push(`1만 원 안 되는 작은 지출이 ${small.length}번, 모두 ${man(sm)}이에요. 작은 돈이 모였어요.`);
+  if(sr!=null&&sr<10&&T.in)tips.push('저축이 수입의 10%가 안 돼요. 월급날 바로 조금씩 떼어 두는 걸 추천해요.');
+  return [head,...tips.slice(0,2)].join(' ')})();
  const w=document.createElement('div');w.className='sheet center';document.body.append(w);
  w.innerHTML=`<div class="box"><h3>${ym.slice(0,4)}년 ${+ym.slice(5)}월 리포트</h3><div class="t" style="text-align:center;margin-bottom:10px">지난달과 비교</div>
  <div class="row">수입<b class="c-in">${won(T.in)} ${diff(T.in,P.in)}</b></div><div class="row">지출<b class="c-out">${won(T.out)} ${diff(T.out,P.out)}</b></div><div class="row">저축<b class="c-sav">${won(T.sav)}</b></div>${T.vou?`<div class="row">바우처<b class="c-vou">${won(T.vou)}</b></div>`:''}<div class="row" style="border-top:1px solid #f1e6f4;margin-top:4px;padding-top:8px">남은 돈<b>${won(T.in-T.out-T.sav)}</b></div>
  ${cl.length?`<div class="wh" style="margin-top:12px">많이 쓴 분류</div>${cl.map(([n,v])=>`<div class="row">${esc(n)}<b>${won(v)}</b></div>`).join('')}`:''}
  ${big.length?`<div class="wh" style="margin-top:12px">가장 큰 지출</div>${big.map(x=>`<div class="row">${esc(x.item||x.main)}<span class="t">${x.date.slice(5).replace('-','.')}</span><b>${won(x.amount)}</b></div>`).join('')}`:''}
+ ${rk('가장 많이 쓴 결제수단',payR)}${rk('가장 많이 쓴 주',wkR)}${rk('가장 많이 쓴 날',dayR)}
+ <div class="rpc"><div class="rpc-h">💬 이번 달 한마디</div><div class="rpc-t">${esc(comment)}</div></div>
  <div class="acts"><button class="btn pale" data-x>닫기</button><button class="btn" data-xl>엑셀로 저장</button></div></div>`;
  w.onclick=e=>{if(e.target===w||e.target.closest('[data-x]'))return w.remove();if(e.target.closest('[data-xl]')){exportXlsx(ym);w.remove()}}}
 
@@ -1129,7 +1162,7 @@ BIND.backup=()=>{bindBack();$('#view').onclick=e=>{if(e.target.closest('[data-bk
 const CAT_VER='2026-12a';
 /* ===== 업데이트 소식: 새 버전을 처음 열 때 한 번 보여 줌 (새로 설치한 사람은 안 보여 줌) =====
    다음 업데이트 때는 ver를 바꾸고 add/fix만 고쳐 쓰면 돼요 */
-const NEWS={ver:'2026-12-10',add:['‘사진 인식’으로 통장·은행 앱 거래내역 캡처도 읽어요 (입금은 수입으로)','버튼 이름이 ‘사진 인식’·‘문자 인식’으로 바뀌었어요','가게 이름의 (주)·주식회사는 빼고 저장해요 (예전 기록도 정리)','지난번에 고른 결제 수단·카드가 다음 입력에도 눌러져 있어요','상세내역에서 고정지출과 그 외 내역이 확실히 나뉘어 보여요'],fix:['금액 칸 중간에 커서를 두고 지우면 맨 뒤 숫자가 지워지던 것','사진 인식에서 쿠팡이 Ag로 읽히던 것','통장 거래내역에서 금액 뒤 ‘원’이 흐리면 빠지던 것 (주택금융공사 등)','금액 칸에 0이 남아 있어 숫자 뒤에 0이 붙던 것','통장 거래내역에서 잔액을 거래로 읽거나 날짜가 안 보이는 거래까지 넣던 것']};
+const NEWS={ver:'2026-12-10b',add:['통계 맨 위에 총지출과 날짜 달력·주별 지출이 보여요','월 리포트에 가장 많이 쓴 결제수단·주·날 순위 (🥇🥈🥉)','월 리포트 끝에 앱이 보는 ‘이번 달 한마디’ — 잘한 점과 아껴 볼 곳을 알려 줘요','사진 인식으로 통장·은행 앱 거래내역도 읽어요','가게 이름의 (주)·주식회사는 빼고 저장해요','지난번에 고른 결제 수단·카드가 다음 입력에도 눌러져 있어요'],fix:['금액 칸에 0이 남아 숫자 뒤에 0이 붙던 것','금액 칸 중간에서 지우면 맨 뒤 숫자가 지워지던 것','통장 거래내역에서 잔액을 거래로 읽던 것','사진 인식에서 쿠팡이 Ag로 읽히던 것']};
 function newsSheet(after){const w=document.createElement('div');w.className='sheet center askb news';document.body.append(w);
  const li=a=>a.map(x=>`<li>${esc(x)}</li>`).join('');
  w.innerHTML=`<div class="box"><div class="nw-badge">✨ 업데이트</div><h3>이런 게 달라졌어요</h3>
