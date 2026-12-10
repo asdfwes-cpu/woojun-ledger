@@ -1168,7 +1168,7 @@ function exportXlsx(period){const rows=sortD(period.length===7?monthRows(period)
 
 /* ========== 백업 ========== */
 VIEWS.backup=()=>`<div class="page">${back('백업·불러오기')}<div class="card mb10"><div class="wh">백업 파일로 저장</div><div class="t">모든 기록을 파일 하나로 저장해요.<br>폰을 바꿀 때 불러오면 그대로 돌아와요.${R('lastBackup','')?`<br>마지막 백업: ${+R('lastBackup','').slice(5,7)}월 ${+R('lastBackup','').slice(8)}일`:''}</div>${(R('sync',{})||{}).url?`<div class="bkh">☁️ 함께 쓰기를 쓰고 있어서 기록이 Cloudflare 서버에도 저장되고 있어요.<br>그래도 서버를 실수로 지우거나 누가 기록을 지우면 같이 사라질 수 있어요.<br>가끔 파일로도 저장해서 두 군데에 보관해 두세요.</div>`:''}<button class="btn" style="width:100%;margin-top:10px" data-bk>백업 파일 저장</button></div>
- <div class="card"><div class="wh">불러오기</div><div class="t">백업 파일을 고르면 지금 기록 위에 덮어써요.<br>우준앱 가계부 백업 파일을 고르면 지금 기록은 그대로 두고 더해요.</div><input type="file" id="bkF" accept=".json,application/json" hidden><button class="btn pale" style="width:100%;margin-top:10px" data-rs>백업 파일 불러오기</button></div></div>`;
+ <div class="card"><div class="wh">불러오기</div><div class="t">백업 파일을 고르면 지금 기록 위에 덮어써요.</div><input type="file" id="bkF" accept=".json,application/json" hidden><button class="btn pale" style="width:100%;margin-top:10px" data-rs>백업 파일 불러오기</button></div></div>`;
 /* 백업 파일 저장 (메뉴·한 달 알림 같이 씀) */
 function saveBackup(){const o={};Object.keys(localStorage).filter(k=>k.startsWith(P)).forEach(k=>o[k]=localStorage.getItem(k));const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(o)],{type:'application/json'}));a.download=`가계부백업_${today()}.json`;a.click();W('lastBackup',today());toast('백업 파일을 저장했어요. 드라이브나 카톡 나에게 보내기에 올려 두면 안심이에요')}
 /* 한 달에 한 번: 백업해 둘까요? (함께 쓰기 서버를 쓰면 이미 서버에 있으니 묻지 않음) */
