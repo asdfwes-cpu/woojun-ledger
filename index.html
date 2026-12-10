@@ -439,15 +439,15 @@ function entrySheet(id,pre){const a=ledger(),old=id&&a.find(x=>x.id===id);const 
   ${e.kind==='out'?`<span class="lbl">결제 수단</span><div class="chips">${Object.entries(PAYS).map(([k,n])=>`<button class="chip${e.pay===k?' on':''}" data-p="${k}">${KIC[k]}${n}</button>`).join('')}</div>
   ${subL.length?`<span class="lbl">${e.pay==='transfer'?'출금 계좌':'카드'}</span><div class="chips">${subL.map(x=>`<button class="chip${e.payId===x.id?' on':''}" data-pi="${x.id}">${esc(x.name)}</button>`).join('')}</div>`:e.pay==='transfer'||e.pay==='card'?`<div class="t" style="margin-top:6px">메뉴 › 계좌·카드에서 ${e.pay==='transfer'?'계좌':'카드'}를 등록하면 골라 쓸 수 있어요.</div>`:''}
   ${e.pay==='transfer'?`<span class="lbl">받는 사람</span><input class="field" id="eTo" value="${esc(e.to||'')}" placeholder="예: 집주인, 엄마">`:''}`:''}
-  <div class="two"><div><span class="lbl">내역</span><input class="field" id="eItem" maxlength="30" value="${esc(e.item)}" placeholder="예: 마트 장보기"></div><div><span class="lbl">금액<button class="calcbtn" data-calc><span class="abacus" aria-hidden="true">🧮</span>계산기</button></span><input class="field" id="eAmt" inputmode="numeric" value="${e.amount?num(e.amount).toLocaleString('ko-KR'):''}" placeholder="0" style="text-align:right"></div></div>
+  <div class="two"><div><span class="lbl">내역</span><input class="field" id="eItem" maxlength="30" value="${esc(e.item)}" placeholder="예: 마트 장보기"></div><div><span class="lbl">금액<button class="calcbtn" data-calc><span class="abacus" aria-hidden="true">🧮</span>계산기</button></span><input class="field" id="eAmt" inputmode="numeric" value="${num(e.amount)?num(e.amount).toLocaleString('ko-KR'):''}" placeholder="0" style="text-align:right"></div></div>
   <div class="sug" id="eSug"></div>
   ${calcOn?`<div class="calc"><div class="cd">${esc(cx||'0')}<small>${cxv!==''?'= '+Number(cxv).toLocaleString('ko-KR'):''}</small></div><div class="ck2">${['C','(',')','⌫','7','8','9','÷','4','5','6','×','1','2','3','−','0','00','.','+'].map(k=>`<button class="${'÷×−+'.includes(k)?'op':k==='C'||k==='⌫'?'fn':''}" data-ck="${k}">${k}</button>`).join('')}</div><button class="btn" style="width:100%;margin-top:6px" data-cuse>금액에 넣기</button></div>`:''}
   <span class="lbl">메모</span><textarea class="field" id="eMemo" placeholder="선택">${esc(e.memo||'')}</textarea>
   <div class="acts">${old?'<button class="btn pink" data-del>삭제</button>':''}<button class="btn pale" data-x>닫기</button><button class="btn" data-ok>${old?'저장':'추가'}</button></div></div>`};
- const keep=()=>{const g=i=>w.querySelector(i);if(!g('#eDate'))return;e.date=g('#eDate').value||today();e.item=g('#eItem').value.trim();e.amount=String(num(g('#eAmt').value));e.memo=g('#eMemo').value.trim();if(g('#eTo'))e.to=g('#eTo').value.trim()};
+ const keep=()=>{const g=i=>w.querySelector(i);if(!g('#eDate'))return;e.date=g('#eDate').value||today();e.item=g('#eItem').value.trim();e.amount=num(g('#eAmt').value)?String(num(g('#eAmt').value)):'';/* 빈 칸은 0이 아니라 빈 칸으로 (0 뒤에 숫자가 붙지 않게) */e.memo=g('#eMemo').value.trim();if(g('#eTo'))e.to=g('#eTo').value.trim()};
  draw();
  w.oninput=ev=>{if(ev.target.id==='eAmt')moneyKeep(ev.target,ev);if(ev.target.id==='eItem')sugFill(w)};
- w.addEventListener('focusin',ev=>{if(ev.target.id==='eItem')sugFill(w)});
+ w.addEventListener('focusin',ev=>{if(ev.target.id==='eItem')sugFill(w);if(ev.target.id==='eAmt'&&!num(ev.target.value))ev.target.value=''});
  w.onclick=ev=>{const t=ev.target;if(t.closest('[data-x]'))return leave();keep();
   {const sg=t.closest('[data-sug]');if(sg){e.item=sg.dataset.sug;const r=sortD(ledger()).find(x=>x.item===e.item);if(r){e.kind=r.kind;e.main=r.main||'';e.sub=r.sub||'';if(r.kind==='out'){e.pay=r.pay||e.pay;e.payId=r.payId||''}}else if(e.kind==='out'){const g=guessCat(e.item);e.main=g.main;e.sub=g.sub}return draw()}}
   if(t.closest('[data-ocrv]'))return ocrView();
@@ -1127,7 +1127,7 @@ BIND.backup=()=>{bindBack();$('#view').onclick=e=>{if(e.target.closest('[data-bk
 const CAT_VER='2026-12a';
 /* ===== 업데이트 소식: 새 버전을 처음 열 때 한 번 보여 줌 (새로 설치한 사람은 안 보여 줌) =====
    다음 업데이트 때는 ver를 바꾸고 add/fix만 고쳐 쓰면 돼요 */
-const NEWS={ver:'2026-12-10',add:['‘사진 인식’으로 통장·은행 앱 거래내역 캡처도 읽어요 (입금은 수입으로)','버튼 이름이 ‘사진 인식’·‘문자 인식’으로 바뀌었어요','가게 이름의 (주)·주식회사는 빼고 저장해요 (예전 기록도 정리)','지난번에 고른 결제 수단·카드가 다음 입력에도 눌러져 있어요','상세내역에서 고정지출과 그 외 내역이 확실히 나뉘어 보여요'],fix:['금액 칸 중간에 커서를 두고 지우면 맨 뒤 숫자가 지워지던 것','사진 인식에서 쿠팡이 Ag로 읽히던 것','통장 거래내역에서 금액 뒤 ‘원’이 흐리면 빠지던 것 (주택금융공사 등)']};
+const NEWS={ver:'2026-12-10',add:['‘사진 인식’으로 통장·은행 앱 거래내역 캡처도 읽어요 (입금은 수입으로)','버튼 이름이 ‘사진 인식’·‘문자 인식’으로 바뀌었어요','가게 이름의 (주)·주식회사는 빼고 저장해요 (예전 기록도 정리)','지난번에 고른 결제 수단·카드가 다음 입력에도 눌러져 있어요','상세내역에서 고정지출과 그 외 내역이 확실히 나뉘어 보여요'],fix:['금액 칸 중간에 커서를 두고 지우면 맨 뒤 숫자가 지워지던 것','사진 인식에서 쿠팡이 Ag로 읽히던 것','통장 거래내역에서 금액 뒤 ‘원’이 흐리면 빠지던 것 (주택금융공사 등)','금액 칸에 0이 남아 있어 숫자 뒤에 0이 붙던 것']};
 function newsSheet(after){const w=document.createElement('div');w.className='sheet center askb news';document.body.append(w);
  const li=a=>a.map(x=>`<li>${esc(x)}</li>`).join('');
  w.innerHTML=`<div class="box"><div class="nw-badge">✨ 업데이트</div><h3>이런 게 달라졌어요</h3>
