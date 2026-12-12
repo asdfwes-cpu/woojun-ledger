@@ -72,6 +72,13 @@
 @keyframes mmIn{from{opacity:0;transform:translateY(-3px)}to{opacity:1;transform:none}}
 .rpa .btn,.bki{display:inline-flex;align-items:center;justify-content:center;gap:6px}
 .xic{width:18px;height:18px;flex:0 0 18px}
+
+.bsum{display:flex;align-items:center;gap:14px;margin:12px 0 8px}.bpc{font-size:30px;font-weight:700;color:#8a6cd8;line-height:1}.bpc small{font-size:14px;margin-left:1px}.bpc.over{color:#e0709f}.bsum b{font-size:15px;font-weight:600}
+.bmk{position:relative}.bmk u{position:absolute;top:-3px;bottom:-3px;width:2px;border-radius:2px;background:#8a6cd8;opacity:.55}
+.bpl{font-style:normal;font-size:11px;border-radius:8px;padding:1px 7px;margin-left:4px}.bpl.ok{background:#efe7fa;color:#8a6cd8}.bpl.over{background:#fde3ee;color:#d9659a}
+.bpp{font-style:normal;font-size:11px;color:#8a6cd8;margin-left:6px}.bpp.over{color:#d9659a;font-weight:600}
+.pbar{display:flex;height:12px;border-radius:8px;overflow:hidden;background:#f3eef9;margin-top:6px}.pbar i{display:block;height:100%}
+.plg{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:8px;font-size:12px;color:#7d7090}.plg span{display:inline-flex;align-items:center;gap:4px}.plg i{width:8px;height:8px;border-radius:3px;display:inline-block}.plg b{font-weight:600;color:#504068}
 </style>
 <style>
 :root{--ink:#5d4a78;--mute:#a79bb3;--line:#f1e6f4;--grad:linear-gradient(90deg,#f2b84b 0%,#a98bf0 50%,#f08ab8 100%);--lav:linear-gradient(135deg,#ece2f9,#e0d2f5);--pink:linear-gradient(135deg,#fbe9f2,#efc9dd);--pale:linear-gradient(135deg,#f9f5fe,#ece2f9);--blush:linear-gradient(135deg,#fff8fb,#fbe6ef);--butter:linear-gradient(135deg,#fffaf0,#f9eab8);--cin:#8b6fc9;--cout:#d86b9c;--csav:#c4931a;--cvou:#c46b9a}
@@ -906,19 +913,67 @@ BIND.events=()=>{bindBack();$('#view').onclick=e=>{const t=e.target;const mv=t.c
 /* ========== 예산 ========== */
 /* 예산: 전체 + 대분류별 */
 function getBud(ym){const B=R('budgets',{}),v=B[ym]!=null?B[ym]:R('budgetDefault',0);const o=typeof v==='object'&&v?{total:num(v.total),cats:v.cats||{}}:{total:num(v),cats:{}};const cs=Object.values(o.cats).reduce((a,x)=>a+num(x),0);if(!o.total&&cs)o.total=cs;return o}
-VIEWS.budget=()=>{const ym=S.month,bd=getBud(ym),v=bd.total,rows=monthRows(ym),T=totals(rows),left=v-T.out,t=today(),rest=t>=pStart(ym)&&t<=pEnd(ym)?pDays(ym).filter(x=>x>=t).length:0;
+/* ===== 연말정산 도우미 (2026년 귀속 기준, 참고용) =====
+   신용카드 15% · 체크카드/현금영수증 30% · 전통시장/대중교통 40%, 총급여 25% 문턱은 신용카드분부터 채움
+   기본 한도: 총급여 7천만 이하 300만(자녀1 350·2명+ 400) / 초과 250만(275·300), 전통시장·대중교통 추가 한도 300만/200만 */
+const taxSet=()=>R('taxSet',{salary:0,kids:0})||{salary:0,kids:0};
+const cardType=id=>{const c=cardsL().find(c=>c.id===id)||{};return c.type||(/체크/.test(c.name||'')?'check':'')};
+function taxCls(x){if(x.kind!=='out')return null;const t=[x.main,x.sub,x.item].join(' ');
+ if(/(보험|세금|공과금|관리비|월세|등록금|어린이집|유치원|상품권|현금서비스)/.test(t))return null;
+ if(x.pay==='voucher'||x.pay==='transfer')return null;
+ if(/(전통시장|시장)/.test(x.item||'')||/(대중교통|버스|지하철|티머니|캐시비|교통카드)/.test(t))return 'm';
+ if(x.pay==='cash')return 'd';if(x.pay==='card')return cardType(x.payId)==='check'?'d':'c';return null}
+function taxCalc(y){y=y||today().slice(0,4);const ts=taxSet(),sal=num(ts.salary),kid=+ts.kids||0,t=today();
+ const rows=ledger().filter(x=>(x.date||'').startsWith(y)&&x.date<=t);let C=0,D=0,M=0,unk=0;rows.forEach(x=>{const k=taxCls(x);if(!k)return;const v=num(x.amount);if(k==='c'){C+=v;if(!cardType(x.payId))unk+=v}else if(k==='d')D+=v;else M+=v});
+ const tot=C+D+M,thr=Math.round(sal*.25),lim=(sal<=70000000?[3000000,3500000,4000000]:[2500000,2750000,3000000])[Math.min(2,kid)],addL=sal<=70000000?3000000:2000000;
+ let r=thr,c2=Math.max(0,C-r);r=Math.max(0,r-C);let d2=Math.max(0,D-r);r=Math.max(0,r-D);let m2=Math.max(0,M-r);
+ const g=.15*c2+.3*d2+.4*m2,ded=Math.round(Math.min(g,lim)+Math.min(Math.max(0,g-lim),.4*m2,addL));
+ const mo=+t.slice(5,7),y0=y===t.slice(0,4),months=y0?Math.max(1,mo-1+(+t.slice(8)/31)):12,proj=Math.round(tot/months*12);
+ const st=!sal?'none':tot<thr?'below':Math.min(g,lim)>=lim?'full':'over';
+ return {sal,kid,C,D,M,tot,thr,lim,ded,st,proj,unk,left:Math.max(0,thr-tot),room:Math.max(0,Math.round((lim-Math.min(g,lim))/.3)),recCredit:sal&&proj?Math.max(0,Math.min(100,Math.round(thr/proj*100))):null}}
+function taxTip(){const k=taxCalc();if(k.st==='none')return '예산 › 연말정산 도우미에 연봉(총급여)을 넣으면, 다음 달에 어떤 카드를 쓰면 좋을지 알려드려요.';
+ const m=+today().slice(5,7),nm=m===12?'남은 12월':'다음 달';
+ if(k.st==='below')return `올해 카드·현금 사용이 공제 문턱(총급여의 25%, ${man(k.thr)})까지 ${man(k.left)} 남았어요. 문턱 전에는 공제가 없으니 ${nm}도 혜택 좋은 신용카드를 써도 괜찮아요.${k.proj<k.thr?' 이대로면 올해는 문턱을 못 넘을 수도 있어요.':''}`;
+ if(k.st==='over')return `공제 문턱을 넘었어요! ${nm}은 체크카드·현금영수증(공제율 30%)이 신용카드(15%)보다 두 배 유리해요. 체크카드로 약 ${man(k.room)} 더 쓰면 기본 한도(${man(k.lim)})를 채워요. 전통시장·대중교통은 40%예요.`;
+ return `기본 공제 한도(${man(k.lim)})를 다 채웠어요 👏 ${nm}은 혜택 좋은 신용카드를 써도 돼요. 전통시장·대중교통 사용분은 추가 한도가 남아 있어요.`}
+VIEWS.budget=()=>{const ym=S.month,bd=getBud(ym),v=bd.total,rows=monthRows(ym),T=totals(rows),left=v-T.out,t=today(),ds=pDays(ym),cur=t>=pStart(ym)&&t<=pEnd(ym),rest=cur?ds.filter(x=>x>=t).length:0,passed=cur?ds.filter(x=>x<=t).length:t>pEnd(ym)?ds.length:0;
  const outs=rows.filter(x=>x.kind==='out'&&x.pay!=='voucher'),spent=m=>outs.filter(x=>x.main===m).reduce((a,x)=>a+num(x.amount),0),mains=cats().out.main,csum=mains.reduce((a,m)=>a+num(bd.cats[m]),0);
+ const pc=v?Math.round(T.out/v*100):0,tp=ds.length?Math.round(passed/ds.length*100):0,plan=v?Math.round(v*passed/ds.length):0;
+ const pill=(sp,b)=>b?(sp>b?`<em class="bpl over">${won(sp-b)} 초과</em>`:`<em class="bpl ok">${won(b-sp)} 덜 씀</em>`):'';
+ /* 결제수단 비율 (바우처 제외) */
+ const PS=[['신용카드',x=>x.pay==='card'&&cardType(x.payId)!=='check','#ee86b2'],['체크카드',x=>x.pay==='card'&&cardType(x.payId)==='check','#b196ee'],['현금',x=>x.pay==='cash','#f2c94c'],['계좌이체',x=>x.pay==='transfer','#9fd3c7']].map(([n,f,c])=>[n,outs.filter(f).reduce((a,x)=>a+num(x.amount),0),c]),pst=PS.reduce((a,x)=>a+x[1],0)||1;
+ const pg=R('payGoal',null),cr=Math.round(PS[0][1]/pst*100),tk=taxCalc(),ts=taxSet();
  return `<div class="page">${back('예산')}<div class="mnav"><button data-mv="-1">‹</button><b>${pLabel(ym)}</b><button data-mv="1">›</button></div>
  <div class="card mb10"><div class="wh">이번 달 전체 예산<small>분류별 합계 ${won(csum)}</small></div><input class="field" id="bAmt" inputmode="numeric" style="text-align:right;font-size:18px;height:48px" value="${v?v.toLocaleString('ko-KR'):''}" placeholder="0">
-  ${v?`<div class="bar" style="margin-top:10px"><i style="width:${Math.min(100,T.out/v*100)}%"></i></div><div class="row">쓴 돈 ${Math.round(T.out/v*100)}%<b class="c-out">${won(T.out)}</b></div><div class="row">남은 예산<b class="${left<0?'c-out':''}">${won(left)}</b></div>${rest>0?`<div class="row">남은 ${rest}일, 하루에<b>${won(Math.max(0,Math.floor(left/rest)))}</b></div>`:''}`:''}</div>
- <div class="card mb10"><div class="wh">분류별 예산<small>비워 두면 정하지 않은 거예요</small></div>${mains.map(m=>{const b2=num(bd.cats[m]),sp=spent(m),pc=b2?sp/b2*100:0;return `<div class="bc"><div class="bh"><span>${esc(m)}</span><input class="field bcin" data-bc="${esc(m)}" inputmode="numeric" value="${b2?b2.toLocaleString('ko-KR'):''}" placeholder="예산"></div><div class="bar"><i style="width:${Math.min(100,pc)}%;${pc>100?'background:linear-gradient(90deg,#f9cde0,#ee86b2)':''}"></i></div><div class="t">${won(sp)} 사용${b2?` · ${pc>100?`<span class="c-out">${won(sp-b2)} 넘음</span>`:`${won(b2-sp)} 남음`}`:''}</div></div>`}).join('')}
+  ${v?`<div class="bsum"><div class="bpc${pc>100?' over':''}">${pc}<small>%</small></div><div><b>${pc>100?`<span class="c-out">${won(T.out-v)} 초과했어요</span>`:`${won(left)} 남았어요`}</b><div class="t">${won(v)} 중 ${won(T.out)} 사용${cur?` · 한 달의 ${tp}% 지남`:''}</div></div></div>
+  <div class="bar bmk"><i style="width:${Math.min(100,pc)}%;${pc>100?'background:linear-gradient(90deg,#f9cde0,#ee86b2)':''}"></i>${cur?`<u style="left:${tp}%"></u>`:''}</div>
+  ${cur&&passed?`<div class="row">지금쯤 계획<b>${won(plan)}</b></div><div class="row">${T.out>plan?'계획보다 더 씀':'계획보다 덜 씀'}<b class="${T.out>plan?'c-out':'c-in'}">${won(Math.abs(T.out-plan))}</b></div>`:''}${rest>0&&left>0?`<div class="row">남은 ${rest}일, 하루에<b>${won(Math.floor(left/rest))}</b></div>`:''}`:''}</div>
+ <div class="card mb10"><div class="wh">분류별 예산<small>비워 두면 정하지 않은 거예요</small></div>${mains.map(m=>{const b2=num(bd.cats[m]),sp=spent(m),p2=b2?Math.round(sp/b2*100):0;return `<div class="bc"><div class="bh"><span>${esc(m)}${b2?`<em class="bpp${p2>100?' over':''}">${p2}%</em>`:''}</span><input class="field bcin" data-bc="${esc(m)}" inputmode="numeric" value="${b2?b2.toLocaleString('ko-KR'):''}" placeholder="예산"></div><div class="bar"><i style="width:${Math.min(100,p2)}%;${p2>100?'background:linear-gradient(90deg,#f9cde0,#ee86b2)':''}"></i></div><div class="t">${won(sp)} 사용 ${pill(sp,b2)}</div></div>`}).join('')}
   <button class="btn pale sm" style="margin-top:8px" data-sumtotal>분류별 합계를 전체 예산으로</button></div>
+ <div class="card mb10"><div class="wh">결제수단 비율<small>바우처 제외</small></div>
+  <div class="pbar">${PS.filter(x=>x[1]).map(([n,a,c])=>`<i style="width:${a/pst*100}%;background:${c}"></i>`).join('')||'<i style="width:100%;background:#eee6f5"></i>'}</div>
+  <div class="plg">${PS.map(([n,a,c])=>`<span><i style="background:${c}"></i>${n} <b>${Math.round(a/pst*100)}%</b></span>`).join('')}</div>
+  <div class="bh" style="margin-top:10px"><span>신용카드 목표 비율</span><span class="qi" style="gap:4px;align-items:center"><input class="field bcin" id="pgIn" inputmode="numeric" value="${pg!=null?pg:''}" placeholder="예: 60" style="width:70px;text-align:right"><b>%</b></span></div>
+  ${pg!=null?`<div class="t">지금 신용카드 ${cr}% · 목표보다 <b class="${cr>pg?'c-out':'c-in'}">${Math.abs(cr-pg)}%p ${cr>pg?'더 씀':'덜 씀'}</b>${cr>pg?' → 체크카드·현금을 더 써 보세요':''}</div>`:''}
+  ${tk.recCredit!=null?`<div class="t" style="margin-top:4px">연봉 기준 추천: 신용카드 약 ${tk.recCredit}% <button class="chip sm2" data-pgrec="${tk.recCredit}">이걸로</button></div>`:''}
+  ${cardsL().some(c=>!c.type)?`<div class="t" style="margin-top:6px">메뉴 › 계좌·카드에서 카드마다 <b>신용/체크</b>를 정해 주세요. 안 정한 카드는 신용카드로 계산해요.</div>`:''}</div>
+ <div class="card mb10"><div class="wh">🧾 연말정산 도우미<small>${today().slice(0,4)}년 · 참고용</small></div>
+  <div class="two"><div><span class="lbl">연봉 (세전 총급여)</span><input class="field bcin" id="txSal" inputmode="numeric" value="${num(ts.salary)?num(ts.salary).toLocaleString('ko-KR'):''}" placeholder="예: 45,000,000"></div><div><span class="lbl">자녀 수</span><div class="chips">${[0,1,2].map(n=>`<button class="chip${(+ts.kids||0)===n?' on':''}" data-kid="${n}">${n===2?'2명+':n+'명'}</button>`).join('')}</div></div></div>
+  ${tk.sal?`<div class="row" style="margin-top:8px">공제 문턱 (총급여 25%)<b>${won(tk.thr)}</b></div><div class="bar"><i style="width:${Math.min(100,tk.tot/(tk.thr||1)*100)}%"></i></div>
+  <div class="row">올해 공제 대상 사용<b>${won(tk.tot)}</b></div><div class="t" style="padding:0 2px 4px">신용 ${won(tk.C)} · 체크·현금 ${won(tk.D)} · 전통시장·교통 ${won(tk.M)}</div>
+  <div class="row">예상 소득공제<b class="c-in">${won(tk.ded)} <small class="t">/ 한도 ${man(tk.lim)}</small></b></div>
+  <div class="rpc" style="margin-top:8px"><div class="rpc-h">💡 다음 달 카드 쓰는 법</div><div class="rpc-t">${esc(taxTip())}</div></div>`:''}
+  <div class="t" style="margin-top:8px;line-height:1.5">계좌이체·바우처·보험료·관리비·월세·어린이집/유치원비는 빼고 계산해요. 현금은 현금영수증을 받은 것만 인정돼요. 정확한 금액은 홈택스 연말정산 간소화에서 확인하세요.</div></div>
  <div class="card"><div class="tg"><span>다음 달에도 같은 예산 쓰기</span><button class="sw${R('budgetDefault',0)?' on':''}" data-def></button></div><button class="btn" style="width:100%" data-save>저장</button><div class="t" style="margin-top:6px">바우처 사용은 예산에서 빼고 계산해요</div></div></div>`};
-BIND.budget=()=>{bindBack();const fmt=e=>{if(e.target.matches('#bAmt,.bcin')){const v=num(e.target.value);e.target.value=v?v.toLocaleString('ko-KR'):''}};$('#view').oninput=fmt;
+BIND.budget=()=>{bindBack();const fmt=e=>{if(e.target.matches('#bAmt,.bcin:not(#pgIn)')){const v=num(e.target.value);e.target.value=v?v.toLocaleString('ko-KR'):''}};$('#view').oninput=fmt;
+ const saveTax=()=>{const o=taxSet();if($('#txSal'))o.salary=String(num($('#txSal').value));W('taxSet',o);const pv=$('#pgIn')&&$('#pgIn').value.trim();W('payGoal',pv===''?null:Math.max(0,Math.min(100,+pv||0)))};
+ $('#view').onchange=e=>{if(e.target.matches('#txSal,#pgIn')){saveTax();render()}};
  $('#view').onclick=e=>{const t=e.target;const mv=t.closest('[data-mv]');if(mv){S.month=ymAdd(S.month,+mv.dataset.mv);return render()}
  if(t.closest('[data-def]')){t.closest('[data-def]').classList.toggle('on');return}
- if(t.closest('[data-sumtotal]')){let sm=0;document.querySelectorAll('.bcin').forEach(i=>sm+=num(i.value));$('#bAmt').value=sm?sm.toLocaleString('ko-KR'):'';return}
- if(t.closest('[data-save]')){const c={};document.querySelectorAll('.bcin').forEach(i=>{const v=num(i.value);if(v)c[i.dataset.bc]=v});const o={total:num($('#bAmt').value),cats:c},B=R('budgets',{});B[S.month]=o;W('budgets',B);W('budgetDefault',document.querySelector('[data-def]').classList.contains('on')?o:0);toast('예산을 저장했어요');render()}}};
+ const kd=t.closest('[data-kid]');if(kd){saveTax();const o=taxSet();o.kids=+kd.dataset.kid;W('taxSet',o);return render()}
+ const pr=t.closest('[data-pgrec]');if(pr){$('#pgIn').value=pr.dataset.pgrec;saveTax();return render()}
+ if(t.closest('[data-sumtotal]')){let sm=0;document.querySelectorAll('.bcin[data-bc]').forEach(i=>sm+=num(i.value));$('#bAmt').value=sm?sm.toLocaleString('ko-KR'):'';return}
+ if(t.closest('[data-save]')){const c={};document.querySelectorAll('.bcin[data-bc]').forEach(i=>{const v=num(i.value);if(v)c[i.dataset.bc]=v});const o={total:num($('#bAmt').value),cats:c},B=R('budgets',{});B[S.month]=o;W('budgets',B);W('budgetDefault',document.querySelector('[data-def]').classList.contains('on')?o:0);saveTax();toast('예산을 저장했어요');render()}}};
 
 /* ========== 적금·예금 ========== */
 VIEWS.savings=()=>{const L=R('savings',[]),t=today();const tot=L.reduce((a,s)=>a+savBal(s),0);
@@ -987,9 +1042,9 @@ function vouSheet(id){const a=vouL(),old=id&&a.find(x=>x.id===id),t=today(),f$=x
 /* ========== 계좌·카드 ========== */
 VIEWS.accounts=()=>{const A=accts(),Cd=cardsL();return `<div class="page">${back('계좌·카드')}
  <div class="card mb10"><div class="wh">계좌<small>계좌이체할 때 골라요</small></div>${A.map(x=>`<div class="it" data-ac="${x.id}"><span class="nm">${esc(x.name)}${x.forSettle?'<em class="inst" style="background:var(--pale);color:#8a76ad">정산 받는 계좌</em>':''}</span><i class="ld"></i><b class="t">${esc(x.bank||'')}</b><span class="sm">${esc(x.num||'')}${x.holder?' · '+esc(x.holder):''}</span></div>`).join('')||'<div class="empty">아직 없어요</div>'}<button class="btn pale" style="width:100%;margin-top:8px" data-addac>＋ 계좌 추가</button></div>
- <div class="card"><div class="wh">카드</div>${Cd.map(x=>`<div class="it" data-cd="${x.id}"><span class="nm">${esc(x.name)}</span><i class="ld"></i><b class="t">삭제</b></div>`).join('')||'<div class="empty">아직 없어요</div>'}<div class="qi"><input class="field" id="cdN" placeholder="예: 신한 체크"><button class="btn" data-addcd>추가</button></div></div></div>`};
+ <div class="card"><div class="wh">카드</div>${Cd.map(x=>`<div class="it"><span class="nm">${esc(x.name)}</span><i class="ld"></i><span class="chips" style="flex-wrap:nowrap">${[['credit','신용'],['check','체크']].map(([k,n])=>`<button class="chip sm2${x.type===k?' on':''}" data-ct="${x.id}" data-cv="${k}">${n}</button>`).join('')}<button class="chip sm2" data-cd="${x.id}">삭제</button></span></div>`).join('')||'<div class="empty">아직 없어요</div>'}<div class="t" style="margin:6px 0 4px">신용/체크를 정해 두면 예산의 결제수단 비율과 연말정산 도우미에 쓰여요.</div><div class="qi"><input class="field" id="cdN" placeholder="예: 신한 체크"><button class="btn" data-addcd>추가</button></div></div></div>`};
 BIND.accounts=()=>{bindBack();$('#view').onclick=e=>{const t=e.target;if(t.closest('[data-addac]'))return acSheet();const ac=t.closest('[data-ac]');if(ac)return acSheet(ac.dataset.ac);
- if(t.closest('[data-addcd]')){const n=$('#cdN').value.trim();if(!n)return;const c=cardsL();c.push({id:uid(),name:n});W('cards',c);return render()}const cd=t.closest('[data-cd]');if(cd&&confirm('이 카드를 삭제할까요?')){W('cards',cardsL().filter(x=>x.id!==cd.dataset.cd));render()}}};
+ if(t.closest('[data-addcd]')){const n=$('#cdN').value.trim();if(!n)return;const c=cardsL();c.push({id:uid(),name:n,type:/체크/.test(n)?'check':'credit'});W('cards',c);return render()}const ct=t.closest('[data-ct]');if(ct){const c=cardsL(),o=c.find(y=>y.id===ct.dataset.ct);if(o){o.type=ct.dataset.cv;W('cards',c)}return render()}const cd=t.closest('[data-cd]');if(cd&&confirm('이 카드를 삭제할까요?')){W('cards',cardsL().filter(x=>x.id!==cd.dataset.cd));render()}}};
 function acSheet(id){const a=accts(),old=id&&a.find(x=>x.id===id),s=old?{...old}:{name:'',bank:'',num:'',holder:'',mine:true,forSettle:!a.length};const w=document.createElement('div');w.className='sheet';document.body.append(w);
  const draw=()=>{w.innerHTML=`<div class="box"><h3>${old?'계좌 수정':'계좌 추가'}</h3><div class="two"><div><span class="lbl">별명</span><input class="field" data-k="name" value="${esc(s.name)}" placeholder="예: 생활비통장"></div><div><span class="lbl">은행</span><input class="field" data-k="bank" value="${esc(s.bank)}" placeholder="예: 카카오뱅크"></div></div><div class="two"><div><span class="lbl">계좌번호</span><input class="field" data-k="num" value="${esc(s.num)}" inputmode="numeric"></div><div><span class="lbl">예금주</span><input class="field" data-k="holder" value="${esc(s.holder)}"></div></div>
   <div class="tg"><span>정산 문구에 넣을 계좌 (받는 계좌)</span><button class="sw${s.forSettle?' on':''}" data-fs></button></div><div class="acts">${old?'<button class="btn pink" data-del>삭제</button>':''}<button class="btn pale" data-x>닫기</button><button class="btn" data-ok>저장</button></div></div>`};
@@ -1161,6 +1216,10 @@ openFromUrl(location.href);if(navigator.serviceWorker)navigator.serviceWorker.ad
 setTimeout(()=>{localDue();pushSync()},2500);
 const pEnded=ym=>{const d=pDays(ym);return d[d.length-1]<today()};
 /* 한 달이 아직 안 끝났으면: 리포트 대신 가볍게 '중간 점검' */
+/* 리포트용 예산 요약: 전체 % + 넘은/덜 쓴 분류 */
+function budBox(ym){const bd=getBud(ym);if(!bd.total&&!Object.keys(bd.cats).length)return '';const rows=monthRows(ym),T=totals(rows),outs=rows.filter(x=>x.kind==='out'&&x.pay!=='voucher'),pc=bd.total?Math.round(T.out/bd.total*100):0;
+ const cs=Object.entries(bd.cats).map(([m,b])=>{const sp=outs.filter(x=>x.main===m).reduce((a,x)=>a+num(x.amount),0);return [m,sp,num(b)]}).filter(x=>x[2]);
+ return `<div class="rpc"><div class="rpc-h">🎯 예산</div>${bd.total?`<div class="row" style="padding:2px 0">전체 ${pc}% 사용<b class="${T.out>bd.total?'c-out':'c-in'}">${T.out>bd.total?won(T.out-bd.total)+' 초과':won(bd.total-T.out)+' 덜 씀'}</b></div>`:''}${cs.map(([m,sp,b])=>`<div class="row" style="padding:2px 0;font-size:13px">${esc(m)} <span class="t">${Math.round(sp/b*100)}%</span><b class="${sp>b?'c-out':''}" style="font-size:13px">${sp>b?won(sp-b)+' 초과':won(b-sp)+' 덜 씀'}</b></div>`).join('')}</div>`}
 function midSheet(ym){const t=today(),ds=pDays(ym),passed=ds.filter(x=>x<=t).length,left=ds.length-passed,rows=monthRows(ym),T=totals(rows),outs=rows.filter(x=>x.kind==='out');
  const P=totals(monthRows(ymAdd(ym,-1))),lastSame=monthRows(ymAdd(ym,-1)).filter(x=>x.kind==='out'&&x.date<=pDays(ymAdd(ym,-1))[Math.min(passed,pDays(ymAdd(ym,-1)).length)-1]).reduce((a,x)=>a+num(x.amount),0);
  const avg=passed?Math.round(T.out/passed):0,proj=Math.round(avg*ds.length),bud=getBud(ym).total,top=sumBy(outs.filter(x=>x.main!=='고정지출'),x=>x.main)[0];
@@ -1172,7 +1231,8 @@ function midSheet(ym){const t=today(),ds=pDays(ym),passed=ds.filter(x=>x<=t).len
  const w=document.createElement('div');w.className='sheet center';document.body.append(w);
  w.innerHTML=`<div class="box"><h3>${+ym.slice(5)}월 중간 점검</h3><div class="t" style="text-align:center;margin-bottom:10px">${passed}일 지남 · ${left}일 남음 · 리포트는 달이 끝나면 볼 수 있어요</div>
  <div class="row">지금까지 지출<b class="c-out">${won(T.out)}</b></div><div class="row">하루 평균<b>${won(avg)}</b></div>${bud?`<div class="row">예산<b>${won(bud)} 중 ${Math.round(T.out/bud*100)}%</b></div>`:`<div class="row">이대로면 한 달<b>약 ${man(proj)}</b></div>`}${lastSame?`<div class="row">지난달 같은 때<b>${won(lastSame)}</b></div>`:''}
- <div class="rpc"><div class="rpc-h">💬 중간 한마디</div><div class="rpc-t">${esc(msg)}</div></div>
+ <div class="rpc"><div class="rpc-h">💬 중간 한마디</div><div class="rpc-t">${esc(msg)}</div></div>${budBox(ym)}
+ <div class="rpc"><div class="rpc-h">🧾 연말정산 한마디</div><div class="rpc-t">${esc(taxTip())}</div></div>
  <div class="acts"><button class="btn" data-x>닫기</button></div></div>`;
  w.onclick=e=>{if(e.target===w||e.target.closest('[data-x]'))w.remove()}}
 function rpComment(ym){const rows=monthRows(ym),T=totals(rows),P=totals(monthRows(ymAdd(ym,-1))),outs=rows.filter(x=>x.kind==='out');
@@ -1206,7 +1266,8 @@ function reportSheet(ym){if(!pEnded(ym))return midSheet(ym);const rows=monthRows
  <div class="row">수입<b class="c-in">${won(T.in)} ${diff(T.in,P.in)}</b></div><div class="row">지출<b class="c-out">${won(T.out)} ${diff(T.out,P.out)}</b></div><div class="row">저축<b class="c-sav">${won(T.sav)}</b></div>${T.vou?`<div class="row">바우처<b class="c-vou">${won(T.vou)}</b></div>`:''}<div class="row" style="border-top:1px solid #f1e6f4;margin-top:4px;padding-top:8px">남은 돈<b>${won(T.in-T.out-T.sav)}</b></div>
  <!-- 순서: 어디에(분류) → 어떻게(결제수단) → 언제(주 → 날) → 무엇에(가장 큰 지출) → 한마디 -->
  ${rk('가장 많이 쓴 분류',cl.map(([n,v])=>[n,v,T.out?Math.round(v/T.out*100)+'%':'']))}${rk('가장 많이 쓴 결제수단',payR.map(([n,v])=>[n,v,T.out?Math.round(v/T.out*100)+'%':'']))}${rk('가장 많이 쓴 주',wkR)}${rk('가장 많이 쓴 날',dayR)}${rk('가장 큰 지출',big.map(x=>[x.item||x.main,num(x.amount),`${+x.date.slice(5,7)}.${+x.date.slice(8)} · ${x.main}`]))}
- <div class="rpc"><div class="rpc-h">💬 이번 달 한마디</div><div class="rpc-t">${esc(comment)}</div></div>
+ <div class="rpc"><div class="rpc-h">💬 이번 달 한마디</div><div class="rpc-t">${esc(comment)}</div></div>${budBox(ym)}
+ <div class="rpc"><div class="rpc-h">🧾 연말정산 · 다음 달엔 이렇게</div><div class="rpc-t">${esc(taxTip())}</div></div>
  <div class="acts rpa"><button class="btn blush" data-xl>${XIC.xl}엑셀 보내기</button><button class="btn blush" data-bkp>${XIC.bk}백업하기</button></div><div class="acts"><button class="btn" data-x>닫기</button></div></div>`;
  w.onclick=e=>{if(e.target===w||e.target.closest('[data-x]'))return w.remove();if(e.target.closest('[data-xl]'))return exportXlsx(ym);if(e.target.closest('[data-bkp]'))return saveBackup()}}
 
@@ -1333,7 +1394,9 @@ function xlsxBook(period){const isR=period.includes('~'),isY=period.length===4||
  push([{v:T.in,s:'kpiIn'},{v:T.out,s:'kpiOut'},{v:T.sav,s:'kpiSav'},{v:T.vou,s:'kpiVou'},{v:T.in-T.out-T.sav,s:'kpiN'},{v:Math.round(T.out/days),s:'kpiN'}]);
  push([{v:D(T.in,PT.in),s:'kpiD'},{v:D(T.out,PT.out),s:'kpiD'},{v:D(T.sav,PT.sav),s:'kpiD'},{v:'',s:'kpiD'},{v:T.in?`저축률 ${Math.round(T.sav/T.in*100)}%`:'',s:'kpiD'},{v:`${days}일 기준`,s:'kpiD'}]);
  if(!isY){const bud=getBud(period).total;if(bud){push([]);push([{v:'예산',s:'sec'}]);push([{v:'예산',s:'hdr'},{v:'쓴 돈',s:'hdr'},{v:'남은 예산',s:'hdr'},{v:'사용률',s:'hdr'}]);push([{v:bud,s:'num'},{v:T.out,s:'numOut'},{v:bud-T.out,s:'num'},{v:T.out/bud,s:'pct'}])}
-  const cm=rpComment(period);push([]);push([{v:'💬 이번 달 한마디',s:'sec'}]);const cr=push([{v:cm,s:'note'},{v:'',s:'note'},{v:'',s:'note'},{v:'',s:'note'},{v:'',s:'note'},{v:'',s:'note'}],Math.max(40,Math.ceil(cm.length/42)*18+12));M.push(`A${cr}:F${cr}`)}
+  const cm=rpComment(period);push([]);push([{v:'💬 이번 달 한마디',s:'sec'}]);const cr=push([{v:cm,s:'note'},{v:'',s:'note'},{v:'',s:'note'},{v:'',s:'note'},{v:'',s:'note'},{v:'',s:'note'}],Math.max(40,Math.ceil(cm.length/42)*18+12));M.push(`A${cr}:F${cr}`);
+  {const bd=getBud(period),cs=Object.entries(bd.cats).filter(([,b])=>num(b));if(cs.length){push([]);push([{v:'분류별 예산',s:'sec'}]);push(['분류','예산','쓴 돈','사용률','넘음 / 덜 씀'].map(h=>({v:h,s:'hdr'})));cs.forEach(([m,b])=>{const sp=sumA(outN.filter(x=>x.main===m));b=num(b);push([m,{v:b,s:'num'},{v:sp,s:'numOut'},{v:sp/b,s:'pct'},{v:sp>b?`${(sp-b).toLocaleString('ko-KR')}원 초과`:`${(b-sp).toLocaleString('ko-KR')}원 덜 씀`,s:sp>b?'tagOut':'tagIn'}])})}}
+  {const tt=taxTip();push([]);push([{v:'🧾 연말정산 · 다음 달엔 이렇게',s:'sec'}]);const tr=push([{v:tt,s:'note'},{v:'',s:'note'},{v:'',s:'note'},{v:'',s:'note'},{v:'',s:'note'},{v:'',s:'note'}],Math.max(40,Math.ceil(tt.length/42)*18+12));M.push(`A${tr}:F${tr}`)}}
  const table=(title,head,list,barCol,color)=>{if(!list.length)return;push([]);push([{v:title,s:'sec'}]);push(head.map(h=>({v:h,s:'hdr'})));const s0=r+1;list.forEach(row=>push(row));if(barCol)B.push([`${barCol}${s0}:${barCol}${r}`,color])};
  const tot=T.out||1,cat=sumBy(outN,x=>x.main);
  table('가장 많이 쓴 분류',['순위','분류','금액','비율','건수'],cat.map(([n,v],i)=>[rkC(i),n,{v,s:'numOut'},{v:v/tot,s:'pct'},{v:outN.filter(x=>x.main===n).length,s:'txtC'}]),'C','F6C3D9');
@@ -1397,7 +1460,7 @@ BIND.backup=()=>{bindBack();$('#view').onclick=e=>{if(e.target.closest('[data-bk
 const CAT_VER='2026-12a';
 /* ===== 업데이트 소식: 새 버전을 처음 열 때 한 번 보여 줌 (새로 설치한 사람은 안 보여 줌) =====
    다음 업데이트 때는 ver를 바꾸고 add/fix만 고쳐 쓰면 돼요 */
-const NEWS={ver:'2026-12-12g',add:['메뉴 › 엑셀로 저장에서 이번 달 · 올해 전체 · 기간 고르기(예: 10월~12월)로 받을 수 있어요','사진 인식: 신한·현대·카카오페이·토스·농협·하나처럼 날짜가 먼저 나오는 화면도 읽어요','상세내역: 메모가 있는 내역은 이름 옆 메모 그림을 누르면 아래에 펼쳐져요 (다시 누르면 닫혀요)','엑셀 보내기 새 디자인: 리포트(한마디·순위)·분류별·날짜별(월별)·상세내역 4장으로 통계까지 담았어요','바우처 잔액: 잔액형(지역화폐·상품권·기저귀 바우처 등, 충전 기록·자동 충전·소멸)과 한도형(어린이집 보육료·문화누리카드 등, 매달·매년·한 번)으로 어떤 바우처든 등록해요','내역입력에서 카드를 고르면 할부 개월을 바로 고를 수 있어요. 총 금액을 넣으면 매달 나눠서 자동 기록돼요','명세서 사진 인식: 청구할인·할인혜택·포인트사용 줄을 읽어요. 할인 전 금액으로 적어 둔 내역은 ‘할인 반영’으로 금액만 고쳐 줘요','명세서에 0원 + 정부지원금으로 찍힌 건은 바우처 결제로 넣어요','고정저축: 청약·IRP·퇴직연금·적금처럼 매달 모으는 돈도 등록하면 그날 저축으로 자동 기록돼요 (메뉴 › 고정지출 · 고정저축)','고정지출에서도 어떤 카드·계좌인지 고를 수 있고 목록에 ‘계좌이체 › 국민’처럼 보여요'],fix:['나란히 있는 버튼이 이어지는 그라데이션으로 어울리게','엑셀·백업 아이콘을 앱 테마 그림으로']};
+const NEWS={ver:'2026-12-12h',add:['예산: 전체·분류별로 몇 % 썼는지, 얼마 초과했는지/덜 썼는지, 지금쯤 계획보다 얼마나 더·덜 썼는지 보여요','예산: 결제수단 비율(신용·체크·현금·계좌이체)과 신용카드 목표 비율을 정할 수 있어요 (카드마다 신용/체크는 메뉴 › 계좌·카드에서)','연말정산 도우미: 연봉을 넣으면 공제 문턱·예상 소득공제를 계산하고, 리포트에 ‘다음 달엔 어떤 카드를 쓰면 좋은지’ 알려줘요','메뉴 › 엑셀로 저장에서 이번 달 · 올해 전체 · 기간 고르기(예: 10월~12월)로 받을 수 있어요','사진 인식: 신한·현대·카카오페이·토스·농협·하나처럼 날짜가 먼저 나오는 화면도 읽어요','상세내역: 메모가 있는 내역은 이름 옆 메모 그림을 누르면 아래에 펼쳐져요 (다시 누르면 닫혀요)','엑셀 보내기 새 디자인: 리포트(한마디·순위)·분류별·날짜별(월별)·상세내역 4장으로 통계까지 담았어요','바우처 잔액: 잔액형(지역화폐·상품권·기저귀 바우처 등, 충전 기록·자동 충전·소멸)과 한도형(어린이집 보육료·문화누리카드 등, 매달·매년·한 번)으로 어떤 바우처든 등록해요','내역입력에서 카드를 고르면 할부 개월을 바로 고를 수 있어요. 총 금액을 넣으면 매달 나눠서 자동 기록돼요','명세서 사진 인식: 청구할인·할인혜택·포인트사용 줄을 읽어요. 할인 전 금액으로 적어 둔 내역은 ‘할인 반영’으로 금액만 고쳐 줘요','명세서에 0원 + 정부지원금으로 찍힌 건은 바우처 결제로 넣어요','고정저축: 청약·IRP·퇴직연금·적금처럼 매달 모으는 돈도 등록하면 그날 저축으로 자동 기록돼요 (메뉴 › 고정지출 · 고정저축)','고정지출에서도 어떤 카드·계좌인지 고를 수 있고 목록에 ‘계좌이체 › 국민’처럼 보여요'],fix:['나란히 있는 버튼이 이어지는 그라데이션으로 어울리게','엑셀·백업 아이콘을 앱 테마 그림으로']};
 function newsSheet(after){const w=document.createElement('div');w.className='sheet center askb news';document.body.append(w);
  const li=a=>a.map(x=>`<li>${esc(x)}</li>`).join('');
  w.innerHTML=`<div class="box"><div class="nw-badge">✨ 업데이트</div><h3>이런 게 달라졌어요</h3>
