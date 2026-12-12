@@ -533,7 +533,7 @@ function readReceipt(done,status){const f=document.createElement('input');f.type
    try{const d=g.getImageData(0,0,cv.width,cv.height),p=d.data;for(let i=0;i<p.length;i+=4){let y=0.299*p[i]+0.587*p[i+1]+0.114*p[i+2];y=mode==='dark'?255*Math.pow(y/255,2.2):mode==='bin'?(y<200?0:255):Math.max(0,Math.min(255,(y-128)*1.5+140));p[i]=p[i+1]=p[i+2]=y}g.putImageData(d,0,0)}catch(_){}return cv};
   const wk=await Tesseract.createWorker('kor+eng');let tx='',best=[];window.LAST_OCR=[];
   /* 사진 준비 × 읽는 방식(6 한 덩어리 · 4 줄 단위 · 3 자동)을 차례로 써 보고 명세서 줄이 가장 많이 나온 걸 씀 */
-  for(const [pm,m] of [['dark','6'],['bin','6'],['dark','4'],['old','3']]){try{await wk.setParameters({tessedit_pageseg_mode:m});const r=await wk.recognize(prep(pm)),t=r.data.text||'',s1=parseStatement(t),s2=parseBank(t),st=s2.length>s1.length?s2:s1;LAST_OCR.push({m:pm+'/'+m,t});if(!tx)tx=t;if(st.length>best.length){best=st;tx=t}if(best.length>=2)break;/* 처음 방식으로 2건 이상 찾으면 그대로 씀 (다른 방식은 칸별로 읽혀 엉뚱한 값이 나올 수 있음) */status('다시 읽어 보는 중이에요…')}catch(_){}}
+  for(const [pm,m] of [['dark','6'],['bin','6'],['dark','4'],['old','3']]){try{await wk.setParameters({tessedit_pageseg_mode:m});const r=await wk.recognize(prep(pm)),t=r.data.text||'',s1=parseStatement(t),s2=parseBank(t),s3=parseGeneric(t),st=[s1,s2,s3].reduce((a,b)=>b.length>a.length?b:a);LAST_OCR.push({m:pm+'/'+m,t});if(!tx)tx=t;if(st.length>best.length){best=st;tx=t}if(best.length>=2)break;/* 처음 방식으로 2건 이상 찾으면 그대로 씀 (다른 방식은 칸별로 읽혀 엉뚱한 값이 나올 수 있음) */status('다시 읽어 보는 중이에요…')}catch(_){}}
   wk.terminate();if(best.length>=2){status(best.length+'건을 찾았어요');return smsSheet(best)}done(parseReceipt(tx))}catch(er){status('읽지 못했어요. 인터넷 연결을 확인하거나 직접 입력해 주세요.')}};f.click()}
 function parseReceipt(text){
  /* 글자 인식 오류 보정: 숫자 사이 O→0, l·I→1, 콤마 대신 찍힌 점·공백 */
@@ -597,7 +597,7 @@ function cleanStore(t){if(/^\s*(?:[oO°©]\s*)?(?:A[gq]|Aq|A9|Ag\.?)\s*$/.test(S
  return t||'카드 결제'}
 /* 카드 명세서·이용내역 캡처: 가게 금액원 / 26.11.30 이 여러 번 나오는 화면 */
 function parseStatement(text){const now=new Date(),out=[];let cur=null,pend='',last=null;
- const fix=x=>x.replace(/(?<=\d)[Oo](?=[\d,])/g,'0').replace(/(?<=\d)[lI|](?=\d)/g,'1').replace(/(\d)\s*[.]\s*(\d{3})(?=\s*[원윈])/g,'$1,$2');
+ const fix=x=>x.replace(/(?<=[\d,])[Oo](?=[\d,Oo]|\s*[원윈])/g,'0').replace(/(?<=[\d,])[Oo]/g,'0').replace(/(?<=\d)[lI|](?=\d)/g,'1').replace(/(?<![가-힣A-Za-z0-9])[lI](?=\d)/g,'1').replace(/(\d)\s*[.]\s*(\d{3})(?=\s*[원윈])/g,'$1,$2');
  const dRe=/(?<!\d)(20\d\d|\d{2})\s*[.\-\/]\s*(\d{1,2})\s*[.\-\/]\s*(\d{1,2})(?!\d)/,aRe=/(\d{1,3}(?:,\d{3})+|\d{3,7})\s*(?:[원윈월웬#=]|$)|(\d{1,3}(?:,\d{3})+)\s+\S\s*$/;
  text.split(/\n/).map(l=>fix(l.trim())).filter(Boolean).forEach(l=>{
   /* 할인·바우처 줄: 바로 위 결제 건에 붙임 (금액은 이미 할인된 값) */
@@ -648,6 +648,32 @@ function ocrView(){const w=document.createElement('div');w.className='sheet';doc
 function moneyKeep(el,ev){const old=el.dataset.pv||'',pos=el.selectionStart==null?el.value.length:el.selectionStart;let raw=el.value,before=raw.slice(0,pos).replace(/\D/g,'').length;
  if(ev&&ev.inputType==='deleteContentBackward'&&raw.replace(/\D/g,'')===old.replace(/\D/g,'')&&before>0){const d=raw.replace(/\D/g,'');raw=d.slice(0,before-1)+d.slice(before);before--}/* 쉼표만 지워졌으면 그 앞 숫자를 지움 */
  const n=num(raw),out=n?n.toLocaleString('ko-KR'):'';el.value=out;el.dataset.pv=out;let c=0,i=0;while(i<out.length&&c<before){if(/\d/.test(out[i]))c++;i++}try{el.setSelectionRange(i,i)}catch(_){}}
+/* 여러 카드사·은행·페이 화면 공통: 날짜가 먼저 나오고 그 아래(또는 같은 줄)에 가게·금액이 오는 화면
+   (신한·현대·카카오페이·토스·농협·하나 등). 금액 바로 뒤에 날짜가 오는 화면(삼성·KB 명세서)은 parseStatement가 맡음 */
+function parseGeneric(text){const Y=+today().slice(0,4),now=today(),out=[];let date='',pend='',last=null;
+ const fix=x=>x.replace(/(?<=[\d,])[Oo](?=[\d,]|\s*[원윈])/g,'0').replace(/(?<=[\d,])[Oo]/g,'0').replace(/(?<![가-힣A-Za-z0-9])[lI|](?=\d)/g,'1').replace(/(?<=\d)[lI](?=[\d,])/g,'1').replace(/(\d)\s*[.]\s*(\d{3})(?=\s*[원윈])/g,'$1,$2');
+ const mk=(y,m,d)=>{if(!(m>=1&&m<=12&&d>=1&&d<=31))return '';let yy=y?(y<100?2000+y:y):Y;let s=`${yy}-${pad(m)}-${pad(d)}`;if(!y&&s>now&&(new Date(s)-new Date(now))>31*864e5)s=`${yy-1}-${pad(m)}-${pad(d)}`;return s};
+ const DR=[[/^(20\d\d)\s*[.\/\-년]\s*(\d{1,2})\s*[.\/\-월]\s*(\d{1,2})\s*일?/,m=>mk(+m[1],+m[2],+m[3])],[/^(\d{2})\.(\d{1,2})\.(\d{1,2})(?!\d)/,m=>mk(+m[1],+m[2],+m[3])],[/^(\d{1,2})\s*월\s*(\d{1,2})\s*일/,m=>mk(0,+m[1],+m[2])],[/^(\d{1,2})[.\/](\d{1,2})(?![\d.,:])/,m=>mk(0,+m[1],+m[2])]];
+ const aRe=/([+\-−]?)\s*(\d{1,3}(?:,\d{3})+|\d{3,8})\s*[원윈]/,meta=/^(\d{1,2}:\d{2}(:\d{2})?|일시불|승인|결제\s*완료|결제|\d+\s*개월\s*할부|할부|체크|신용|[|·\s]+)$/,head=/(이용일자|가맹점|이용금액|거래내역|전체|최신순|조회|명세서|합계|총\s*\d+\s*건|결제\s*예정)/;
+ const L=text.split(/\n/).map(l=>fix(l.trim())).filter(Boolean),isMeta=l=>meta.test(l.replace(/\|/g,' ').replace(/\s+/g,' ').trim())||/^\d{1,2}:\d{2}/.test(l)&&!aRe.test(l),dateOf=l=>{for(const [re,f] of DR){const m=l.match(re);if(m){const d=f(m);if(d)return {d,rest:l.slice(m[0].length)}}}return null};
+ /* 금액 다음 줄이 곧 날짜면 '날짜가 뒤에 오는' 화면 → 여기선 안 읽음 */
+ let after=0,amts=0;L.forEach((l,i)=>{if(!aRe.test(l)||/잔액|할인|혜택|-\s*[\d,]+\s*[원윈]?\s*$/.test(l)&&/할인|혜택|포인트/.test(l))return;amts++;let j=i+1;while(j<L.length&&isMeta(L[j]))j++;const d=j<L.length&&dateOf(L[j]);if(d&&!aRe.test(d.rest))after++});
+ if(amts&&after>=amts/2)return [];
+ /* 글자가 칸(세로)별로 읽혀서 금액만 줄줄이 나온 경우도 여기선 안 읽음 */
+ {let run=0,mx=0;L.forEach(l=>{if(/^[+\-−]?\s*\d{1,3}(?:[,.]\d{3})+\s*\S{0,2}$/.test(l)){run++;mx=Math.max(mx,run)}else if(!isMeta(l)&&!/^[^가-힣]{0,3}$/.test(l))run=0});if(mx>=3)return []}
+ {let n=0;L.forEach((l,i)=>{const d=i+1<L.length&&dateOf(L[i+1]);if(d&&!d.rest.replace(/[\s|·()월화수목금토일]/g,'')&&!aRe.test(l)&&!isMeta(l)&&!dateOf(l)&&/[가-힣A-Za-z]{2,}/.test(l)&&!/(잔액|잔고)/.test(l))n++});if(n>=2)return []}/* 가게 이름 바로 다음 줄에 날짜 → 날짜가 뒤에 오는 화면 */
+ const signed=L.filter(l=>{const m=l.match(aRe);return m&&m[1]}).length;
+ L.forEach(l0=>{let l=l0;const dt=dateOf(l);if(dt){date=dt.d;l=dt.rest.replace(/^\s*[(\[]?[월화수목금토일][)\]]?/,'').replace(/^\s*\d{1,2}:\d{2}(:\d{2})?/,'').replace(/^[\s|·]+/,'').trim();pend='';if(!l)return}
+  if(/(잔액|잔고)/.test(l)||/^\d{1,2}:\d{2}/.test(l))return;/* 시간 줄에 붙은 금액은 잔액 */
+  const a=l.match(aRe);
+  if(/(할인|혜택|포인트|캐시백|지원금|바우처)/.test(l)){if(a&&last&&(a[1]||/-/.test(l))){const v=+a[2].replace(/,/g,'');if(/지원금|바우처/.test(l))last.vou=(last.vou||0)+v;else{last.disc=(last.disc||0)+v;last.dl=/포인트/.test(l)?'포인트사용':/청구/.test(l)?'청구할인':'할인'}}return}
+  if(a){if(!date)return;const v=+a[2].replace(/,/g,'');let name=l.slice(0,a.index).replace(/\d{1,2}:\d{2}(:\d{2})?/g,' ').replace(/(출금|입금|결제\s*완료|승인|일시불|체크|신용|이체)/g,' ').replace(/[^가-힣A-Za-z0-9()&㈜ ]/g,' ').replace(/\s+/g,' ').trim();
+   if(signed>=2&&!a[1])return;/* ± 표시가 있는 화면에서 부호 없는 금액은 잔액 */
+   if(!name||name.length<2)name=pend;if(!name)return;const inc=a[1]==='+'||/입금/.test(l)&&!/출금/.test(l);
+   last={date,amt:v,store:name,kind:inc?'in':'out',cancel:/취소/.test(l0)};out.push(last);pend='';return}
+  if(isMeta(l)||head.test(l)){if(/취소/.test(l)&&last)last.cancel=true;return}
+  if(/[가-힣A-Za-z]{2,}/.test(l))pend=l.replace(/[^가-힣A-Za-z0-9()&㈜ ]/g,' ').replace(/\s+/g,' ').trim().slice(0,30)});
+ const r=[];out.filter(x=>!x.cancel&&x.amt>=100).forEach(x=>{const st=cleanStore(x.store),gc=x.kind==='out'?guessCat(st+' '+x.store):{main:'',sub:''};r.push({amt:x.amt,date:x.date,store:st,kind:x.kind,main:gc.main,sub:gc.sub,...(x.disc?{disc:x.disc,dl:x.dl}:{})});if(x.vou>=100)r.push({amt:x.vou,date:x.date,store:st,kind:'out',main:gc.main,sub:gc.sub,pay:'voucher'})});return r}
 /* 통장·은행 앱 거래내역 캡처: 날짜 머리줄(11.05 / 2026.11.30 (월)) 아래에 이름·금액(±)·잔액이 반복되는 화면 */
 function parseBank(text){const out=[],Y=+today().slice(0,4);let date='',cur=null,lastName='',expectBal=false;
  const fix=x=>x.replace(/(?<=\d)[Oo](?=[\d,])/g,'0').replace(/(?<=\d)[lI|](?=\d)/g,'1');
@@ -1361,7 +1387,7 @@ BIND.backup=()=>{bindBack();$('#view').onclick=e=>{if(e.target.closest('[data-bk
 const CAT_VER='2026-12a';
 /* ===== 업데이트 소식: 새 버전을 처음 열 때 한 번 보여 줌 (새로 설치한 사람은 안 보여 줌) =====
    다음 업데이트 때는 ver를 바꾸고 add/fix만 고쳐 쓰면 돼요 */
-const NEWS={ver:'2026-12-12e',add:['상세내역: 메모가 있는 내역은 이름 옆 메모 그림을 누르면 아래에 펼쳐져요 (다시 누르면 닫혀요)','엑셀 보내기 새 디자인: 리포트(한마디·순위)·분류별·날짜별(월별)·상세내역 4장으로 통계까지 담았어요','바우처 잔액: 잔액형(지역화폐·상품권·기저귀 바우처 등, 충전 기록·자동 충전·소멸)과 한도형(어린이집 보육료·문화누리카드 등, 매달·매년·한 번)으로 어떤 바우처든 등록해요','내역입력에서 카드를 고르면 할부 개월을 바로 고를 수 있어요. 총 금액을 넣으면 매달 나눠서 자동 기록돼요','명세서 사진 인식: 청구할인·할인혜택·포인트사용 줄을 읽어요. 할인 전 금액으로 적어 둔 내역은 ‘할인 반영’으로 금액만 고쳐 줘요','명세서에 0원 + 정부지원금으로 찍힌 건은 바우처 결제로 넣어요','고정저축: 청약·IRP·퇴직연금·적금처럼 매달 모으는 돈도 등록하면 그날 저축으로 자동 기록돼요 (메뉴 › 고정지출 · 고정저축)','고정지출에서도 어떤 카드·계좌인지 고를 수 있고 목록에 ‘계좌이체 › 국민’처럼 보여요'],fix:['나란히 있는 버튼이 이어지는 그라데이션으로 어울리게','엑셀·백업 아이콘을 앱 테마 그림으로']};
+const NEWS={ver:'2026-12-12f',add:['사진 인식: 신한·현대·카카오페이·토스·농협·하나처럼 날짜가 먼저 나오는 화면도 읽어요','상세내역: 메모가 있는 내역은 이름 옆 메모 그림을 누르면 아래에 펼쳐져요 (다시 누르면 닫혀요)','엑셀 보내기 새 디자인: 리포트(한마디·순위)·분류별·날짜별(월별)·상세내역 4장으로 통계까지 담았어요','바우처 잔액: 잔액형(지역화폐·상품권·기저귀 바우처 등, 충전 기록·자동 충전·소멸)과 한도형(어린이집 보육료·문화누리카드 등, 매달·매년·한 번)으로 어떤 바우처든 등록해요','내역입력에서 카드를 고르면 할부 개월을 바로 고를 수 있어요. 총 금액을 넣으면 매달 나눠서 자동 기록돼요','명세서 사진 인식: 청구할인·할인혜택·포인트사용 줄을 읽어요. 할인 전 금액으로 적어 둔 내역은 ‘할인 반영’으로 금액만 고쳐 줘요','명세서에 0원 + 정부지원금으로 찍힌 건은 바우처 결제로 넣어요','고정저축: 청약·IRP·퇴직연금·적금처럼 매달 모으는 돈도 등록하면 그날 저축으로 자동 기록돼요 (메뉴 › 고정지출 · 고정저축)','고정지출에서도 어떤 카드·계좌인지 고를 수 있고 목록에 ‘계좌이체 › 국민’처럼 보여요'],fix:['나란히 있는 버튼이 이어지는 그라데이션으로 어울리게','엑셀·백업 아이콘을 앱 테마 그림으로']};
 function newsSheet(after){const w=document.createElement('div');w.className='sheet center askb news';document.body.append(w);
  const li=a=>a.map(x=>`<li>${esc(x)}</li>`).join('');
  w.innerHTML=`<div class="box"><div class="nw-badge">✨ 업데이트</div><h3>이런 게 달라졌어요</h3>
