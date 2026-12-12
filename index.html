@@ -65,6 +65,13 @@
 .acts>.btn:not(.pink):not(:last-child),.two>.btn:first-child{background-position:0 0!important}
 .acts>.btn:last-child,.two>.btn:last-child{background-position:100% 0!important}
 .acts>.btn.pink{background:linear-gradient(90deg,#fdeef5,#f7f2fe)!important}
+
+.it .mmb{flex:0 0 auto;border:0;background:transparent;padding:2px;margin-left:-4px;line-height:0;border-radius:7px;cursor:pointer}
+.it .mmb.on{background:#f1e8fc}
+.it .mmx{flex:0 0 100%;order:9;margin:4px 0 2px;padding:7px 11px;border-radius:11px;background:linear-gradient(135deg,#faf6ff,#fdf1f7);font-size:12.5px;line-height:1.5;color:#6f5f86;white-space:pre-wrap;word-break:break-all;animation:mmIn .18s ease}
+@keyframes mmIn{from{opacity:0;transform:translateY(-3px)}to{opacity:1;transform:none}}
+.rpa .btn,.bki{display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.xic{width:18px;height:18px;flex:0 0 18px}
 </style>
 <style>
 :root{--ink:#5d4a78;--mute:#a79bb3;--line:#f1e6f4;--grad:linear-gradient(90deg,#f2b84b 0%,#a98bf0 50%,#f08ab8 100%);--lav:linear-gradient(135deg,#ece2f9,#e0d2f5);--pink:linear-gradient(135deg,#fbe9f2,#efc9dd);--pale:linear-gradient(135deg,#f9f5fe,#ece2f9);--blush:linear-gradient(135deg,#fff8fb,#fbe6ef);--butter:linear-gradient(135deg,#fffaf0,#f9eab8);--cin:#8b6fc9;--cout:#d86b9c;--csav:#c4931a;--cvou:#c46b9a}
@@ -315,6 +322,7 @@ const IC={
  bank:'<svg viewBox="0 0 24 24"><path d="M3.5 9 12 4l8.5 5Z" fill="#f3a9c7" stroke="#8a76ad" stroke-width="1.5" stroke-linejoin="round"/><path d="M6 10v7M10 10v7M14 10v7M18 10v7M4 19.5h16" stroke="#8a76ad" stroke-width="1.5" stroke-linecap="round"/></svg>',
  bak:'<svg viewBox="0 0 24 24"><path d="M7 18.5a4.5 4.5 0 0 1-.6-9 6 6 0 0 1 11.4 1.6A3.8 3.8 0 0 1 17 18.5Z" fill="#d3c4f3" stroke="#8a76ad" stroke-width="1.5" stroke-linejoin="round"/><path d="M12 11.5v5M10 14.5l2 2 2-2" fill="none" stroke="#8a76ad" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>'};
 const LG1='<svg class="kic" viewBox="0 0 24 24" fill="none" stroke="#8b6fc9" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">';
+const XIC={xl:'<svg class="xic" viewBox="0 0 20 20" aria-hidden="true"><rect x="3" y="2.5" width="14" height="15" rx="3.5" fill="#fbf8ff" stroke="#b9a3e3" stroke-width="1.3"/><path d="M3 6.6h14" stroke="#d9cbf3" stroke-width="1.2"/><rect x="5.8" y="11" width="2.3" height="4" rx="1.1" fill="#d9cbf3"/><rect x="8.9" y="9" width="2.3" height="6" rx="1.1" fill="#c4aef0"/><rect x="12" y="7.8" width="2.3" height="7.2" rx="1.1" fill="#e58bb4"/></svg>',bk:'<svg class="xic" viewBox="0 0 20 20" aria-hidden="true"><path d="M2.5 6.2a2 2 0 012-2h3.3l1.7 1.7h6a2 2 0 012 2v7.1a2 2 0 01-2 2h-11a2 2 0 01-2-2z" fill="#fff4dc" stroke="#d8b26a" stroke-width="1.3" stroke-linejoin="round"/><path d="M10 8.4v5M7.8 11.3l2.2 2.2 2.2-2.2" stroke="#e58bb4" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>'};
 const KIC={out:LG1+'<circle cx="12" cy="12" r="9" fill="#fbe4ee"/><path d="M8.5 15.5l7-7M10 8.5h5.5V14"/></svg>',in:LG1+'<circle cx="12" cy="12" r="9" fill="#e7dcf8"/><path d="M15.5 8.5l-7 7M8.5 10v5.5H14"/></svg>',sav:LG1+'<circle cx="12" cy="12" r="9" fill="#fff3c9"/><path d="M12 7.5v9M9.5 10a2.5 2 0 012.5-1.5 2.5 2 0 010 4 2.5 2 0 000 4 2.5 2 0 002.5-1.5" stroke-width="1.6"/></svg>',
  cam:LG1+'<path d="M4 8h3l2-3h6l2 3h3v11H4z" fill="#f9d3e3"/><circle cx="12" cy="13" r="3.2" fill="#fff"/></svg>',sms:LG1+'<path d="M4 5h16v11H11l-5 4v-4H4z" fill="#e7dcf8"/><path d="M8 9h8M8 12h5"/></svg>',
  pen:LG1+'<path d="M4 20h4L19 9l-4-4L4 16z" fill="#e7dcf8"/><path d="M13 7l4 4"/></svg>',list:LG1+'<rect x="5" y="4" width="14" height="17" rx="3" fill="#e7dcf8"/><path d="M9 9h6M9 13h6M9 17h4"/></svg>',stat:LG1+'<rect x="4" y="12" width="4" height="8" rx="1.5" fill="#f9d3e3"/><rect x="10" y="6" width="4" height="14" rx="1.5" fill="#e7dcf8"/><rect x="16" y="9" width="4" height="11" rx="1.5" fill="#fbe9a8"/></svg>',bud:LG1+'<circle cx="12" cy="12" r="8" fill="#fbe9a8"/><path d="M12 8v8M9.5 10.5c1-1 4-1 5 0M9.5 13.5c1 1 4 1 5 0"/></svg>',
@@ -384,8 +392,11 @@ const ieForm=()=>{const e=IE.e,C=cats()[e.kind]||cats().out,subs=(C.sub[e.main]|
   ${panel?`<div class="iec iepan">${panel}</div>`:''}
   <input class="field iem" data-if="memo" placeholder="메모 (선택)" value="${esc(e.memo||'')}">
   <div class="iea2"><button class="btn sm pale" data-iex>취소</button><button class="btn sm" data-ieok>저장</button></div></div>`};
+const MEMO_OPEN=new Set(),MEMO_IC='<svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path d="M3.5 2.5h6.3l2.7 2.7v8.3h-9z" fill="#f5effd" stroke="#b9a3e3" stroke-width="1.1" stroke-linejoin="round"/><path d="M9.8 2.5v2.7h2.7" fill="#e6dbf8" stroke="#b9a3e3" stroke-width="1.1" stroke-linejoin="round"/><path d="M5.6 7.6h4.8M5.6 9.7h4.8M5.6 11.8h2.8" stroke="#e58bb4" stroke-width="1.1" stroke-linecap="round"/></svg>';
 const itemRow=(x,opt={})=>{if(IE&&IE.id===x.id)return ieForm();const f=x.fixed&&fixedL().find(y=>y.id===x.fixed),tg=fxTag(f,ymOf(x.date||''));const cls=x.kind==='out'?(x.pay==='voucher'?'c-vou':'c-out'):'c-'+x.kind;
- return `<div class="it" data-id="${x.id}"><span class="nm">${esc(x.item||x.sub||x.main)}${tg?`<em class="inst">${esc(tg)}</em>`:''}${x.settle?'<em class="inst" style="background:var(--pale);color:#8a76ad">1/N</em>':''}</span><i class="ld"></i><b class="${cls}">${x.kind==='out'?'-':x.kind==='in'?'+':''}${won(x.amount)}</b><span class="sm"><em class="tag ${x.kind}">${KINDS[x.kind]}</em>${esc(x.main||'')}${x.sub?' › '+esc(x.sub):''}${x.kind==='out'?' · '+esc(payLabel(x)):''}${opt.date?' · '+x.date.slice(5).replace('-','.'):''}${x.by&&R('sync',{}).url?`<em class="byt" style="${byCol(x.by)}">${esc(x.by)}</em>`:''}<span class="ea"><button class="btn xs pale" data-ed>수정</button><button class="btn xs pink" data-dl>삭제</button></span></span></div>`};
+ return `<div class="it" data-id="${x.id}"><span class="nm">${esc(x.item||x.sub||x.main)}${tg?`<em class="inst">${esc(tg)}</em>`:''}${x.settle?'<em class="inst" style="background:var(--pale);color:#8a76ad">1/N</em>':''}</span>${x.memo?`<button type="button" class="mmb${MEMO_OPEN.has(x.id)?' on':''}" data-mm aria-label="메모 보기">${MEMO_IC}</button>`:''}<i class="ld"></i><b class="${cls}">${x.kind==='out'?'-':x.kind==='in'?'+':''}${won(x.amount)}</b><span class="sm"><em class="tag ${x.kind}">${KINDS[x.kind]}</em>${esc(x.main||'')}${x.sub?' › '+esc(x.sub):''}${x.kind==='out'?' · '+esc(payLabel(x)):''}${opt.date?' · '+x.date.slice(5).replace('-','.'):''}${x.by&&R('sync',{}).url?`<em class="byt" style="${byCol(x.by)}">${esc(x.by)}</em>`:''}<span class="ea"><button class="btn xs pale" data-ed>수정</button><button class="btn xs pink" data-dl>삭제</button></span></span>${x.memo&&MEMO_OPEN.has(x.id)?`<div class="mmx">${esc(x.memo)}</div>`:''}</div>`};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-mm]');if(!b)return;e.stopPropagation();e.preventDefault();const it=b.closest('.it'),id=it&&it.dataset.id;if(!id)return;const x=ledger().find(y=>String(y.id)===id);
+ const ex=it.querySelector('.mmx');if(ex){ex.remove();b.classList.remove('on');MEMO_OPEN.delete(id)}else if(x&&x.memo){it.insertAdjacentHTML('beforeend',`<div class="mmx">${esc(x.memo)}</div>`);b.classList.add('on');MEMO_OPEN.add(id)}},true);
 const dayGroups=rows=>{let last='',h='';rows.forEach(x=>{if(x.date!==last){const dr=rows.filter(z=>z.date===x.date),t=totals(dr),d=new Date(x.date+'T12:00');h+=`<div class="dayh"><span>${d.getMonth()+1}월 ${d.getDate()}일 <small>${WD[d.getDay()]}요일</small></span><span class="tt">${t.in?`<i class="c-in">+${won(t.in)}</i>`:''}${t.sav?`<i class="c-sav">${won(t.sav)}</i>`:''}${t.out+t.vou?`<i class="c-out">-${won(t.out+t.vou)}</i>`:''}</span></div>`;last=x.date}h+=itemRow(x)});return h};
 const sortD=a=>a.slice().sort((p,q)=>q.date.localeCompare(p.date)||String(q.id).localeCompare(String(p.id)));
 function donut(list,total,pal,label){const R2=44;let a0=0;const pt=a=>[(60+R2*Math.sin(a)).toFixed(2),(60-R2*Math.cos(a)).toFixed(2)];
@@ -1138,15 +1149,8 @@ function midSheet(ym){const t=today(),ds=pDays(ym),passed=ds.filter(x=>x<=t).len
  <div class="rpc"><div class="rpc-h">💬 중간 한마디</div><div class="rpc-t">${esc(msg)}</div></div>
  <div class="acts"><button class="btn" data-x>닫기</button></div></div>`;
  w.onclick=e=>{if(e.target===w||e.target.closest('[data-x]'))w.remove()}}
-function reportSheet(ym){if(!pEnded(ym))return midSheet(ym);const rows=monthRows(ym),T=totals(rows),P=totals(monthRows(ymAdd(ym,-1))),cl=sumBy(rows.filter(x=>x.kind==='out'&&x.pay!=='voucher'),x=>x.main).slice(0,5),big=rows.filter(x=>x.kind==='out').sort((a,b)=>num(b.amount)-num(a.amount)).slice(0,3);
- const diff=(a,b)=>{const d=a-b;return d?`<span class="${d>0?'c-out':'c-in'}" style="font-size:11px">${d>0?'▲':'▼'}${man(Math.abs(d))}</span>`:''};
- const outs=rows.filter(x=>x.kind==='out'),md=['🥇','🥈','🥉'];
- const rk=(title,list)=>list.length?`<div class="wh" style="margin-top:12px">${title}</div>${list.slice(0,3).map(([n,v,sub],i)=>`<div class="row"><span class="rkm">${md[i]}</span>${esc(n)}${sub?`<span class="t">${esc(sub)}</span>`:''}<b>${won(v)}</b></div>`).join('')}`:'';
- const payR=sumBy(outs,x=>payLabel(x)||'기타');
- const wkR=weeksP(ym).map(([a,b],i)=>[`${i+1}주`,outs.filter(x=>x.date>=a&&x.date<=b).reduce((s2,x)=>s2+num(x.amount),0),`${+a.slice(5,7)}.${+a.slice(8)}~${+b.slice(5,7)}.${+b.slice(8)}`]).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]);
- const dayR=Object.entries(outs.reduce((m,x)=>(m[x.date]=(m[x.date]||0)+num(x.amount),m),{})).sort((a,b)=>b[1]-a[1]).map(([d,v])=>{const its=outs.filter(x=>x.date===d).sort((a,b)=>num(b.amount)-num(a.amount));return [`${+d.slice(5,7)}월 ${+d.slice(8)}일 (${WD[new Date(d+'T12:00').getDay()]})`,v,its[0]?(its[0].item||its[0].main)+(its.length>1?` 외 ${its.length-1}건`:''):'']});
- /* 앱이 보는 이번 달 한마디: 지출률·저축률·식비 비중·지난달 대비·예산·큰 지출을 보고 골라 씀 */
- const comment=(()=>{if(!outs.length&&!T.in)return '이번 달은 아직 기록이 거의 없어요. 하루에 하나씩만 적어도 다음 달엔 흐름이 보여요.';
+function rpComment(ym){const rows=monthRows(ym),T=totals(rows),P=totals(monthRows(ymAdd(ym,-1))),outs=rows.filter(x=>x.kind==='out');
+ if(!outs.length&&!T.in)return '이번 달은 아직 기록이 거의 없어요. 하루에 하나씩만 적어도 다음 달엔 흐름이 보여요.';
   const tips=[],food=outs.filter(x=>x.main==='식비').reduce((a,x)=>a+num(x.amount),0),out=T.out||1,fr=Math.round(food/out*100),dl=outs.filter(x=>x.main==='식비'&&/배달|외식/.test(x.sub||'')).reduce((a,x)=>a+num(x.amount),0);
   const bud=(typeof getBud==='function'?getBud(ym).total:0),sr=T.in?Math.round(T.sav/T.in*100):null,er=T.in?Math.round(T.out/T.in*100):null,pd=P.out?Math.round((T.out-P.out)/P.out*100):null;
   let head='';
@@ -1161,14 +1165,23 @@ function reportSheet(ym){if(!pEnded(ym))return midSheet(ym);const rows=monthRows
   const top=sumBy(outs.filter(x=>x.main!=='고정지출'&&x.main!=='식비'),x=>x.main)[0];if(top&&top[1]>out*.25)tips.push(`‘${top[0]}’에 ${man(top[1])}(${Math.round(top[1]/out*100)}%)을 써서 가장 컸어요. 이 부분을 한번 살펴보세요.`);
   const small=outs.filter(x=>num(x.amount)<10000&&x.main!=='고정지출'),sm=small.reduce((a,x)=>a+num(x.amount),0);if(small.length>=15&&sm>out*.1)tips.push(`1만 원 안 되는 작은 지출이 ${small.length}번, 모두 ${man(sm)}이에요. 작은 돈이 모였어요.`);
   if(sr!=null&&sr<10&&T.in)tips.push('저축이 수입의 10%가 안 돼요. 월급날 바로 조금씩 떼어 두는 걸 추천해요.');
-  return [head,...tips.slice(0,2)].join(' ')})();
+  return [head,...tips.slice(0,2)].join(' ')}
+function reportSheet(ym){if(!pEnded(ym))return midSheet(ym);const rows=monthRows(ym),T=totals(rows),P=totals(monthRows(ymAdd(ym,-1))),cl=sumBy(rows.filter(x=>x.kind==='out'&&x.pay!=='voucher'),x=>x.main).slice(0,5),big=rows.filter(x=>x.kind==='out').sort((a,b)=>num(b.amount)-num(a.amount)).slice(0,3);
+ const diff=(a,b)=>{const d=a-b;return d?`<span class="${d>0?'c-out':'c-in'}" style="font-size:11px">${d>0?'▲':'▼'}${man(Math.abs(d))}</span>`:''};
+ const outs=rows.filter(x=>x.kind==='out'),md=['🥇','🥈','🥉'];
+ const rk=(title,list)=>list.length?`<div class="wh" style="margin-top:12px">${title}</div>${list.slice(0,3).map(([n,v,sub],i)=>`<div class="row"><span class="rkm">${md[i]}</span>${esc(n)}${sub?`<span class="t">${esc(sub)}</span>`:''}<b>${won(v)}</b></div>`).join('')}`:'';
+ const payR=sumBy(outs,x=>payLabel(x)||'기타');
+ const wkR=weeksP(ym).map(([a,b],i)=>[`${i+1}주`,outs.filter(x=>x.date>=a&&x.date<=b).reduce((s2,x)=>s2+num(x.amount),0),`${+a.slice(5,7)}.${+a.slice(8)}~${+b.slice(5,7)}.${+b.slice(8)}`]).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]);
+ const dayR=Object.entries(outs.reduce((m,x)=>(m[x.date]=(m[x.date]||0)+num(x.amount),m),{})).sort((a,b)=>b[1]-a[1]).map(([d,v])=>{const its=outs.filter(x=>x.date===d).sort((a,b)=>num(b.amount)-num(a.amount));return [`${+d.slice(5,7)}월 ${+d.slice(8)}일 (${WD[new Date(d+'T12:00').getDay()]})`,v,its[0]?(its[0].item||its[0].main)+(its.length>1?` 외 ${its.length-1}건`:''):'']});
+ /* 앱이 보는 이번 달 한마디: 지출률·저축률·식비 비중·지난달 대비·예산·큰 지출을 보고 골라 씀 */
+ const comment=rpComment(ym);
  const w=document.createElement('div');w.className='sheet center';document.body.append(w);
  w.innerHTML=`<div class="box"><h3>${ym.slice(0,4)}년 ${+ym.slice(5)}월 리포트</h3><div class="t" style="text-align:center;margin-bottom:10px">지난달과 비교</div>
  <div class="row">수입<b class="c-in">${won(T.in)} ${diff(T.in,P.in)}</b></div><div class="row">지출<b class="c-out">${won(T.out)} ${diff(T.out,P.out)}</b></div><div class="row">저축<b class="c-sav">${won(T.sav)}</b></div>${T.vou?`<div class="row">바우처<b class="c-vou">${won(T.vou)}</b></div>`:''}<div class="row" style="border-top:1px solid #f1e6f4;margin-top:4px;padding-top:8px">남은 돈<b>${won(T.in-T.out-T.sav)}</b></div>
  <!-- 순서: 어디에(분류) → 어떻게(결제수단) → 언제(주 → 날) → 무엇에(가장 큰 지출) → 한마디 -->
  ${rk('가장 많이 쓴 분류',cl.map(([n,v])=>[n,v,T.out?Math.round(v/T.out*100)+'%':'']))}${rk('가장 많이 쓴 결제수단',payR.map(([n,v])=>[n,v,T.out?Math.round(v/T.out*100)+'%':'']))}${rk('가장 많이 쓴 주',wkR)}${rk('가장 많이 쓴 날',dayR)}${rk('가장 큰 지출',big.map(x=>[x.item||x.main,num(x.amount),`${+x.date.slice(5,7)}.${+x.date.slice(8)} · ${x.main}`]))}
  <div class="rpc"><div class="rpc-h">💬 이번 달 한마디</div><div class="rpc-t">${esc(comment)}</div></div>
- <div class="acts rpa"><button class="btn blush" data-xl>📊 엑셀 보내기</button><button class="btn blush" data-bkp>💾 백업하기</button></div><div class="acts"><button class="btn" data-x>닫기</button></div></div>`;
+ <div class="acts rpa"><button class="btn blush" data-xl>${XIC.xl}엑셀 보내기</button><button class="btn blush" data-bkp>${XIC.bk}백업하기</button></div><div class="acts"><button class="btn" data-x>닫기</button></div></div>`;
  w.onclick=e=>{if(e.target===w||e.target.closest('[data-x]'))return w.remove();if(e.target.closest('[data-xl]'))return exportXlsx(ym);if(e.target.closest('[data-bkp]'))return saveBackup()}}
 
 /* ========== 메뉴 맨 위: 적금·예금 상자 ========== */
@@ -1233,8 +1246,8 @@ function guide(start){const s0=R('set',{}),own=(s0.title||'나의 가계부').re
  draw()}
 function monthlyAsk(){const s=R('set',{});if(s.repAsk===false)return;const ym=curP(),last=ymAdd(ym,-1);if(R('repAsked','')===ym)return;W('repAsked',ym);if(!monthRows(last).length)return;
  const w=document.createElement('div');w.className='sheet center';document.body.append(w);
- w.innerHTML=`<div class="box" style="text-align:center"><div style="width:56px;height:56px;margin:0 auto 8px;border-radius:18px;background:var(--pink);display:flex;align-items:center;justify-content:center">${IC.rep.replace('<svg','<svg style="width:30px;height:30px"')}</div><h3>${+last.slice(5)}월 리포트가 도착했어요</h3><div class="t" style="margin:4px 0 4px">지난달 수입·지출을 정리해 볼까요?</div>${`<div class="bkn">💾 백업도 잊지 마세요${R('lastBackup','')?` · 마지막 백업 ${+R('lastBackup','').slice(5,7)}월 ${+R('lastBackup','').slice(8)}일`:''}</div>`}
- <div class="acts"><button class="btn pale" data-x>다음에</button>${s.repXl!==false?'<button class="btn blush" data-xl>엑셀로 저장</button>':''}<button class="btn" data-see>보기</button></div></div>`;
+ w.innerHTML=`<div class="box" style="text-align:center"><div style="width:56px;height:56px;margin:0 auto 8px;border-radius:18px;background:var(--pink);display:flex;align-items:center;justify-content:center">${IC.rep.replace('<svg','<svg style="width:30px;height:30px"')}</div><h3>${+last.slice(5)}월 리포트가 도착했어요</h3><div class="t" style="margin:4px 0 4px">지난달 수입·지출을 정리해 볼까요?</div>${`<div class="bkn bki">${XIC.bk}백업도 잊지 마세요${R('lastBackup','')?` · 마지막 백업 ${+R('lastBackup','').slice(5,7)}월 ${+R('lastBackup','').slice(8)}일`:''}</div>`}
+ <div class="acts"><button class="btn pale" data-x>다음에</button>${s.repXl!==false?`<button class="btn blush bki" data-xl>${XIC.xl}엑셀</button>`:''}<button class="btn" data-see>보기</button></div></div>`;
  w.onclick=e=>{if(e.target===w||e.target.closest('[data-x]'))return w.remove();if(e.target.closest('[data-see]')){w.remove();reportSheet(last)}if(e.target.closest('[data-xl]')){w.remove();exportXlsx(last)}}}
 
 /* ========== 엑셀(.xlsx) 만들기 — 라이브러리 없이 직접 ========== */
@@ -1244,23 +1257,93 @@ function zip(files){const enc=new TextEncoder(),parts=[],cd=[];let off=0;const u
   parts.push(new Uint8Array(h),n,d);cd.push([0x50,0x4b,1,2,...u16(20),...u16(20),...u16(0x0800),...u16(0),...u16(0),...u16(0x21),...u32(c),...u32(d.length),...u32(d.length),...u16(n.length),...u16(0),...u16(0),...u16(0),...u16(0),...u32(0),...u32(off)],n);off+=h.length+n.length+d.length});
  let cdl=0;const cdp=[];for(let i=0;i<cd.length;i+=2){const a=new Uint8Array(cd[i]);cdp.push(a,cd[i+1]);cdl+=a.length+cd[i+1].length}
  const end=new Uint8Array([0x50,0x4b,5,6,0,0,0,0,...u16(files.length),...u16(files.length),...u32(cdl),...u32(off),0,0]);return new Blob([...parts,...cdp,end],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})}
+/* 엑셀 만들기: 시트 = {name, cols:[너비], rows:[[칸]], merges:['A1:F1'], freeze:2(행), filter:'A1:H9', bars:[['C5:C9','F2B8D2']], hts:{1:30}, grid:false}
+   칸 = 값 | {v:값, s:'스타일'} | null */
 function xlsx(sheets){const x=s=>String(s).replace(/[<>&"]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;'}[c])),col=i=>{let s='';i++;while(i){const m=(i-1)%26;s=String.fromCharCode(65+m)+s;i=Math.floor((i-1)/26)}return s};
- const sheetXml=rows=>`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><cols>${(rows[0]||[]).map((_,i)=>`<col min="${i+1}" max="${i+1}" width="${i===0?12:16}" customWidth="1"/>`).join('')}</cols><sheetData>${rows.map((r,ri)=>`<row r="${ri+1}">${r.map((v,ci)=>{const ref=col(ci)+(ri+1),st=ri===0?' s="1"':'';return typeof v==='number'?`<c r="${ref}"${ri===0?' s="1"':' s="2"'}><v>${v}</v></c>`:`<c r="${ref}" t="inlineStr"${st}><is><t xml:space="preserve">${x(v)}</t></is></c>`}).join('')}</row>`).join('')}</sheetData></worksheet>`;
+ const FONTS=[[11,'4A3F5C'],[11,'4A3F5C',1],[18,'6B4FA0',1],[10,'9A8FAE'],[15,'E0709F',1],[15,'8A6CD8',1],[15,'C9A03A',1],[15,'4A3F5C',1],[15,'C46B9A',1],[11,'D9659A'],[11,'8A6CD8'],[11,'B8902E'],[12,'6B4FA0',1],[11,'6B4FA0',1],[11,'C46B9A']];
+ const FILLS=['ECE2F9','F9F6FE','FBE9F2','FFF6DA','F4EEFC','FDF3F8'];/* fillId = 2+순서 */
+ /* 이름: [글꼴, 채우기(0=없음,2~), 테두리(0 없음,1 아래,2 사방), 숫자서식, 가로정렬, 줄바꿈] */
+ const ST={def:[0,0,0,0],hdr:[13,2,2,0,'center'],txt:[0,0,1,0],txtC:[0,0,1,0,'center'],num:[0,0,1,166,'right'],pct:[0,0,1,165,'center'],title:[2,0,0,0],sub:[3,0,0,0],
+  kpiL:[3,6,0,0,'center'],kpiIn:[5,6,0,166,'center'],kpiOut:[4,6,0,166,'center'],kpiSav:[6,6,0,166,'center'],kpiVou:[8,6,0,166,'center'],kpiN:[7,6,0,166,'center'],kpiD:[3,6,0,0,'center'],
+  sec:[12,0,0,0],note:[0,7,0,0,'left',1],rank:[0,0,1,0,'center'],txtB:[1,3,1,0],numB:[1,3,1,166,'right'],pctB:[1,3,1,165,'center'],cntB:[1,3,1,0,'center'],
+  numOut:[9,0,1,166,'right'],numIn:[10,0,1,166,'right'],numSav:[11,0,1,166,'right'],numVou:[14,0,1,166,'right'],tagOut:[9,0,1,0,'center'],tagIn:[10,0,1,0,'center'],tagSav:[11,0,1,0,'center'],tagVou:[14,0,1,0,'center'],
+  txtZ:[0,3,1,0],txtCZ:[0,3,1,0,'center'],numZ:[0,3,1,166,'right'],numOutZ:[9,3,1,166,'right'],numInZ:[10,3,1,166,'right'],numSavZ:[11,3,1,166,'right'],numVouZ:[14,3,1,166,'right'],tagOutZ:[9,3,1,0,'center'],tagInZ:[10,3,1,0,'center'],tagSavZ:[11,3,1,0,'center'],tagVouZ:[14,3,1,0,'center'],
+  totL:[13,2,2,0,'center'],totN:[13,2,2,166,'right']};
+ const SK=Object.keys(ST),SI=Object.fromEntries(SK.map((k,i)=>[k,i]));
+ const styles=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><numFmts count="2"><numFmt numFmtId="165" formatCode="0%"/><numFmt numFmtId="166" formatCode="#,##0&quot;원&quot;"/></numFmts>
+<fonts count="${FONTS.length}">${FONTS.map(([z,c,b])=>`<font>${b?'<b/>':''}<sz val="${z}"/><color rgb="FF${c}"/><name val="맑은 고딕"/></font>`).join('')}</fonts>
+<fills count="${FILLS.length+2}"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill>${FILLS.map(c=>`<fill><patternFill patternType="solid"><fgColor rgb="FF${c}"/><bgColor indexed="64"/></patternFill></fill>`).join('')}</fills>
+<borders count="3"><border><left/><right/><top/><bottom/><diagonal/></border><border><left/><right/><top/><bottom style="thin"><color rgb="FFEDE4F7"/></bottom><diagonal/></border><border><left style="thin"><color rgb="FFDCCDF2"/></left><right style="thin"><color rgb="FFDCCDF2"/></right><top style="thin"><color rgb="FFDCCDF2"/></top><bottom style="thin"><color rgb="FFDCCDF2"/></bottom><diagonal/></border></borders>
+<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="${SK.length}">${SK.map(k=>{const [f,fl,b,n,h,w]=ST[k];return `<xf numFmtId="${n}" fontId="${f}" fillId="${fl}" borderId="${b}" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment vertical="center"${h?` horizontal="${h}"`:''}${w?' wrapText="1"':''}/></xf>`}).join('')}</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`;
+ let pri=1;
+ const sheetXml=sh=>{const rows=sh.rows;
+  const cell=(c,ref)=>{if(c==null||c==='')return '';const o=typeof c==='object'?c:{v:c},v=o.v,st=SI[o.s||(typeof v==='number'?'num':'txt')]||0;if(v==null||v==='')return `<c r="${ref}" s="${st}"/>`;
+   return typeof v==='number'?`<c r="${ref}" s="${st}"><v>${v}</v></c>`:`<c r="${ref}" s="${st}" t="inlineStr"><is><t xml:space="preserve">${x(v)}</t></is></c>`};
+  return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheetPr><pageSetUpPr fitToPage="1"/></sheetPr><sheetViews><sheetView workbookViewId="0"${sh.grid===false?' showGridLines="0"':''}>${sh.freeze?`<pane ySplit="${sh.freeze}" topLeftCell="A${sh.freeze+1}" activePane="bottomLeft" state="frozen"/>`:''}</sheetView></sheetViews><sheetFormatPr defaultRowHeight="20" customHeight="1"/>
+<cols>${(sh.cols||[]).map((w,i)=>`<col min="${i+1}" max="${i+1}" width="${w}" customWidth="1"/>`).join('')}</cols><sheetData>${rows.map((r,ri)=>{const h=(sh.hts||{})[ri+1];return `<row r="${ri+1}"${h?` ht="${h}" customHeight="1"`:' ht="21" customHeight="1"'}>${(r||[]).map((c,ci)=>cell(c,col(ci)+(ri+1))).join('')}</row>`}).join('')}</sheetData>
+${sh.filter?`<autoFilter ref="${sh.filter}"/>`:''}${(sh.merges||[]).length?`<mergeCells count="${sh.merges.length}">${sh.merges.map(m=>`<mergeCell ref="${m}"/>`).join('')}</mergeCells>`:''}
+${(sh.bars||[]).map(([ref,c])=>`<conditionalFormatting sqref="${ref}"><cfRule type="dataBar" priority="${pri++}"><dataBar><cfvo type="num" val="0"/><cfvo type="max"/><color rgb="FF${c||'F2B8D2'}"/></dataBar></cfRule></conditionalFormatting>`).join('')}
+<pageMargins left="0.5" right="0.5" top="0.6" bottom="0.6" header="0.3" footer="0.3"/><pageSetup paperSize="9" orientation="portrait" fitToWidth="1" fitToHeight="0"/></worksheet>`};
  const files=[['[Content_Types].xml',`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>${sheets.map((_,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join('')}</Types>`],
   ['_rels/.rels','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>'],
-  ['xl/workbook.xml',`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>${sheets.map((s,i)=>`<sheet name="${x(s[0])}" sheetId="${i+1}" r:id="rId${i+1}"/>`).join('')}</sheets></workbook>`],
+  ['xl/workbook.xml',`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>${sheets.map((s,i)=>`<sheet name="${x(s.name)}" sheetId="${i+1}" r:id="rId${i+1}"/>`).join('')}</sheets>${sheets.some(s=>s.filter)?`<definedNames>${sheets.map((s,i)=>s.filter?`<definedName name="_xlnm._FilterDatabase" localSheetId="${i}" hidden="1">'${x(s.name)}'!$${s.filter.replace(':',':$').replace(/([A-Z]+)(\d+)/g,'$1$$$2')}</definedName>`:'').join('')}</definedNames>`:''}</workbook>`],
   ['xl/_rels/workbook.xml.rels',`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${sheets.map((_,i)=>`<Relationship Id="rId${i+1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i+1}.xml"/>`).join('')}<Relationship Id="rId${sheets.length+1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`],
-  ['xl/styles.xml','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><numFmts count="1"><numFmt numFmtId="164" formatCode="#,##0"/></numFmts><fonts count="2"><font><sz val="11"/><name val="맑은 고딕"/></font><font><b/><sz val="11"/><name val="맑은 고딕"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFECE2F9"/></patternFill></fill></fills><borders count="1"><border/></borders><cellStyleXfs count="1"><xf/></cellStyleXfs><cellXfs count="3"><xf/><xf fontId="1" fillId="2" applyFont="1" applyFill="1"/><xf numFmtId="164" applyNumberFormat="1"/></cellXfs></styleSheet>'],
-  ...sheets.map((s,i)=>[`xl/worksheets/sheet${i+1}.xml`,sheetXml(s[1])])];return zip(files)}
-function exportXlsx(period){const rows=sortD(period.length===7?monthRows(period):ledger().filter(x=>(x.date||'').startsWith(period))).reverse();if(!rows.length){toast('저장할 기록이 없어요');return}
- const T=totals(rows),label=period.length===4?`${period}년`:`${period.slice(0,4)}년 ${+period.slice(5)}월`+(sday()>1?`(${pStart(period).slice(5)}~${pEnd(period).slice(5)})`:'');
- const sum=[['항목','금액'],['수입',T.in],['지출 (바우처 제외)',T.out],['바우처 사용',T.vou],['저축',T.sav],['남은 돈',T.in-T.out-T.sav],['',''],['지출 대분류','금액'],...sumBy(rows.filter(x=>x.kind==='out'),x=>x.main).map(([n,v])=>[n,v]),['',''],['결제수단','금액'],...sumBy(rows.filter(x=>x.kind==='out'),x=>payName(x)).map(([n,v])=>[n,v])];
- const det=[['날짜','구분','대분류','소분류','결제수단','내역','금액','메모'],...rows.map(x=>[x.date,KINDS[x.kind],x.main||'',x.sub||'',x.kind==='out'?payName(x):'',x.item||'',num(x.amount),x.memo||''])];
- const sh=[['요약',sum],['상세내역',det]];if(period.length===4){const m=[['월','수입','지출','바우처','저축','남은 돈']];for(let i=1;i<=12;i++){const t=totals(rows.filter(x=>x.date.startsWith(`${period}-${pad(i)}`)));m.push([`${i}월`,t.in,t.out,t.vou,t.sav,t.in-t.out-t.sav])}sh.splice(1,0,['월별',m])}
- const blob=xlsx(sh),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`가계부_${label.replace(/\s/g,'')}.xlsx`;document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500);toast(`${label} 엑셀 파일을 만들었어요`)}
+  ['xl/styles.xml',styles],
+  ...sheets.map((s,i)=>[`xl/worksheets/sheet${i+1}.xml`,sheetXml(s)])];return zip(files)}
+function xlsxBook(period){const isY=period.length===4,rows=sortD(isY?ledger().filter(x=>(x.date||'').startsWith(period)):monthRows(period)).reverse();if(!rows.length)return null;
+ const T=totals(rows),outs=rows.filter(x=>x.kind==='out'),outN=outs.filter(x=>x.pay!=='voucher'),label=isY?`${period}년`:`${period.slice(0,4)}년 ${+period.slice(5)}월`;
+ const prevP=isY?String(+period-1):ymAdd(period,-1),PT=totals(isY?ledger().filter(x=>(x.date||'').startsWith(prevP)):monthRows(prevP));
+ const rng=isY?`${period}.01.01 ~ ${period}.12.31`:`${pStart(period).replace(/-/g,'.')} ~ ${pEnd(period).replace(/-/g,'.')}`;
+ const sumA=a=>a.reduce((s2,x)=>s2+num(x.amount),0),D=(a,b)=>{const d=a-b;return !b&&!a?'':d===0?`${isY?'작년':'지난달'}과 같아요`:`${isY?'작년':'지난달'}보다 ${d>0?'▲':'▼'}${man(Math.abs(d))}`};
+ const md=['🥇','🥈','🥉'],rkC=i=>({v:i<3?md[i]:String(i+1),s:'rank'});
+ /* ---- 리포트 ---- */
+ const R1=[],M=[],B=[],H={1:34,2:18,4:20,5:34,6:18};let r=0;const push=(row,h)=>{R1.push(row);r=R1.length;if(h)H[r]=h;return r};
+ push([{v:`우리집 가계부 · ${label} 리포트`,s:'title'}]);M.push('A1:F1');
+ push([{v:`기간 ${rng} · 만든 날 ${today().replace(/-/g,'.')}`,s:'sub'}]);M.push('A2:F2');push([]);
+ push([{v:'수입',s:'kpiL'},{v:'지출',s:'kpiL'},{v:'저축',s:'kpiL'},{v:'바우처',s:'kpiL'},{v:'남은 돈',s:'kpiL'},{v:'하루 평균 지출',s:'kpiL'}]);
+ const days=isY?(period===today().slice(0,4)?Math.max(1,Math.round((new Date(today())-new Date(period+'-01-01'))/864e5)+1):(+period%4?365:366)):Math.max(1,pDays(period).filter(d=>d<=today()).length||pDays(period).length);
+ push([{v:T.in,s:'kpiIn'},{v:T.out,s:'kpiOut'},{v:T.sav,s:'kpiSav'},{v:T.vou,s:'kpiVou'},{v:T.in-T.out-T.sav,s:'kpiN'},{v:Math.round(T.out/days),s:'kpiN'}]);
+ push([{v:D(T.in,PT.in),s:'kpiD'},{v:D(T.out,PT.out),s:'kpiD'},{v:D(T.sav,PT.sav),s:'kpiD'},{v:'',s:'kpiD'},{v:T.in?`저축률 ${Math.round(T.sav/T.in*100)}%`:'',s:'kpiD'},{v:`${days}일 기준`,s:'kpiD'}]);
+ if(!isY){const bud=getBud(period).total;if(bud){push([]);push([{v:'예산',s:'sec'}]);push([{v:'예산',s:'hdr'},{v:'쓴 돈',s:'hdr'},{v:'남은 예산',s:'hdr'},{v:'사용률',s:'hdr'}]);push([{v:bud,s:'num'},{v:T.out,s:'numOut'},{v:bud-T.out,s:'num'},{v:T.out/bud,s:'pct'}])}
+  const cm=rpComment(period);push([]);push([{v:'💬 이번 달 한마디',s:'sec'}]);const cr=push([{v:cm,s:'note'},{v:'',s:'note'},{v:'',s:'note'},{v:'',s:'note'},{v:'',s:'note'},{v:'',s:'note'}],Math.max(40,Math.ceil(cm.length/42)*18+12));M.push(`A${cr}:F${cr}`)}
+ const table=(title,head,list,barCol,color)=>{if(!list.length)return;push([]);push([{v:title,s:'sec'}]);push(head.map(h=>({v:h,s:'hdr'})));const s0=r+1;list.forEach(row=>push(row));if(barCol)B.push([`${barCol}${s0}:${barCol}${r}`,color])};
+ const tot=T.out||1,cat=sumBy(outN,x=>x.main);
+ table('가장 많이 쓴 분류',['순위','분류','금액','비율','건수'],cat.map(([n,v],i)=>[rkC(i),n,{v,s:'numOut'},{v:v/tot,s:'pct'},{v:outN.filter(x=>x.main===n).length,s:'txtC'}]),'C','F6C3D9');
+ const pay=sumBy(outs,x=>payLabel(x)||'기타');table('결제수단',['순위','결제수단','금액','비율','건수'],pay.map(([n,v],i)=>[rkC(i),n,{v,s:'numOut'},{v:v/((T.out+T.vou)||1),s:'pct'},{v:outs.filter(x=>(payLabel(x)||'기타')===n).length,s:'txtC'}]),'C','D9CBF3');
+ if(isY){const mm=[];for(let i=1;i<=12;i++){const ym=`${period}-${pad(i)}`,v=sumA(outN.filter(x=>x.date.startsWith(ym)));if(v)mm.push([`${i}월`,v])}mm.sort((a,b)=>b[1]-a[1]);table('가장 많이 쓴 달',['순위','달','지출'],mm.map(([n,v],i)=>[rkC(i),n,{v,s:'numOut'}]),'C','F6C3D9')}
+ else{const wk=weeksP(period).map(([a,b],i)=>[`${i+1}주 (${+a.slice(5,7)}.${+a.slice(8)}~${+b.slice(5,7)}.${+b.slice(8)})`,sumA(outs.filter(x=>x.date>=a&&x.date<=b))]).filter(x=>x[1]>0);
+  table('주별 지출',['주','기간','지출'],wk.map(([n,v],i)=>[{v:`${i+1}주`,s:'rank'},n.replace(/^\d+주 /,''),{v,s:'numOut'}]),'C','F6C3D9')}
+ const dayR=Object.entries(outs.reduce((m,x)=>(m[x.date]=(m[x.date]||0)+num(x.amount),m),{})).sort((a,b)=>b[1]-a[1]).slice(0,5);
+ table('가장 많이 쓴 날 TOP 5',['순위','날짜','지출','가장 큰 내역'],dayR.map(([d,v],i)=>{const it=outs.filter(x=>x.date===d).sort((a,b)=>num(b.amount)-num(a.amount));return [rkC(i),`${+d.slice(5,7)}월 ${+d.slice(8)}일 (${WD[new Date(d+'T12:00').getDay()]})`,{v,s:'numOut'},(it[0].item||it[0].main)+(it.length>1?` 외 ${it.length-1}건`:'')]}),'C','F6C3D9');
+ const big=outs.slice().sort((a,b)=>num(b.amount)-num(a.amount)).slice(0,10);
+ table('가장 큰 지출 TOP 10',['순위','내역','금액','날짜','분류'],big.map((x,i)=>[rkC(i),x.item||x.main,{v:num(x.amount),s:'numOut'},x.date.slice(5).replace('-','.'),x.main+(x.sub?' › '+x.sub:'')]),'C','F6C3D9');
+ const S1={name:'리포트',cols:[18,24,18,16,18,22],rows:R1,merges:M,bars:B,hts:H,grid:false};
+ /* ---- 분류별 (대분류 합계 + 소분류) ---- */
+ const C2=[[{v:`${label} 분류별 지출`,s:'title'}],[{v:'바우처 결제는 빼고 계산했어요',s:'sub'}],[],['대분류','소분류','금액','비율','건수'].map(h=>({v:h,s:'hdr'}))],B2=[];
+ cat.forEach(([m,v])=>{C2.push([{v:m,s:'txtB'},{v:'합계',s:'txtB'},{v,s:'numB'},{v:v/tot,s:'pctB'},{v:outN.filter(x=>x.main===m).length,s:'cntB'}]);const s0=C2.length+1;
+  sumBy(outN.filter(x=>x.main===m),x=>x.sub||'(소분류 없음)').forEach(([sb,sv])=>C2.push(['',sb,{v:sv,s:'numOut'},{v:sv/tot,s:'pct'},{v:outN.filter(x=>x.main===m&&(x.sub||'(소분류 없음)')===sb).length,s:'txtC'}]));if(C2.length>=s0)B2.push([`C${s0}:C${C2.length}`,'F6C3D9'])});
+ C2.push([{v:'합계',s:'totL'},{v:'',s:'totL'},{v:sumA(outN),s:'totN'},{v:'',s:'totL'},{v:outN.length,s:'totL'}]);
+ const S2={name:'분류별',cols:[16,20,16,10,8],rows:C2,merges:['A1:E1','A2:E2'],bars:B2,hts:{1:30},freeze:4,grid:false};
+ /* ---- 월별(연) / 일별(월) ---- */
+ let S3;
+ if(isY){const r3=[[{v:`${label} 월별 흐름`,s:'title'}],[],['월','수입','지출','바우처','저축','남은 돈'].map(h=>({v:h,s:'hdr'}))];
+  for(let i=1;i<=12;i++){const t=totals(rows.filter(x=>x.date.startsWith(`${period}-${pad(i)}`)));r3.push([{v:`${i}월`,s:'txtC'},{v:t.in,s:'numIn'},{v:t.out,s:'numOut'},{v:t.vou,s:'numVou'},{v:t.sav,s:'numSav'},{v:t.in-t.out-t.sav,s:'num'}])}
+  r3.push([{v:'합계',s:'totL'},{v:T.in,s:'totN'},{v:T.out,s:'totN'},{v:T.vou,s:'totN'},{v:T.sav,s:'totN'},{v:T.in-T.out-T.sav,s:'totN'}]);
+  S3={name:'월별',cols:[8,15,15,13,15,15],rows:r3,merges:['A1:F1'],bars:[['B4:B15','D9CBF3'],['C4:C15','F6C3D9'],['E4:E15','F5DFA0']],hts:{1:30},freeze:3,grid:false}}
+ else{const r3=[[{v:`${label} 날짜별`,s:'title'}],[],['날짜','요일','수입','지출','저축','건수'].map(h=>({v:h,s:'hdr'}))];
+  pDays(period).forEach(d=>{const dr=rows.filter(x=>x.date===d),t=totals(dr),wd=new Date(d+'T12:00').getDay();r3.push([{v:d.slice(5).replace('-','.'),s:'txtC'},{v:WD[wd],s:wd===0?'tagOut':wd===6?'tagIn':'txtC'},{v:t.in||'',s:'numIn'},{v:(t.out+t.vou)||'',s:'numOut'},{v:t.sav||'',s:'numSav'},{v:dr.length||'',s:'txtC'}])});
+  const e3=r3.length;r3.push([{v:'합계',s:'totL'},{v:'',s:'totL'},{v:T.in,s:'totN'},{v:T.out+T.vou,s:'totN'},{v:T.sav,s:'totN'},{v:rows.length,s:'totL'}]);
+  S3={name:'날짜별',cols:[10,7,14,14,14,7],rows:r3,merges:['A1:F1'],bars:[[`D4:D${e3}`,'F6C3D9']],hts:{1:30},freeze:3,grid:false}}
+ /* ---- 상세내역 ---- */
+ const KS={out:'Out',in:'In',sav:'Sav'},det=[['날짜','구분','대분류','소분류','결제수단','내역','금액','메모'].map(h=>({v:h,s:'hdr'}))];
+ rows.forEach((x,i)=>{const z=i%2?'Z':'',k=x.kind==='out'&&x.pay==='voucher'?'Vou':KS[x.kind]||'Out';det.push([{v:x.date.replace(/-/g,'.'),s:'txtC'+z},{v:x.kind==='out'&&x.pay==='voucher'?'바우처':KINDS[x.kind],s:'tag'+k+z},{v:x.main||'',s:'txt'+z},{v:x.sub||'',s:'txt'+z},{v:x.kind==='out'?payLabel(x):'',s:'txt'+z},{v:x.item||'',s:'txt'+z},{v:num(x.amount),s:'num'+k+z},{v:x.memo||'',s:'txt'+z}])});
+ const S4={name:'상세내역',cols:[12,8,12,13,16,24,14,26],rows:det,freeze:1,filter:`A1:H${det.length}`};
+ return {sheets:[S1,S2,S3,S4],label}}
+function exportXlsx(period){const bk=xlsxBook(period);if(!bk){toast('저장할 기록이 없어요');return}
+ const blob=xlsx(bk.sheets),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`가계부_${bk.label.replace(/\s/g,'')}.xlsx`;document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500);toast(`${bk.label} 엑셀 파일을 만들었어요`)}
 
 /* ========== 백업 ========== */
-VIEWS.backup=()=>`<div class="page">${back('백업·불러오기')}<div class="card mb10"><div class="wh">백업 파일로 저장</div><div class="t">모든 기록을 파일 하나로 저장해요.<br>폰을 바꿀 때 불러오면 그대로 돌아와요.${R('lastBackup','')?`<br>마지막 백업: ${+R('lastBackup','').slice(5,7)}월 ${+R('lastBackup','').slice(8)}일`:''}</div>${(R('sync',{})||{}).url?`<div class="bkh">☁️ 함께 쓰기를 쓰고 있어서 기록이 Cloudflare 서버에도 저장되고 있어요.<br>그래도 서버를 실수로 지우거나 누가 기록을 지우면 같이 사라질 수 있어요.<br>가끔 파일로도 저장해서 두 군데에 보관해 두세요.</div>`:''}<button class="btn" style="width:100%;margin-top:10px" data-bk>백업 파일 저장</button></div>
+VIEWS.backup=()=>`<div class="page">${back('백업·불러오기')}<div class="card mb10"><div class="wh">백업 파일로 저장</div><div class="t">모든 기록을 파일 하나로 저장해요.<br>폰을 바꿀 때 불러오면 그대로 돌아와요.${R('lastBackup','')?`<br>마지막 백업: ${+R('lastBackup','').slice(5,7)}월 ${+R('lastBackup','').slice(8)}일`:''}</div>${(R('sync',{})||{}).url?`<div class="bkh">☁️ 함께 쓰기를 쓰고 있어서 기록이 Cloudflare 서버에도 저장되고 있어요.<br>그래도 서버를 실수로 지우거나 누가 기록을 지우면 같이 사라질 수 있어요.<br>가끔 파일로도 저장해서 두 군데에 보관해 두세요.</div>`:''}<button class="btn bki" style="width:100%;margin-top:10px" data-bk>${XIC.bk}백업 파일 저장</button></div>
  <div class="card"><div class="wh">불러오기</div><div class="t">백업 파일을 고르면 지금 기록 위에 덮어써요.</div><input type="file" id="bkF" accept=".json,application/json" hidden><button class="btn pale" style="width:100%;margin-top:10px" data-rs>백업 파일 불러오기</button></div></div>`;
 /* 백업 파일 저장 (메뉴·한 달 알림 같이 씀) */
 function saveBackup(){const o={};Object.keys(localStorage).filter(k=>k.startsWith(P)).forEach(k=>o[k]=localStorage.getItem(k));const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(o)],{type:'application/json'}));a.download=`가계부백업_${today()}.json`;a.click();W('lastBackup',today());toast('백업 파일을 저장했어요. 드라이브나 카톡 나에게 보내기에 올려 두면 안심이에요')}
@@ -1278,7 +1361,7 @@ BIND.backup=()=>{bindBack();$('#view').onclick=e=>{if(e.target.closest('[data-bk
 const CAT_VER='2026-12a';
 /* ===== 업데이트 소식: 새 버전을 처음 열 때 한 번 보여 줌 (새로 설치한 사람은 안 보여 줌) =====
    다음 업데이트 때는 ver를 바꾸고 add/fix만 고쳐 쓰면 돼요 */
-const NEWS={ver:'2026-12-12d',add:['바우처 잔액: 잔액형(지역화폐·상품권·기저귀 바우처 등, 충전 기록·자동 충전·소멸)과 한도형(어린이집 보육료·문화누리카드 등, 매달·매년·한 번)으로 어떤 바우처든 등록해요','내역입력에서 카드를 고르면 할부 개월을 바로 고를 수 있어요. 총 금액을 넣으면 매달 나눠서 자동 기록돼요','명세서 사진 인식: 청구할인·할인혜택·포인트사용 줄을 읽어요. 할인 전 금액으로 적어 둔 내역은 ‘할인 반영’으로 금액만 고쳐 줘요','명세서에 0원 + 정부지원금으로 찍힌 건은 바우처 결제로 넣어요','고정저축: 청약·IRP·퇴직연금·적금처럼 매달 모으는 돈도 등록하면 그날 저축으로 자동 기록돼요 (메뉴 › 고정지출 · 고정저축)','고정지출에서도 어떤 카드·계좌인지 고를 수 있고 목록에 ‘계좌이체 › 국민’처럼 보여요'],fix:['나란히 있는 버튼이 이어지는 그라데이션으로 어울리게']};
+const NEWS={ver:'2026-12-12e',add:['상세내역: 메모가 있는 내역은 이름 옆 메모 그림을 누르면 아래에 펼쳐져요 (다시 누르면 닫혀요)','엑셀 보내기 새 디자인: 리포트(한마디·순위)·분류별·날짜별(월별)·상세내역 4장으로 통계까지 담았어요','바우처 잔액: 잔액형(지역화폐·상품권·기저귀 바우처 등, 충전 기록·자동 충전·소멸)과 한도형(어린이집 보육료·문화누리카드 등, 매달·매년·한 번)으로 어떤 바우처든 등록해요','내역입력에서 카드를 고르면 할부 개월을 바로 고를 수 있어요. 총 금액을 넣으면 매달 나눠서 자동 기록돼요','명세서 사진 인식: 청구할인·할인혜택·포인트사용 줄을 읽어요. 할인 전 금액으로 적어 둔 내역은 ‘할인 반영’으로 금액만 고쳐 줘요','명세서에 0원 + 정부지원금으로 찍힌 건은 바우처 결제로 넣어요','고정저축: 청약·IRP·퇴직연금·적금처럼 매달 모으는 돈도 등록하면 그날 저축으로 자동 기록돼요 (메뉴 › 고정지출 · 고정저축)','고정지출에서도 어떤 카드·계좌인지 고를 수 있고 목록에 ‘계좌이체 › 국민’처럼 보여요'],fix:['나란히 있는 버튼이 이어지는 그라데이션으로 어울리게','엑셀·백업 아이콘을 앱 테마 그림으로']};
 function newsSheet(after){const w=document.createElement('div');w.className='sheet center askb news';document.body.append(w);
  const li=a=>a.map(x=>`<li>${esc(x)}</li>`).join('');
  w.innerHTML=`<div class="box"><div class="nw-badge">✨ 업데이트</div><h3>이런 게 달라졌어요</h3>
