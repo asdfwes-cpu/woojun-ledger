@@ -617,7 +617,7 @@ function parseBank(text){const out=[],Y=+today().slice(0,4);let date='',cur=null
 function markDup(items){const have=ledger(),seen=new Set(),used=new Set();
  items.forEach(p=>{const k=p.date+'|'+p.amt+'|'+String(p.store||'').replace(/\s/g,'');
   if(seen.has(k)){p.dup='twice';p.off=true;return}seen.add(k);
-  const h=have.find(x=>!used.has(x.id)&&x.kind===(p.kind||'out')&&x.date===p.date&&num(x.amount)===p.amt);if(h){used.add(h.id);p.dup='have';p.off=true}});
+  const dd=(a,b)=>Math.abs((new Date(a)-new Date(b))/864e5),pk=p.kind||'out',h=have.find(x=>!used.has(x.id)&&x.date===p.date&&num(x.amount)===p.amt&&(x.kind===pk||(x.fixed&&x.kind==='sav'&&pk==='out')))||have.find(x=>!used.has(x.id)&&x.fixed&&num(x.amount)===p.amt&&(x.kind===pk||(x.kind==='sav'&&pk==='out'))&&dd(x.date,p.date)<=3);if(h){used.add(h.id);p.dup='have';p.off=true}});
  return items}
 function smsSheet(pre){const w=document.createElement('div');w.className='sheet';document.body.append(w);let items=markDup(pre||[]);
  w.innerHTML=`<div class="box"><h3>${pre?'사진에서 찾은 내역':'문자 인식'}</h3><div class="t" style="text-align:center">카드사 승인 문자를 복사해서 붙여 넣으면 금액·날짜·가게를 채워 줘요. 여러 건도 한 번에 돼요.</div><textarea class="field" id="smT" style="height:120px;margin-top:10px" placeholder="[Web발신] 신한카드 승인 홍*동 12/07 12:30 35,000원 일시불 이마트"></textarea><div class="t" style="margin-top:6px">우준앱 장보기에서 ‘가계부로 보내기’로 복사한 내용도 붙여 넣으면 돼요.</div><button class="chip ac" style="margin-top:8px" data-pst>${KIC.sms}복사한 문자 붙여넣기</button><button class="chip ac" style="margin-top:8px" data-shot>${KIC.cam}사진 인식</button><div id="smR" style="margin-top:8px"></div><div class="acts"><button class="btn pale" data-x>닫기</button><button class="btn" data-go>인식</button></div></div>`;
