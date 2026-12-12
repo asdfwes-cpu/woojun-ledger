@@ -58,6 +58,13 @@
 .edc-pick{border:1px solid var(--line);border-radius:14px;background:linear-gradient(135deg,#fff,#f8f4fc);padding:8px 10px;display:flex;flex-direction:column;gap:1px;color:var(--ink)}
 .edc-pick small{font-size:11px;color:var(--mute)}.edc-pick b{font-size:16px}.edc-pick em{font-style:normal;font-size:12px;color:#7c6a99}.edc-pick span{font-size:11.5px;color:var(--mute);margin-top:3px;line-height:1.35}
 .edc-pick .chip{margin-top:6px;height:26px;font-size:11.5px;justify-content:center}
+
+/* 나란히 있는 버튼: 이어지는 그라데이션 */
+.acts,.two{--gg:linear-gradient(90deg,#f7f2fe 0%,#e8dcf8 50%,#f3d6e6 100%)}
+.acts>.btn:not(.pink),.two>.btn{background-image:var(--gg)!important;background-size:200% 100%!important;background-repeat:no-repeat}
+.acts>.btn:not(.pink):not(:last-child),.two>.btn:first-child{background-position:0 0!important}
+.acts>.btn:last-child,.two>.btn:last-child{background-position:100% 0!important}
+.acts>.btn.pink{background:linear-gradient(90deg,#fdeef5,#f7f2fe)!important}
 </style>
 <style>
 :root{--ink:#5d4a78;--mute:#a79bb3;--line:#f1e6f4;--grad:linear-gradient(90deg,#f2b84b 0%,#a98bf0 50%,#f08ab8 100%);--lav:linear-gradient(135deg,#ece2f9,#e0d2f5);--pink:linear-gradient(135deg,#fbe9f2,#efc9dd);--pale:linear-gradient(135deg,#f9f5fe,#ece2f9);--blush:linear-gradient(135deg,#fff8fb,#fbe6ef);--butter:linear-gradient(135deg,#fffaf0,#f9eab8);--cin:#8b6fc9;--cout:#d86b9c;--csav:#c4931a;--cvou:#c46b9a}
@@ -260,21 +267,27 @@ const cats=()=>{const c=R('cats',null)||JSON.parse(JSON.stringify(DEFCATS));if(!
 const PAYS={card:'카드',cash:'현금',transfer:'계좌이체',voucher:'바우처'};
 const accts=()=>R('accounts',[]),cardsL=()=>R('cards',[]),vouL=()=>R('vouchers',[]);
 const payList=p=>p==='card'?cardsL():p==='transfer'?accts():p==='voucher'?vouL():[];
-/* 바우처: 적립형(acc, 매달 쌓이고 만료) · 지원형(lim, 매달 한도만큼 지원) */
+/* 바우처 (범용)
+   잔액형 acc: 시작 잔액 + 충전(직접 기록·매달 자동) − 사용, 만료(없음 / 충전 후 N개월 / 날짜)
+   한도형 lim: 기간(매달·매년·한 번)마다 정해진 금액까지 사용, 사용 기한 선택 */
+const vCyc=v=>v.cyc||(v.type==='acc'&&num(v.amount)&&v.day?'m':'none');
 function vouOf(x){const V=vouL();if(!V.length)return null;const v=x.payId&&V.find(a=>a.id===x.payId);if(v)return v;if(V.length===1)return V[0];
- const t=(x.item||'')+' '+(x.main||'')+' '+(x.sub||''),k=/(어린이집|보육|유치원|원비)/.test(t)?'lim':'acc';return V.find(a=>a.type===k)||V[0]}
+ const t=(x.item||'')+' '+(x.main||'')+' '+(x.sub||'')+' '+(x.memo||''),hit=V.find(a=>String(a.name||'').split(/[\s·,/]+/).some(w=>w.length>=2&&!/바우처|이용권|카드/.test(w)&&t.includes(w)));if(hit)return hit;
+ return (/(어린이집|보육|유치원)/.test(t)&&V.find(a=>a.type==='lim'))||V.find(a=>a.type==='acc')||V[0]}
+const vouUnset=()=>vouL().length>1?ledger().filter(x=>x.kind==='out'&&x.pay==='voucher'&&!(x.payId&&vouL().some(v=>v.id===x.payId))).length:0;
 function vouStat(v){const t=today(),sp=ledger().filter(x=>x.kind==='out'&&x.pay==='voucher'&&x.date<=t&&(vouOf(x)||{}).id===v.id);
- const used=sp.filter(x=>x.date>=v.start&&!(v.ex||[]).includes(x.id));
- if(v.type==='lim'){const ym=ymOf(t),u=sp.filter(x=>ymOf(x.date)===ym).reduce((a,x)=>a+num(x.amount),0),lim=num(v.amount);return{used:u,lim,left:lim-u}}
+ const used=sp.filter(x=>x.date>=v.start&&!(v.ex||[]).includes(x.id)),sum=a=>a.reduce((s2,x)=>s2+num(x.amount),0),over=v.until&&v.until<t;
+ if(v.type==='lim'){const per=v.per||'m',inP=x=>per==='m'?ymOf(x.date)===ymOf(t):per==='y'?x.date.slice(0,4)===t.slice(0,4):x.date>=v.start;const u=sum(sp.filter(inP)),lim=num(v.amount);return{used:u,lim,left:lim-u,per,over}}
  const xp=d=>{if(v.xm==='date')return v.until||'';if(v.xm==='mon'&&+v.mon>0){const a=new Date(d+'T12:00');a.setMonth(a.getMonth()+ +v.mon);a.setDate(a.getDate()-1);return a.toISOString().slice(0,10)}return ''};
- const cr=[{d:v.start,a:num(v.init),x:v.initX||xp(v.start)}],day=Math.min(28,Math.max(1,+v.day||1));
- for(let ym=ymOf(v.start),g=0;g<240&&ym<=ymOf(t);g++,ym=ymAdd(ym,1)){const d=ym+'-'+pad(day);if(d>v.start&&d<=t&&num(v.amount))cr.push({d,a:num(v.amount),x:xp(d)})}
+ const cr=[{d:v.start,a:num(v.init),x:xp(v.start)}],day=Math.min(28,Math.max(1,+v.day||1)),cyc=vCyc(v);
+ if(cyc==='m')for(let ym=ymOf(v.start),g=0;g<240&&ym<=ymOf(t);g++,ym=ymAdd(ym,1)){const d=ym+'-'+pad(day);if(d>v.start&&d<=t&&num(v.amount))cr.push({d,a:num(v.amount),x:xp(d)})}
+ (v.tops||[]).forEach(o=>{if(o.d<=t)cr.push({d:o.d,a:num(o.a),x:xp(o.d)})});
  const ev=[...cr.map(c=>({d:c.d,c})),...used.map(x=>({d:x.date,s:num(x.amount)}))].sort((a,b)=>a.d.localeCompare(b.d)||(a.c?-1:1));let short=0,lost=0;const live=[];
  ev.forEach(e=>{live.forEach(c=>{if(c.x&&c.x<e.d&&c.a>0){lost+=c.a;c.a=0}});if(e.c){live.push({...e.c});return}let r=e.s;live.filter(c=>c.a>0).sort((a,b)=>(a.x||'9').localeCompare(b.x||'9')).forEach(c=>{const k=Math.min(c.a,r);c.a-=k;r-=k});short+=r});
  live.forEach(c=>{if(c.x&&c.x<t&&c.a>0){lost+=c.a;c.a=0}});const left=live.reduce((a,c)=>a+c.a,0)-short;
  const nx=live.filter(c=>c.a>0&&c.x).sort((a,b)=>a.x.localeCompare(b.x))[0],nxa=nx?live.filter(c=>c.a>0&&c.x===nx.x).reduce((a,c)=>a+c.a,0):0;
- const nd=(()=>{const n=new Date(t+'T12:00');let d=new Date(n.getFullYear(),n.getMonth(),day,12);if(d<=n)d=new Date(n.getFullYear(),n.getMonth()+1,day,12);return d.toISOString().slice(0,10)})();
- return{left,lost,next:nx?{d:nx.x,a:nxa}:null,nd,used:used.reduce((a,x)=>a+num(x.amount),0)}}
+ const nd=cyc==='m'?(()=>{const n=new Date(t+'T12:00');let d=new Date(n.getFullYear(),n.getMonth(),day,12);if(d<=n)d=new Date(n.getFullYear(),n.getMonth()+1,day,12);return d.toISOString().slice(0,10)})():'';
+ return{left,lost,next:nx?{d:nx.x,a:nxa}:null,nd,used:sum(used),over}}
 const payLabel=x=>{const p=PAYS[x.pay]||x.pay||'';const d=x.payId&&(payList(x.pay).find(a=>a.id===x.payId)||{}).name;return d?p+' › '+d:p};
 const payName=x=>{const p=PAYS[x.pay]||x.pay||'';const d=x.payId&&(payList(x.pay).find(a=>a.id===x.payId)||{}).name;return d||p};
 const ledger=()=>R('ledger',[]),setLedger=a=>W('ledger',a);
@@ -353,7 +366,7 @@ const fxEnd=f=>f.inst?ymAdd(f.start,f.inst-1):(f.end||'');
 const fxTag=(f,ym)=>{if(!f)return '';if(f.inst){const n=ymDiff(f.start,ym)+1;return n>=1&&n<=f.inst?`할부 ${n}/${f.inst}`:''}return f.end?`~${f.end.replace('-','.')}`:''};
 function autoFixed(){const fx=fixedL();if(!fx.length)return;const t=today(),tym=ymOf(t),a=ledger();let ch=0,chf=0;
  fx.forEach(f=>{f.done=f.done||[];const end=fxEnd(f);for(let ym=f.start,g=0;g<120&&ym<=tym&&(!end||ym<=end);g++,ym=ymAdd(ym,1)){if(f.done.includes(ym))continue;const dim=new Date(+ym.slice(0,4),+ym.slice(5),0).getDate(),date=`${ym}-${pad(Math.min(f.day,dim))}`;if(date>t)continue;
-  const sv=f.kind==='sav';a.push({id:'fx_'+f.id+'_'+ym,date,kind:sv?'sav':'out',main:sv?(f.main||cats().sav.main[0]||'저축'):'고정지출',sub:f.sub||'',pay:sv?'':f.pay,payId:sv?'':(f.payId||''),item:f.name,amount:String(f.amount),fixed:f.id});f.done.push(ym);ch=chf=1}});
+  const sv=f.kind==='sav';a.push({id:'fx_'+f.id+'_'+ym,date,kind:sv?'sav':'out',main:sv?(f.main||cats().sav.main[0]||'저축'):(f.main||'고정지출'),sub:f.sub||'',pay:sv?'':f.pay,payId:sv?'':(f.payId||''),item:f.name,amount:String(f.amount),fixed:f.id});f.done.push(ym);ch=chf=1}});
  if(ch)setLedger(a);if(chf)W('fixed',fx)}
 
 /* ========== 공용 조각 ========== */
@@ -427,7 +440,7 @@ VIEWS.home=()=>{const t=today(),d=new Date(),ym=curP(),rows=monthRows(ym),T=tota
   budget:`<div class="card half" data-go="budget"><div class="wh">예산<small>${m}월</small></div>${bud?`<div style="font-size:18px;font-weight:600">${pct}%</div><div class="bar"><i style="width:${Math.min(100,pct)}%"></i></div><div class="t">${man(bud)} 중 ${man(usedB)} 사용</div>`:'<div class="empty">예산을 정해 보세요</div>'}</div>`,
   settle:`<div class="card half" data-go="settle"><div class="wh">정산 대기</div><div class="row">받을 돈<b class="c-in">+${won(rcv)}</b></div><div class="row">줄 돈<b class="c-out">-${won(giv)}</b></div></div>`,
   fixed:`<div class="card half" data-go="fixed"><div class="wh">다가오는 고정지출</div>${upFx.length?upFx.map(o=>`<div class="row">${esc(o.f.name)}<em class="tag out">${o.n?'D-'+o.n:'오늘'}</em><b>${man(num(o.f.amount))}</b></div>`).join(''):'<div class="empty">이번 달 남은 고정지출 없음</div>'}</div>`,
-  vou:(V=>`<div class="card half" data-go="voucher"><div class="wh">바우처</div>${V.length?V.map(v=>{const st=vouStat(v);return `<div class="row">${esc(v.name)}<b class="c-vou">${man(st.left)}</b></div>${v.type==='acc'&&st.next&&st.next.d.slice(0,7)<=ymAdd(ymOf(t),1)?`<div class="t vxs">${st.next.d.slice(5).replace('-','.')} ${man(st.next.a)} 소멸</div>`:''}`}).join(''):'<div class="empty">잔액을 등록해 보세요</div>'}</div>`)(vouL()),
+  vou:(V=>`<div class="card half" data-go="voucher"><div class="wh">바우처</div>${V.length?V.map(v=>{const st=vouStat(v);return `<div class="row">${esc(v.name)}<b class="c-vou">${man(Math.max(0,st.left))}</b></div>${v.type==='acc'&&st.next&&st.next.d.slice(0,7)<=ymAdd(ymOf(t),1)?`<div class="t vxs">${st.next.d.slice(5).replace('-','.')} ${man(st.next.a)} 소멸</div>`:''}`}).join(''):'<div class="empty">잔액을 등록해 보세요</div>'}</div>`)(vouL()),
   events:`<div class="card half" data-go="events"><div class="wh">이 달의 이벤트</div>${evs.length?evs.map(e=>`<div class="ev"><em>${e.date.slice(5).replace('-','.')}</em>${esc(e.title)}</div>`).join(''):'<div class="empty">이벤트를 적어 보세요</div>'}</div>`,
   recent:`<div class="card full"><div class="wh">최근 내역<button class="more" data-go="list">더보기 ›</button></div>${sortD(ledger().filter(x=>x.date<=t)).slice(0,5).map(x=>itemRow(x,{date:1})).join('')||'<div class="empty">아직 기록이 없어요</div>'}</div>`};
  const order=widgetOrder().filter(w=>w.on).map(w=>WG[w.k]).filter(Boolean).join('');
@@ -454,7 +467,7 @@ function entrySheet(id,pre){const a=ledger(),old=id&&a.find(x=>x.id===id);const 
   return `<div class="edc"><div class="edc-cal"><div class="edc-nav"><button type="button" data-dcm="-1" aria-label="이전 달">‹</button><span>${y}년 ${m}월</span><button type="button" data-dcm="1" aria-label="다음 달">›</button></div><div class="edc-g">${g}</div></div>
    <div class="edc-pick"><small>입력할 날짜</small><b>${dd.getMonth()+1}월 ${dd.getDate()}일</b><em>${W[dd.getDay()]}요일</em><span>${dr.length?`이 날 ${dr.length}건${dOut?`<br>지출 ${won(dOut)}`:''}`:'기록 없음'}</span></div></div>`};
  const dcRe=()=>{const el=w.querySelector('.edc');if(el)el.outerHTML=dcHTML();const h=w.querySelector('#eDate');if(h)h.value=e.date};
- const draw=()=>{const C=cats()[e.kind];if(!C.main.includes(e.main))e.main=(e.kind==='out'&&C.main.includes('식비')?'식비':C.main.find(x=>x!=='고정지출'))||C.main[0]||'';const subs=C.sub[e.main]||[];const subL=e.kind==='out'?payList(e.pay):[];
+ let draw=()=>{const C=cats()[e.kind];if(!C.main.includes(e.main))e.main=(e.kind==='out'&&C.main.includes('식비')?'식비':C.main.find(x=>x!=='고정지출'))||C.main[0]||'';const subs=C.sub[e.main]||[];const subL=e.kind==='out'?payList(e.pay):[];
   w.innerHTML=`<div class="ph"><button class="back" data-x>‹</button><h2>${old?'기록 수정':'내역입력'}</h2></div><div class="card">
   <div class="chips" style="margin-top:10px"><button class="chip ac" data-rcpt>${KIC.cam}사진 인식</button><button class="chip ac" data-sms>${KIC.sms}문자 인식</button></div><span class="t" id="eMsg" style="display:block;margin-top:4px"></span>
   <span class="lbl">날짜</span><input type="hidden" id="eDate" value="${e.date}">${dcHTML()}
@@ -463,15 +476,18 @@ function entrySheet(id,pre){const a=ledger(),old=id&&a.find(x=>x.id===id);const 
   ${subs.length?`<span class="lbl">소분류</span><div class="chips">${subs.map(x=>`<button class="chip${e.sub===x?' on':''}" data-s="${esc(x)}">${esc(x)}</button>`).join('')}</div>`:''}
   ${e.kind==='out'?`<span class="lbl">결제 수단</span><div class="chips">${Object.entries(PAYS).map(([k,n])=>`<button class="chip${e.pay===k?' on':''}" data-p="${k}">${KIC[k]}${n}</button>`).join('')}</div>
   ${subL.length?`<span class="lbl">${e.pay==='transfer'?'출금 계좌':'카드'}</span><div class="chips">${subL.map(x=>`<button class="chip${e.payId===x.id?' on':''}" data-pi="${x.id}">${esc(x.name)}</button>`).join('')}</div>`:e.pay==='transfer'||e.pay==='card'?`<div class="t" style="margin-top:6px">메뉴 › 계좌·카드에서 ${e.pay==='transfer'?'계좌':'카드'}를 등록하면 골라 쓸 수 있어요.</div>`:''}
+  ${!old&&e.pay==='card'?`<span class="lbl">할부</span><div class="chips">${[0,2,3,6,10,12,24].map(n=>`<button class="chip${(e._inst||0)===n?' on':''}" data-inst="${n}">${n?n+'개월':'일시불'}</button>`).join('')}${(e._inst||0)&&![2,3,6,10,12,24].includes(e._inst)?`<button class="chip on" data-inst="${e._inst}">${e._inst}개월</button>`:''}<button class="chip" data-instx>직접</button></div>${e._inst?`<div class="t" id="eInstT" style="margin-top:6px"></div>`:''}`:''}
   ${e.pay==='transfer'?`<span class="lbl">받는 사람</span><input class="field" id="eTo" value="${esc(e.to||'')}" placeholder="예: 집주인, 엄마">`:''}`:''}
-  <div class="two"><div><span class="lbl">내역</span><input class="field" id="eItem" maxlength="30" value="${esc(e.item)}" placeholder="예: 마트 장보기"></div><div><span class="lbl">금액<button class="calcbtn" data-calc><span class="abacus" aria-hidden="true">🧮</span>계산기</button></span><input class="field" id="eAmt" inputmode="numeric" value="${num(e.amount)?num(e.amount).toLocaleString('ko-KR'):''}" placeholder="0" style="text-align:right"></div></div>
+  <div class="two"><div><span class="lbl">내역</span><input class="field" id="eItem" maxlength="30" value="${esc(e.item)}" placeholder="예: 마트 장보기"></div><div><span class="lbl">${e._inst?'총 금액':'금액'}<button class="calcbtn" data-calc><span class="abacus" aria-hidden="true">🧮</span>계산기</button></span><input class="field" id="eAmt" inputmode="numeric" value="${num(e.amount)?num(e.amount).toLocaleString('ko-KR'):''}" placeholder="0" style="text-align:right"></div></div>
   <div class="sug" id="eSug"></div>
   ${calcOn?`<div class="calc"><div class="cd">${esc(cx||'0')}<small>${cxv!==''?'= '+Number(cxv).toLocaleString('ko-KR'):''}</small></div><div class="ck2">${['C','(',')','⌫','7','8','9','÷','4','5','6','×','1','2','3','−','0','00','.','+'].map(k=>`<button class="${'÷×−+'.includes(k)?'op':k==='C'||k==='⌫'?'fn':''}" data-ck="${k}">${k}</button>`).join('')}</div><button class="btn" style="width:100%;margin-top:6px" data-cuse>금액에 넣기</button></div>`:''}
   <span class="lbl">메모</span><textarea class="field" id="eMemo" placeholder="선택">${esc(e.memo||'')}</textarea>
   <div class="acts">${old?'<button class="btn pink" data-del>삭제</button>':''}<button class="btn pale" data-x>닫기</button><button class="btn" data-ok>${old?'저장':'추가'}</button></div></div>`};
  const keep=()=>{const g=i=>w.querySelector(i);if(!g('#eDate'))return;e.date=g('#eDate').value||today();e.item=g('#eItem').value.trim();e.amount=num(g('#eAmt').value)?String(num(g('#eAmt').value)):'';/* 빈 칸은 0이 아니라 빈 칸으로 (0 뒤에 숫자가 붙지 않게) */e.memo=g('#eMemo').value.trim();if(g('#eTo'))e.to=g('#eTo').value.trim()};
+ const instT=()=>{const el=w.querySelector('#eInstT');if(!el)return;const n=e._inst,tot=num(w.querySelector('#eAmt').value),d=e.date||today(),ym=ymOf(d);el.innerHTML=tot?`매달 <b>${won(Math.round(tot/n))}</b> × ${n}개월 · ${+ym.slice(5)}월부터 매달 ${+d.slice(8)}일에 자동으로 기록돼요 (고정지출에서 수정)`:`총 금액을 넣으면 ${n}개월로 나눠서 매달 기록해요`};
+ const draw0=draw;draw=()=>{draw0();instT()};
  draw();
- w.oninput=ev=>{if(ev.target.id==='eAmt')moneyKeep(ev.target,ev);if(ev.target.id==='eItem')sugFill(w)};
+ w.oninput=ev=>{if(ev.target.id==='eAmt'){moneyKeep(ev.target,ev);instT()}if(ev.target.id==='eItem')sugFill(w)};
  w.addEventListener('focusin',ev=>{if(ev.target.id==='eItem')sugFill(w);if(ev.target.id==='eAmt'&&!num(ev.target.value))ev.target.value=''});
  w.onclick=ev=>{const t=ev.target;if(t.closest('[data-x]'))return leave();keep();
   {const sg=t.closest('[data-sug]');if(sg){e.item=sg.dataset.sug;const r=sortD(ledger()).find(x=>x.item===e.item);if(r){e.kind=r.kind;e.main=r.main||'';e.sub=r.sub||'';if(r.kind==='out'){e.pay=r.pay||e.pay;e.payId=r.payId||''}}else if(e.kind==='out'){const g=guessCat(e.item);e.main=g.main;e.sub=g.sub}return draw()}}
@@ -487,8 +503,13 @@ function entrySheet(id,pre){const a=ledger(),old=id&&a.find(x=>x.id===id);const 
   const s=t.closest('[data-s]');if(s){e.sub=e.sub===s.dataset.s?'':s.dataset.s;return draw()}
   const p=t.closest('[data-p]');if(p){e.pay=p.dataset.p;const lp=R('lastPay',{})||{};e.payId=lp.pay===e.pay?(lp.payId||''):'';return draw()}
   const pi=t.closest('[data-pi]');if(pi){e.payId=e.payId===pi.dataset.pi?'':pi.dataset.pi;return draw()}
+  {const ins=t.closest('[data-inst]');if(ins){e._inst=+ins.dataset.inst;return draw()}if(t.closest('[data-instx]'))return askBox({title:'할부 개월 수',input:'',max:2,ok:'확인',hint:'2~60개월'},n=>{n=parseInt(n,10);if(n>=2&&n<=60){e._inst=n;draw()}})}
   if(t.closest('[data-del]')){if(!confirm('이 기록을 삭제할까요?'))return;setLedger(a.filter(x=>x.id!==id));toast('삭제했어요');return leave()}
-  if(t.closest('[data-ok]')){if(!num(e.amount)){toast('금액을 입력해 주세요');return}if(e.kind!=='out'){e.pay='';e.payId=''}else W('lastPay',{pay:e.pay,payId:e.payId||''});e.item=stripCorp(e.item);const b=ledger();if(old){const i=b.findIndex(x=>x.id===id);b[i]={...b[i],...e}}else b.push({id:uid(),...e});setLedger(b);toast(old?'수정했어요':'추가했어요');leave()}};
+  if(t.closest('[data-ok]')){if(!num(e.amount)){toast('금액을 입력해 주세요');return}
+   if(!old&&e.kind==='out'&&e.pay==='card'&&e._inst>1){const n=e._inst,tot=num(e.amount),d=e.date||today(),fx=fixedL();W('lastPay',{pay:e.pay,payId:e.payId||''});
+    fx.push({id:'fx'+uid(),kind:'out',main:e.main||'',name:stripCorp(e.item)||'할부',amount:String(Math.round(tot/n)),total:String(tot),day:+d.slice(8),sub:e.sub||'',pay:'card',payId:e.payId||'',start:ymOf(d),inst:n,done:[]});
+    fx.sort((x,y)=>x.day-y.day);W('fixed',fx);autoFixed();toast(`${n}개월 할부로 등록했어요 · 매달 ${won(Math.round(tot/n))}`);return leave()}
+   delete e._inst;if(e.kind!=='out'){e.pay='';e.payId=''}else W('lastPay',{pay:e.pay,payId:e.payId||''});e.item=stripCorp(e.item);const b=ledger();if(old){const i=b.findIndex(x=>x.id===id);b[i]={...b[i],...e}}else b.push({id:uid(),...e});setLedger(b);toast(old?'수정했어요':'추가했어요');leave()}};
 }
 
 /* ========== 영수증 촬영 · 카드 문자 (가족 앱에서 가져옴) ========== */
@@ -808,12 +829,12 @@ function settleSheet(id){const a=settles(),old=id&&a.find(x=>x.id===id);const fr
 }
 
 /* ========== 고정지출 ========== */
-VIEWS.fixed=()=>{const fx=fixedL(),ym=ymOf(today());return `<div class="page">${back('고정지출 · 고정저축')}<div class="card mb10">${fx.length?fx.map(f=>{const sv=f.kind==='sav';const e=fxEnd(f),ended=e&&e<ym,tg=fxTag(f,ym);return `<div class="it" data-fx="${f.id}" style="${ended?'opacity:.55':''}"><span class="nm">${esc(f.name)}${tg?`<em class="inst">${tg}</em>`:ended?'<em class="inst" style="background:#f3eef7;color:#a79bb3">끝남</em>':''}</span><i class="ld"></i><b class="${sv?'c-sav':'c-out'}">${won(num(f.amount))}</b><span class="sm">매달 ${f.day}일 · ${sv?'<b class="c-sav">고정저축</b> · ':''}${esc(f.sub||(sv?(f.main||'저축'):'고정지출'))}${sv?'':' · '+esc(payLabel(f))}${f.inst?` · ${f.start.replace('-','.')}~${e.replace('-','.')}`:e?` · ~${e.replace('-','.')}`:' · 계속'}</span></div>`}).join(''):'<div class="empty">매달 나가는 돈·모으는 돈을 등록하면 그날 자동으로 기록돼요</div>'}</div><div class="two"><button class="btn" data-add="out">＋ 고정지출 추가</button><button class="btn blush" data-add="sav">＋ 고정저축 추가</button></div></div>`};
+VIEWS.fixed=()=>{const fx=fixedL(),ym=ymOf(today());return `<div class="page">${back('고정지출 · 고정저축')}<div class="card mb10">${fx.length?fx.map(f=>{const sv=f.kind==='sav';const e=fxEnd(f),ended=e&&e<ym,tg=fxTag(f,ym);return `<div class="it" data-fx="${f.id}" style="${ended?'opacity:.55':''}"><span class="nm">${esc(f.name)}${tg?`<em class="inst">${tg}</em>`:ended?'<em class="inst" style="background:#f3eef7;color:#a79bb3">끝남</em>':''}</span><i class="ld"></i><b class="${sv?'c-sav':'c-out'}">${won(num(f.amount))}</b><span class="sm">매달 ${f.day}일 · ${sv?'<b class="c-sav">고정저축</b> · ':''}${esc(!sv&&f.main&&f.main!=='고정지출'?f.main+(f.sub?' · '+f.sub:''):f.sub||(sv?(f.main||'저축'):'고정지출'))}${sv?'':' · '+esc(payLabel(f))}${f.inst?` · ${f.start.replace('-','.')}~${e.replace('-','.')}`:e?` · ~${e.replace('-','.')}`:' · 계속'}</span></div>`}).join(''):'<div class="empty">매달 나가는 돈·모으는 돈을 등록하면 그날 자동으로 기록돼요</div>'}</div><div class="two"><button class="btn" data-add="out">＋ 고정지출 추가</button><button class="btn blush" data-add="sav">＋ 고정저축 추가</button></div></div>`};
 BIND.fixed=()=>{bindBack();$('#view').onclick=e=>{const ad=e.target.closest('[data-add]');if(ad)return fixedSheet(null,ad.dataset.add);const r=e.target.closest('[data-fx]');if(r)fixedSheet(r.dataset.fx)}};
 function fixedSheet(id,kind){const a=fixedL(),old=id&&a.find(x=>x.id===id),ym=ymOf(today());const f=old?{...old}:{kind:kind==='sav'?'sav':'out',name:'',amount:'',day:'',sub:'',pay:'card',payId:'',start:ym,mode:'keep',end:ymAdd(ym,11),inst:12};f.kind=f.kind||'out';f.mode=f.mode||(f.inst?'inst':f.end?'end':'keep');f.end=f.end||ymAdd(ym,11);f.inst=f.inst||12;
  const w=document.createElement('div');w.className='sheet';document.body.append(w);
  const keep=()=>{const g=q=>w.querySelector(q);if(!g('#fName'))return;f.name=g('#fName').value.trim();f.amount=String(num(g('#fAmt').value));f.day=parseInt(g('#fDay').value,10)||'';const ms=g('#fMon');if(ms)f[ms.dataset.k]=ms.value};
- const draw=()=>{const sv=f.kind==='sav',SC=cats().sav,sm=f.main||SC.main[0]||'저축',subs=sv?(SC.sub[sm]||[]):(cats().out.sub['고정지출']||[]),nm=sv?'고정저축':'고정지출',PL=f.pay==='card'?cardsL():f.pay==='transfer'?accts():[];
+ const draw=()=>{const sv=f.kind==='sav',SC=cats().sav,sm=f.main||SC.main[0]||'저축',subs=sv?(SC.sub[sm]||[]):(cats().out.sub[f.main||'고정지출']||[]),nm=sv?'고정저축':'고정지출',PL=f.pay==='card'?cardsL():f.pay==='transfer'?accts():[];
   w.innerHTML=`<div class="box"><h3>${nm} ${old?'수정':'추가'}</h3>
   <div class="chips" style="justify-content:center;margin-bottom:6px"><button class="chip${!sv?' on':''}" data-fk="out">고정지출</button><button class="chip${sv?' on':''}" data-fk="sav">고정저축</button></div>
   ${sv?`<div class="chips fxq">${['청약','IRP','퇴직연금','적금','연금저축'].map(x=>`<button class="chip" data-fq="${x}">${x}</button>`).join('')}</div>`:''}
@@ -833,7 +854,7 @@ function fixedSheet(id,kind){const a=fixedL(),old=id&&a.find(x=>x.id===id),ym=ym
   const md=t.closest('[data-md]');if(md){f.mode=md.dataset.md;return draw()}const ist=t.closest('[data-ist]');if(ist){f.inst=Math.max(2,Math.min(60,f.inst+ +ist.dataset.ist));return draw()}
   if(t.closest('[data-del]')){if(!confirm(`이 ${f.kind==='sav'?'고정저축':'고정지출'}을 삭제할까요? (이미 기록된 내역은 남아요)`))return;W('fixed',a.filter(x=>x.id!==id));w.remove();return render()}
   if(t.closest('[data-ok]')){if(!f.name||!num(f.amount)||!f.day){toast('이름, 금액, 결제일을 입력해 주세요');return}f.day=Math.min(31,Math.max(1,f.day));
-   const o={id:old?old.id:'fx'+uid(),kind:f.kind||'out',main:f.kind==='sav'?(f.main||cats().sav.main[0]||''):'',name:f.name,amount:f.amount,day:f.day,sub:f.sub,pay:f.kind==='sav'?'':f.pay,payId:f.kind==='sav'?'':(f.payId||''),start:f.mode==='inst'?f.start:(old?old.start:ym),done:old?old.done||[]:[]};if(f.mode==='end')o.end=f.end;if(f.mode==='inst')o.inst=f.inst;
+   const o={id:old?old.id:'fx'+uid(),kind:f.kind||'out',main:f.kind==='sav'?(f.main||cats().sav.main[0]||''):(f.main||''),total:f.total||'',name:f.name,amount:f.amount,day:f.day,sub:f.sub,pay:f.kind==='sav'?'':f.pay,payId:f.kind==='sav'?'':(f.payId||''),start:f.mode==='inst'?f.start:(old?old.start:ym),done:old?old.done||[]:[]};if(f.mode==='end')o.end=f.end;if(f.mode==='inst')o.inst=f.inst;
    const b=fixedL(),i=b.findIndex(x=>x.id===o.id);if(i>=0)b[i]=o;else b.push(o);b.sort((x,y)=>x.day-y.day);W('fixed',b);w.remove();toast(f.kind==='sav'?'저장했어요. 저축일이 되면 자동으로 기록돼요':'저장했어요. 결제일이 되면 자동으로 기록돼요');render()}};
 }
 
@@ -884,36 +905,46 @@ function savSheet(id){const a=R('savings',[]),old=id&&a.find(x=>x.id===id),s=old
   if(t.closest('[data-ok]')){if(!s.name){toast('이름을 적어 주세요');return}['monthly','principal','base'].forEach(k=>s[k]=String(num(s[k])));const b=R('savings',[]);if(old){b[b.findIndex(x=>x.id===id)]=s}else b.push({id:uid(),...s});W('savings',b);w.remove();render()}}}
 
 /* ========== 바우처 ========== */
-VIEWS.voucher=()=>{const V=vouL();return `<div class="page">${back('바우처 잔액')}${V.map(v=>{const st=vouStat(v);return v.type==='lim'?`<div class="card mb10 vcard" data-vo="${v.id}"><div class="wh">${esc(v.name)}<small>지원형 · 매달 ${won(num(v.amount))}까지</small></div>
-  <div class="vbig"><small>이번 달 남은 지원</small><b class="c-vou">${won(Math.max(0,st.left))}</b></div><div class="bar"><i style="width:${st.lim?Math.min(100,st.used/st.lim*100):0}%;background:linear-gradient(90deg,#f6c7dc,#e58bb4)"></i></div><div class="t">이번 달 ${won(st.used)} 사용${st.left<0?` · <b class="c-out">${won(-st.left)} 넘었어요</b>`:''}</div></div>`
- :`<div class="card mb10 vcard" data-vo="${v.id}"><div class="wh">${esc(v.name)}<small>적립형 · 매달 ${v.day}일 ${won(num(v.amount))}</small></div>
+const VPER={m:'매달',y:'매년',all:'전체 기간'};
+VIEWS.voucher=()=>{const V=vouL(),un=vouUnset();return `<div class="page">${back('바우처 잔액')}${V.map(v=>{const st=vouStat(v),ov=st.over?'<em class="inst" style="background:#f3eef7;color:#a79bb3">기한 지남</em>':'';return v.type==='lim'?`<div class="card mb10 vcard" data-vo="${v.id}"><div class="wh">${esc(v.name)}${ov}<small>한도형 · ${VPER[st.per]} ${won(st.lim)}까지</small></div>
+  <div class="vbig"><small>${st.per==='m'?'이번 달':st.per==='y'?'올해':'전체'} 남은 금액</small><b class="c-vou">${won(Math.max(0,st.left))}</b></div><div class="bar"><i style="width:${st.lim?Math.min(100,st.used/st.lim*100):0}%;background:linear-gradient(90deg,#f6c7dc,#e58bb4)"></i></div><div class="t">${won(st.used)} 사용${st.left<0?` · <b class="c-out">${won(-st.left)} 넘었어요</b>`:''}${v.until?` · ${v.until.replace(/-/g,'.')}까지`:''}</div></div>`
+ :`<div class="card mb10 vcard" data-vo="${v.id}"><div class="wh">${esc(v.name)}${ov}<small>잔액형${vCyc(v)==='m'?` · 매달 ${v.day}일 ${won(num(v.amount))} 충전`:''}</small></div>
   <div class="vbig"><small>지금 남은 잔액</small><b class="c-vou">${won(st.left)}</b></div>
-  <div class="t">${st.next?`⏳ <b>${st.next.d.replace(/-/g,'.')}</b>에 ${won(st.next.a)} 소멸 예정 · `:''}다음 적립 ${st.nd.slice(5).replace('-','.')}${st.lost?` · 이미 소멸 ${won(st.lost)}`:''}</div></div>`}).join('')||'<div class="card mb10"><div class="empty">바우처를 등록하면 바우처로 결제한 만큼 자동으로 빠져요</div></div>'}
+  <div class="t">${st.next?`⏳ <b>${st.next.d.replace(/-/g,'.')}</b>에 ${won(st.next.a)} 소멸 예정 · `:''}${st.nd?`다음 충전 ${st.nd.slice(5).replace('-','.')} · `:''}쓴 돈 ${won(st.used)}${st.lost?` · 소멸 ${won(st.lost)}`:''}</div>
+  <button class="chip sm2" style="margin-top:8px" data-top="${v.id}">＋ 충전·적립 기록</button></div>`}).join('')||'<div class="card mb10"><div class="empty">바우처·지역화폐·상품권을 등록하면<br>결제수단 ‘바우처’로 쓴 만큼 자동으로 빠져요</div></div>'}
  <button class="btn" style="width:100%" data-addvo>＋ 바우처 추가</button>
- <div class="t" style="margin-top:10px;line-height:1.6">결제수단을 ‘바우처’로 고른 지출이 잔액에서 빠져요.<br>바우처가 여러 개면 입력할 때 어느 바우처인지 골라 주세요.<br>안 고르면 어린이집·보육은 지원형, 나머지는 적립형으로 계산해요.</div></div>`};
-BIND.voucher=()=>{bindBack();$('#view').onclick=e=>{if(e.target.closest('[data-addvo]'))return vouSheet();const v=e.target.closest('[data-vo]');if(v)vouSheet(v.dataset.vo)}};
-function vouSheet(id){const a=vouL(),old=id&&a.find(x=>x.id===id),t=today();const v=old?{...old,init:old.init?(+old.init).toLocaleString('ko-KR'):'',amount:num(old.amount)?num(old.amount).toLocaleString('ko-KR'):''}:{type:'acc',name:'',amount:'',day:'',init:'',xm:'none',mon:'',until:''};
+ <div class="t" style="margin-top:10px;line-height:1.6">· <b>잔액형</b>: 충전하거나 적립된 돈을 쓰는 방식 (지역화폐, 기저귀·분유 바우처, 상품권 등)<br>· <b>한도형</b>: 기간마다 정해진 금액까지 지원 (어린이집 보육료, 문화누리카드, 스포츠강좌이용권 등)<br>· 바우처가 여러 개면 입력할 때 결제수단 › 바우처에서 어느 것인지 골라 주세요.${un?`<br>· 아직 안 고른 바우처 사용 <b>${un}건</b>은 이름으로 짐작해서 계산하고 있어요.`:''}</div></div>`};
+BIND.voucher=()=>{bindBack();$('#view').onclick=e=>{const tp=e.target.closest('[data-top]');if(tp){const id=tp.dataset.top;return askBox({title:'충전·적립된 금액',input:'',max:12,ok:'기록',hint:'오늘 날짜로 잔액에 더해요.'},n=>{const a=num(n);if(!a)return;const b=vouL(),v=b.find(x=>x.id===id);if(!v)return;(v.tops=v.tops||[]).push({d:today(),a:String(a)});W('vouchers',b);toast(won(a)+' 충전을 기록했어요');render()})}
+ if(e.target.closest('[data-addvo]'))return vouSheet();const v=e.target.closest('[data-vo]');if(v)vouSheet(v.dataset.vo)}};
+function vouSheet(id){const a=vouL(),old=id&&a.find(x=>x.id===id),t=today(),f$=x=>num(x)?num(x).toLocaleString('ko-KR'):'';
+ const v=old?{...old,cyc:vCyc(old),per:old.per||'m',init:f$(old.init),amount:f$(old.amount),tops:[...(old.tops||[])]}:{type:'acc',name:'',amount:'',day:'',init:'',cyc:'none',per:'m',xm:'none',mon:'',until:'',tops:[]};
+ const PRE={acc:['지역화폐','기저귀·분유 바우처','온누리상품권','아동수당 카드'],lim:['어린이집 보육료','문화누리카드','스포츠강좌이용권','아이돌봄']};
  const w=document.createElement('div');w.className='sheet';document.body.append(w);
- const draw=()=>{const ac=v.type==='acc';w.innerHTML=`<div class="box"><h3>바우처 ${old?'수정':'추가'}</h3>
-  <div class="chips" style="justify-content:center;margin-bottom:4px"><button class="chip${ac?' on':''}" data-vt="acc">적립형</button><button class="chip${!ac?' on':''}" data-vt="lim">지원형</button></div>
-  <div class="t" style="text-align:center;margin-bottom:6px">${ac?'매달 금액이 쌓이고, 쓴 만큼 빠져요 (예: 기저귀 바우처)':'매달 정해진 금액까지만 지원돼요 (예: 어린이집 보육료)'}</div>
-  <div class="chips fxq">${(ac?['기저귀 바우처','조제분유 바우처','첫만남이용권']:['어린이집 보육료','유치원비','아이돌봄'])
-   .map(x=>`<button class="chip" data-vq="${x}">${x}</button>`).join('')}</div>
-  <span class="lbl">이름</span><input class="field" data-k="name" value="${esc(v.name)}" placeholder="${ac?'예: 기저귀 바우처':'예: 어린이집 보육료'}">
-  <div class="two"><div><span class="lbl">${ac?'매달 적립 금액':'매달 지원 금액'}</span><input class="field" data-k="amount" data-m value="${esc(v.amount)}" inputmode="numeric" placeholder="예: 90,000"></div>
-  ${ac?`<div><span class="lbl">적립일</span><input class="field" data-k="day" value="${esc(v.day)}" inputmode="numeric" placeholder="매달 며칠 (1~28)"></div>`:''}</div>
-  ${ac?`<span class="lbl">${old?'등록할 때 남아 있던 잔액':'지금 남아 있는 잔액'}</span><input class="field" data-k="init" data-m value="${esc(v.init)}" inputmode="numeric" placeholder="앱에서 확인한 잔액">
-  <span class="lbl">만료</span><div class="chips">${[['none','만료 없음'],['mon','적립 후 몇 달'],['date','정해진 날짜']].map(([k,n])=>`<button class="chip${v.xm===k?' on':''}" data-xm="${k}">${n}</button>`).join('')}</div>
-  ${v.xm==='mon'?`<div class="qi" style="margin-top:6px"><input class="field" data-k="mon" value="${esc(v.mon)}" inputmode="numeric" placeholder="예: 12"><span class="t" style="align-self:center">개월 지나면 소멸</span></div>`:''}
-  ${v.xm==='date'?`<span class="lbl">이 날짜에 남은 금액 모두 소멸</span><input class="field" type="date" data-k="until" value="${esc(v.until)}">`:''}`:''}
+ const draw=()=>{const ac=v.type==='acc',ch=(k,arr,cur)=>`<div class="chips">${arr.map(([x,n])=>`<button class="chip${cur===x?' on':''}" data-${k}="${x}">${n}</button>`).join('')}</div>`;w.innerHTML=`<div class="box"><h3>바우처 ${old?'수정':'추가'}</h3>
+  <div class="chips" style="justify-content:center;margin-bottom:4px"><button class="chip${ac?' on':''}" data-vt="acc">잔액형</button><button class="chip${!ac?' on':''}" data-vt="lim">한도형</button></div>
+  <div class="t" style="text-align:center;margin-bottom:6px">${ac?'충전·적립된 돈이 쌓이고 쓴 만큼 빠져요':'기간마다 정해진 금액까지만 쓸 수 있어요'}</div>
+  <div class="chips fxq">${PRE[v.type].map(x=>`<button class="chip" data-vq="${x}">${x}</button>`).join('')}</div>
+  <span class="lbl">이름</span><input class="field" data-k="name" value="${esc(v.name)}" placeholder="${ac?'예: 지역화폐':'예: 어린이집 보육료'}">
+  ${ac?`<span class="lbl">${old?'등록할 때 남아 있던 잔액':'지금 남아 있는 잔액'}</span><input class="field" data-k="init" data-mn value="${esc(v.init)}" inputmode="numeric" placeholder="앱·카드사에서 확인한 잔액 (없으면 0)">
+  <span class="lbl">자동 충전</span>${ch('cy',[['none','없음 (충전할 때 기록)'],['m','매달 정해진 날']],v.cyc)}
+  ${v.cyc==='m'?`<div class="two" style="margin-top:6px"><div><input class="field" data-k="amount" data-mn value="${esc(v.amount)}" inputmode="numeric" placeholder="매달 금액"></div><div><input class="field" data-k="day" value="${esc(v.day)}" inputmode="numeric" placeholder="매달 며칠 (1~28)"></div></div>`:''}
+  <span class="lbl">소멸</span>${ch('xm',[['none','없음'],['mon','충전 후 몇 달'],['date','정해진 날짜']],v.xm)}
+  ${v.xm==='mon'?`<div class="qi" style="margin-top:6px"><input class="field" data-k="mon" value="${esc(v.mon)}" inputmode="numeric" placeholder="예: 12"><span class="t" style="align-self:center;white-space:nowrap">개월 지나면 소멸</span></div>`:''}
+  ${v.xm==='date'?`<span class="lbl">이 날 남은 금액 모두 소멸</span><input class="field" type="date" data-k="until" value="${esc(v.until)}">`:''}
+  ${v.tops.length?`<span class="lbl">충전 기록</span>${v.tops.map((o,i)=>`<div class="row">${o.d.replace(/-/g,'.')}<b class="c-vou">+${won(num(o.a))}</b><button class="chip sm2" data-tdel="${i}">지우기</button></div>`).join('')}`:''}`
+  :`<span class="lbl">한도 기간</span>${ch('per',[['m','매달'],['y','매년'],['all','한 번 (전체 기간)']],v.per)}
+  <span class="lbl">${VPER[v.per]} 쓸 수 있는 금액</span><input class="field" data-k="amount" data-mn value="${esc(v.amount)}" inputmode="numeric" placeholder="예: 300,000">
+  <span class="lbl">사용 기한 (선택)</span><input class="field" type="date" data-k="until" value="${esc(v.until)}">`}
   <div class="acts">${old?'<button class="btn pink" data-del>삭제</button>':''}<button class="btn pale" data-x>닫기</button><button class="btn" data-ok>저장</button></div></div>`};
- draw();w.oninput=e=>{if(e.target.dataset.m!==undefined){const n=num(e.target.value);e.target.value=n?n.toLocaleString('ko-KR'):''}};
+ draw();w.oninput=e=>{if(e.target.dataset.mn!==undefined){const n=num(e.target.value);e.target.value=n?n.toLocaleString('ko-KR'):''}};
  w.onclick=e=>{const t2=e.target;if(t2===w||t2.closest('[data-x]'))return w.remove();w.querySelectorAll('[data-k]').forEach(i=>v[i.dataset.k]=i.value.trim());
-  const vt=t2.closest('[data-vt]');if(vt){v.type=vt.dataset.vt;return draw()}const vq=t2.closest('[data-vq]');if(vq){v.name=vq.dataset.vq;return draw()}const xm=t2.closest('[data-xm]');if(xm){v.xm=xm.dataset.xm;return draw()}
+  const g=k=>t2.closest('[data-'+k+']');let q;
+  if(q=g('vt')){v.type=q.dataset.vt;return draw()}if(q=g('vq')){v.name=q.dataset.vq;return draw()}if(q=g('xm')){v.xm=q.dataset.xm;return draw()}if(q=g('cy')){v.cyc=q.dataset.cy;return draw()}if(q=g('per')){v.per=q.dataset.per;return draw()}
+  if(q=g('tdel')){v.tops.splice(+q.dataset.tdel,1);return draw()}
   if(t2.closest('[data-del]')){if(!confirm('이 바우처를 삭제할까요? (적어 둔 지출 내역은 남아요)'))return;W('vouchers',a.filter(x=>x.id!==id));w.remove();return render()}
-  if(t2.closest('[data-ok]')){if(!v.name||!num(v.amount)){toast('이름과 금액을 적어 주세요');return}if(v.type==='acc'&&!(+v.day>=1)){toast('적립일을 적어 주세요');return}
-   const o={id:old?old.id:'vo'+uid(),type:v.type,name:v.name,amount:String(num(v.amount)),day:v.type==='acc'?Math.min(28,Math.max(1,+v.day)):'',init:String(num(v.init)),xm:v.xm,mon:v.xm==='mon'?String(+v.mon||12):'',until:v.xm==='date'?v.until:'',
-    start:old?old.start:t,ex:old?old.ex||[]:ledger().filter(x=>x.pay==='voucher'&&x.date===t).map(x=>x.id)};
+  if(t2.closest('[data-ok]')){const ac=v.type==='acc';if(!v.name){toast('이름을 적어 주세요');return}if(!ac&&!num(v.amount)){toast('쓸 수 있는 금액을 적어 주세요');return}if(ac&&v.cyc==='m'&&(!num(v.amount)||!(+v.day>=1))){toast('매달 금액과 날짜를 적어 주세요');return}
+   const o={id:old?old.id:'vo'+uid(),type:v.type,name:v.name,amount:String(num(v.amount)),start:old?old.start:t,ex:old?old.ex||[]:ledger().filter(x=>x.pay==='voucher'&&x.date===t).map(x=>x.id),until:v.until||''};
+   if(ac)Object.assign(o,{init:String(num(v.init)),cyc:v.cyc,day:v.cyc==='m'?Math.min(28,Math.max(1,+v.day)):'',amount:v.cyc==='m'?String(num(v.amount)):'0',xm:v.xm,mon:v.xm==='mon'?String(+v.mon||12):'',until:v.xm==='date'?v.until:'',tops:v.tops});else o.per=v.per;
    const b=vouL(),i=b.findIndex(x=>x.id===o.id);if(i>=0)b[i]=o;else b.push(o);W('vouchers',b);w.remove();toast('저장했어요');render()}}}
 
 /* ========== 계좌·카드 ========== */
@@ -1247,7 +1278,7 @@ BIND.backup=()=>{bindBack();$('#view').onclick=e=>{if(e.target.closest('[data-bk
 const CAT_VER='2026-12a';
 /* ===== 업데이트 소식: 새 버전을 처음 열 때 한 번 보여 줌 (새로 설치한 사람은 안 보여 줌) =====
    다음 업데이트 때는 ver를 바꾸고 add/fix만 고쳐 쓰면 돼요 */
-const NEWS={ver:'2026-12-12c',add:['바우처 잔액: 메뉴 › 바우처 잔액에서 적립형(기저귀 바우처)·지원형(어린이집 보육료)을 등록하면 바우처로 결제한 만큼 자동으로 빠지고, 소멸 예정 금액도 알려줘요 (홈 위젯도 있어요)','명세서 사진 인식: 청구할인·할인혜택·포인트사용 줄을 읽어요. 할인 전 금액으로 적어 둔 내역은 ‘할인 반영’으로 금액만 고쳐 줘요','명세서에 0원 + 정부지원금으로 찍힌 건은 바우처 결제로 넣어요','고정저축: 청약·IRP·퇴직연금·적금처럼 매달 모으는 돈도 등록하면 그날 저축으로 자동 기록돼요 (메뉴 › 고정지출 · 고정저축)','고정지출에서도 어떤 카드·계좌인지 고를 수 있고 목록에 ‘계좌이체 › 국민’처럼 보여요'],fix:[]};
+const NEWS={ver:'2026-12-12d',add:['바우처 잔액: 잔액형(지역화폐·상품권·기저귀 바우처 등, 충전 기록·자동 충전·소멸)과 한도형(어린이집 보육료·문화누리카드 등, 매달·매년·한 번)으로 어떤 바우처든 등록해요','내역입력에서 카드를 고르면 할부 개월을 바로 고를 수 있어요. 총 금액을 넣으면 매달 나눠서 자동 기록돼요','명세서 사진 인식: 청구할인·할인혜택·포인트사용 줄을 읽어요. 할인 전 금액으로 적어 둔 내역은 ‘할인 반영’으로 금액만 고쳐 줘요','명세서에 0원 + 정부지원금으로 찍힌 건은 바우처 결제로 넣어요','고정저축: 청약·IRP·퇴직연금·적금처럼 매달 모으는 돈도 등록하면 그날 저축으로 자동 기록돼요 (메뉴 › 고정지출 · 고정저축)','고정지출에서도 어떤 카드·계좌인지 고를 수 있고 목록에 ‘계좌이체 › 국민’처럼 보여요'],fix:['나란히 있는 버튼이 이어지는 그라데이션으로 어울리게']};
 function newsSheet(after){const w=document.createElement('div');w.className='sheet center askb news';document.body.append(w);
  const li=a=>a.map(x=>`<li>${esc(x)}</li>`).join('');
  w.innerHTML=`<div class="box"><div class="nw-badge">✨ 업데이트</div><h3>이런 게 달라졌어요</h3>
