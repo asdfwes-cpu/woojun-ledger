@@ -96,6 +96,10 @@
 .it .sm.fxsm{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.it .sm.fxsm b{font-weight:600}
 
 .chip.ac{background:linear-gradient(90deg,#f1e9fd,#fbe4ef)!important;border:0!important;color:#7a5cc4!important;font-weight:600;box-shadow:0 1px 4px #b196ee33}
+
+.vrow{padding:4px 0!important;font-size:13px}
+.vnext{display:flex;align-items:center;gap:6px;margin:8px 0 4px;padding:8px 12px;border-radius:12px;background:linear-gradient(90deg,#f1e9fd,#fbe4ef);color:#6b5a85;font-size:13px}.vnext b{color:#7a5cc4;font-weight:700}.vnext em{margin-left:auto;font-style:normal;font-weight:700;color:#8a6cd8}
+.vexp{margin-top:4px}
 </style>
 <style>
 :root{--ink:#5d4a78;--mute:#a79bb3;--line:#f1e6f4;--grad:linear-gradient(90deg,#f2b84b 0%,#a98bf0 50%,#f08ab8 100%);--lav:linear-gradient(135deg,#ece2f9,#e0d2f5);--pink:linear-gradient(135deg,#fbe9f2,#efc9dd);--pale:linear-gradient(135deg,#f9f5fe,#ece2f9);--blush:linear-gradient(135deg,#fff8fb,#fbe6ef);--butter:linear-gradient(135deg,#fffaf0,#f9eab8);--cin:#8b6fc9;--cout:#d86b9c;--csav:#c4931a;--cvou:#c46b9a}
@@ -1038,7 +1042,9 @@ VIEWS.voucher=()=>{const V=vouL(),un=vouUnset();return `<div class="page">${back
   <div class="vbig"><small>${st.per==='m'?'이번 달':st.per==='y'?'올해':'전체'} 남은 금액</small><b class="c-vou">${won(Math.max(0,st.left))}</b></div><div class="bar"><i style="width:${st.lim?Math.min(100,st.used/st.lim*100):0}%;background:linear-gradient(90deg,#f6c7dc,#e58bb4)"></i></div><div class="t">${won(st.used)} 사용${st.left<0?` · <b class="c-out">${won(-st.left)} 넘었어요</b>`:''}${v.until?` · ${v.until.replace(/-/g,'.')}까지`:''}</div></div>`
  :`<div class="card mb10 vcard" data-vo="${v.id}"><div class="wh">${esc(v.name)}${ov}<small>잔액형${vCyc(v)==='m'?` · ${vEvery(v)===1?'매달':vEvery(v)===12?'1년마다':vEvery(v)+'달마다'} ${v.day}일 ${won(num(v.amount))} 충전`:''}</small></div>
   <div class="vbig"><small>지금 남은 잔액</small><b class="c-vou">${won(st.left)}</b></div>
-  <div class="t">${st.next?`⏳ <b>${st.next.d.replace(/-/g,'.')}</b>에 ${won(st.next.a)} 소멸 예정 · `:''}${st.nd?`다음 충전 ${st.nd.slice(5).replace('-','.')} · `:''}쓴 돈 ${won(st.used)}${st.lost?` · 소멸 ${won(st.lost)}`:''}</div>
+  <div class="row vrow">쓴 돈<b class="c-out">${won(st.used)}</b></div>${st.lost?`<div class="row vrow">이미 소멸<b>${won(st.lost)}</b></div>`:''}
+  ${st.nd?`<div class="vnext">🔄 다음 충전 <b>${st.nd.replace(/-/g,'.')}</b><em>+${won(num(v.amount))}</em></div>`:''}
+  ${st.next?`<div class="t vexp">⏳ <b>${st.next.d.replace(/-/g,'.')}</b>에 ${st.next.a>=st.left&&st.left>0?'남은 잔액 <b>전액</b>':won(st.next.a)} 소멸 예정</div>`:''}
   <button class="chip sm2" style="margin-top:8px" data-top="${v.id}">＋ 충전·적립 기록</button></div>`}).join('')||'<div class="card mb10"><div class="empty">바우처·지역화폐·상품권을 등록하면<br>결제수단 ‘바우처’로 쓴 만큼 자동으로 빠져요</div></div>'}
  <button class="btn" style="width:100%" data-addvo>＋ 바우처 추가</button>
  <div class="t" style="margin-top:10px;line-height:1.6">· <b>잔액형</b>: 충전하거나 적립된 돈을 쓰는 방식 (지역화폐, 기저귀·분유 바우처, 상품권 등)<br>· <b>한도형</b>: 기간마다 정해진 금액까지 지원 (어린이집 보육료, 문화누리카드, 스포츠강좌이용권 등)<br>· 바우처가 여러 개면 입력할 때 결제수단 › 바우처에서 어느 것인지 골라 주세요.${un?`<br>· 아직 안 고른 바우처 사용 <b>${un}건</b>은 이름으로 짐작해서 계산하고 있어요.`:''}</div></div>`};
