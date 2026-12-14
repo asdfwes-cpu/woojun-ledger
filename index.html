@@ -128,6 +128,11 @@
 .askb.news .nw-body{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;margin:0 -4px;padding:0 4px}
 .askb.news .acts{flex:none}
 .nw-hl[hidden],.nw-hc[hidden]{display:none}
+
+.evc{font-style:normal;font-size:10.5px;margin-left:6px;padding:1px 7px;border-radius:8px;background:#e2f5ec;color:#2f8a67;white-space:nowrap;vertical-align:1px}
+.evc.q{background:#fde0ea;color:#c03b66;cursor:pointer}
+.ev.evd{opacity:.8}
+.ev{align-items:center}.ev .evn{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ev .evc{flex:0 0 auto;margin-left:0;font-size:10px;padding:1px 6px;line-height:1.5}
 </style>
 <style>
 :root{--ink:#5d4a78;--mute:#a79bb3;--line:#f1e6f4;--grad:linear-gradient(90deg,#f2b84b 0%,#a98bf0 50%,#f08ab8 100%);--lav:linear-gradient(135deg,#ece2f9,#e0d2f5);--pink:linear-gradient(135deg,#fbe9f2,#efc9dd);--pale:linear-gradient(135deg,#f9f5fe,#ece2f9);--blush:linear-gradient(135deg,#fff8fb,#fbe6ef);--butter:linear-gradient(135deg,#fffaf0,#f9eab8);--cin:#8b6fc9;--cout:#d86b9c;--csav:#c4931a;--cvou:#c46b9a}
@@ -587,7 +592,7 @@ VIEWS.home=()=>{const t=today(),d=new Date(),ym=curP(),rows=monthRows(ym),T=tota
   settle:`<div class="card half" data-go="settle"><div class="wh">정산 대기</div><div class="row">받을 돈<b class="c-in">+${won(rcv)}</b></div><div class="row">줄 돈<b class="c-out">-${won(giv)}</b></div></div>`,
   fixed:`<div class="card half" data-go="fixed"><div class="wh">${upFx.some(o=>o.f.kind==='in')?'다가오는 고정 내역':'다가오는 고정지출'}</div>${upFx.length?upFx.map(o=>o.f.kind==='in'?`<div class="row"><span class="fxn">${esc(o.f.name)}</span><em class="tag in">${o.n?'D-'+o.n:'오늘'}</em><b class="c-in">${num(o.f.last||o.f.amount)?'+'+won(num(o.f.last||o.f.amount)):'들어올 돈'}</b></div>`:`<div class="row"><span class="fxn">${esc(o.f.name)}</span><em class="tag out">${o.n?'D-'+o.n:'오늘'}</em><b>${won(num(o.f.amount))}</b></div>`).join(''):'<div class="empty">이번 달 남은 고정지출 없음</div>'}${(L=>L.length?`<button class="chip sm2" data-incnow style="margin-top:6px">확인 안 한 수입 ${L.length}건 기록하기</button>`:'')(incomeDue())}</div>`,
   vou:(V=>`<div class="card half" data-go="voucher"><div class="wh">바우처</div>${V.length?V.map(v=>{const st=vouStat(v);return `<div class="row"><span class="vnm">${esc(String(v.name||'').replace(/\s*바우처\s*$/,'')||v.name)}</span><b class="c-vou">${won(Math.max(0,st.left))}</b></div>${v.type==='acc'&&st.next&&st.next.d.slice(0,7)<=ymAdd(ymOf(t),1)?`<div class="t vxs">${st.next.d.slice(5).replace('-','.')} ${won(st.next.a)} 소멸</div>`:''}`}).join(''):'<div class="empty">잔액을 등록해 보세요</div>'}</div>`)(vouL()),
-  events:`<div class="card half" data-go="events"><div class="wh">이 달의 이벤트</div>${evs.length?evs.map(e=>`<div class="ev"><em>${e.date.slice(5).replace('-','.')}</em>${esc(e.title)}</div>`).join(''):'<div class="empty">이벤트를 적어 보세요</div>'}</div>`,
+  events:`<div class="card half" data-go="events"><div class="wh">이 달의 이벤트</div>${evs.length?evs.map(e=>`<div class="ev${e.done?' evd':''}"${!e.done&&e.date<today()?` data-evask="${e.id}"`:''}><em>${e.date.slice(5).replace('-','.')}</em><span class="evn">${esc(e.title)}</span>${e.done?`<i class="evc">${evDoneTxt(e.title)}</i>`:e.date<today()?'<i class="evc q">지났어요 ›</i>':''}</div>`).join(''):'<div class="empty">이벤트를 적어 보세요</div>'}</div>`,
   flow:(()=>{const A=accts().map(a=>({a,v:acctBal(a.id)})).filter(o=>o.v!==null),tot=A.reduce((s,o)=>s+o.v,0),FL=flowList(),inS=FL.filter(x=>x.io>0).reduce((s,x)=>s+x.a,0),outS=FL.filter(x=>x.io<0).reduce((s,x)=>s+x.a,0),pend=cardsL().reduce((s,c)=>s+cardPending(c).reduce((q,b)=>q+b.amt,0),0),end=pEnd(curP()),t=today();
    if(!A.length&&!FL.length)return `<div class="card full flw" data-go="accounts"><div class="wh">들어올 돈 · 나갈 돈</div><div class="empty">계좌·카드에 통장 잔액과 카드 결제일을 넣으면<br>월말까지 들어올 돈·나갈 돈과 예상 잔액을 보여 줘요</div></div>`;
    return `<div class="card full flw"><div class="wh">들어올 돈 · 나갈 돈<small class="wnow">${+end.slice(5,7)}월 ${+end.slice(8)}일까지</small><button class="more" data-go="accounts">통장 ›</button></div>
@@ -602,7 +607,7 @@ VIEWS.home=()=>{const t=today(),d=new Date(),ym=curP(),rows=monthRows(ym),T=tota
 const WLIST=[['flow','들어올 돈 · 나갈 돈 · 통장 잔액'],['quick','빠른 입력'],['last','지난달 한눈에'],['month','이번 달 한눈에 (달력)'],['budget','예산'],['settle','정산 대기'],['fixed','다가오는 고정지출'],['vou','바우처 잔액'],['events','이 달의 이벤트'],['recent','최근 내역']];
 function widgetOrder(){const sv=R('widgets',null)||[];const out=sv.filter(w=>WLIST.some(x=>x[0]===w.k));WLIST.forEach(([k])=>{if(!out.some(w=>w.k===k))out.push({k,on:true})});return out}
 BIND.home=()=>{
- $('#view').onclick=e=>{{const cb=e.target.closest('[data-carry]');if(cb)return carryAsk(0,cb.dataset.carry||undefined)}if(e.target.closest('[data-incnow]')){e.stopPropagation();W('incLater',{});return incomeAsk()}if(e.target.closest('[data-lrep]'))return reportSheet(ymAdd(curP(),-1));if(e.target.closest('[data-mid]'))return reportSheet(curP());if(e.target.closest('[data-qr]'))return readReceipt(p=>entrySheet(null,{kind:'out',amount:p.amt?String(p.amt):'',date:p.date||today(),item:p.store||'',main:p.main,sub:p.sub||''}),m=>toast(m));if(e.target.closest('[data-qs]'))return smsSheet();const g=e.target.closest('[data-go]');if(g)return go(g.dataset.go);const q=e.target.closest('[data-qk]');if(q){S.qkind=q.dataset.qk;return render()}const qp=e.target.closest('[data-qp]');if(qp){S.qpay=qp.dataset.qp;document.querySelectorAll('[data-qp]').forEach(b=>b.classList.toggle('on',b===qp));return}const it=e.target.closest('.it');if(it)return entrySheet(it.dataset.id);const dy=e.target.closest('[data-day]');if(dy)return go('list',{month:ymOf(dy.dataset.day),fd:dy.dataset.day})};
+ $('#view').onclick=e=>{{const cb=e.target.closest('[data-carry]');if(cb)return carryAsk(0,cb.dataset.carry||undefined)}{const ea=e.target.closest('[data-evask]');if(ea){e.stopPropagation();const ev=R('events',[]).find(x=>x.id===ea.dataset.evask);if(ev)eventAsk(null,ev);return}}if(e.target.closest('[data-incnow]')){e.stopPropagation();W('incLater',{});return incomeAsk()}if(e.target.closest('[data-lrep]'))return reportSheet(ymAdd(curP(),-1));if(e.target.closest('[data-mid]'))return reportSheet(curP());if(e.target.closest('[data-qr]'))return readReceipt(p=>entrySheet(null,{kind:'out',amount:p.amt?String(p.amt):'',date:p.date||today(),item:p.store||'',main:p.main,sub:p.sub||''}),m=>toast(m));if(e.target.closest('[data-qs]'))return smsSheet();const g=e.target.closest('[data-go]');if(g)return go(g.dataset.go);const q=e.target.closest('[data-qk]');if(q){S.qkind=q.dataset.qk;return render()}const qp=e.target.closest('[data-qp]');if(qp){S.qpay=qp.dataset.qp;document.querySelectorAll('[data-qp]').forEach(b=>b.classList.toggle('on',b===qp));return}const it=e.target.closest('.it');if(it)return entrySheet(it.dataset.id);const dy=e.target.closest('[data-day]');if(dy)return go('list',{month:ymOf(dy.dataset.day),fd:dy.dataset.day})};
  if(!$('#qSave'))return;$('#qSave').onclick=()=>{const amt=num($('#qAmt').value);if(!amt){$('#qAmt').focus();return}const k=S.qkind||'out',a=ledger();const item=$('#qItem').value.trim(),gq=k==='out'?guessCat(item):null,main=k==='out'?gq.main:$('#qMain').value;a.push({id:uid(),date:today(),kind:k,main,sub:gq?gq.sub:'',pay:k==='out'?(S.qpay||'card'):'',item,amount:String(amt)});setLedger(a);toast(k==='out'?`${main}(으)로 저장했어요`:'저장했어요');render()};
  $('#qAmt').oninput=e=>{const v=num(e.target.value);e.target.value=v?v.toLocaleString('ko-KR'):''}};
 
@@ -1177,9 +1182,9 @@ function fixedSheet(id,kind){let SE=false;const a=fixedL(),old=id&&a.find(x=>x.i
 
 /* ========== 이벤트 ========== */
 VIEWS.events=()=>{const ym=S.month,ev=R('events',[]).filter(e=>inP(e.date,ym)).sort((a,b)=>a.date.localeCompare(b.date));return `<div class="page">${back('이 달의 이벤트')}<div class="mnav"><button data-mv="-1">‹</button><b>${pLabel(ym)}</b><button data-mv="1">›</button></div>
- <div class="card mb10">${ev.length?ev.map(e=>`<div class="it" data-ev="${e.id}"><span class="nm">${esc(e.title)}</span><i class="ld"></i><b>${num(e.amount)?won(num(e.amount)):''}</b><span class="sm">${e.date.slice(5).replace('-','.')} (${WD[new Date(e.date+'T12:00').getDay()]})${e.memo?' · '+esc(e.memo):''}</span></div>`).join(''):'<div class="empty">결혼식·생일·여행처럼 돈 나갈 일을 적어 두세요</div>'}</div>
+ <div class="card mb10">${ev.length?ev.map(e=>`<div class="it" data-ev="${e.id}"><span class="nm">${esc(e.title)}</span><i class="ld"></i><b>${num(e.amount)?won(num(e.amount)):''}</b><span class="sm">${e.date.slice(5).replace('-','.')} (${WD[new Date(e.date+'T12:00').getDay()]})${e.memo?' · '+esc(e.memo):''}${e.done?` <i class="evc">${evDoneTxt(e.title)}</i>`:e.date<today()?` <i class="evc q" data-evask="${e.id}">지났어요 ›</i>`:''}</span></div>`).join(''):'<div class="empty">결혼식·생일·여행처럼 돈 나갈 일을 적어 두세요</div>'}</div>
  <div class="card"><div class="two"><input type="date" class="field" id="evD" value="${ym===ymOf(today())?today():ym+'-01'}"><input class="field" id="evA" inputmode="numeric" placeholder="예상 금액 (선택)" style="text-align:right"></div><input class="field" id="evT" placeholder="예: 민지 결혼식 축의금" style="margin-top:6px"><button class="btn" style="width:100%;margin-top:8px" data-add>추가</button></div></div>`};
-BIND.events=()=>{bindBack();$('#view').onclick=e=>{const t=e.target;const mv=t.closest('[data-mv]');if(mv){S.month=ymAdd(S.month,+mv.dataset.mv);return render()}
+BIND.events=()=>{bindBack();$('#view').onclick=e=>{const t=e.target;{const ea=t.closest('[data-evask]');if(ea){const ev=R('events',[]).find(x=>x.id===ea.dataset.evask);if(ev)eventAsk(null,ev);return}}const mv=t.closest('[data-mv]');if(mv){S.month=ymAdd(S.month,+mv.dataset.mv);return render()}
  if(t.closest('[data-add]')){const ti=$('#evT').value.trim();if(!ti){$('#evT').focus();return}const a=R('events',[]);a.push({id:uid(),date:$('#evD').value||today(),title:ti,amount:String(num($('#evA').value))});W('events',a);toast('추가했어요');return render()}
  const r=t.closest('[data-ev]');if(r&&confirm('이 이벤트를 삭제할까요?')){W('events',R('events',[]).filter(x=>x.id!==r.dataset.ev));render()}}};
 
@@ -1692,7 +1697,23 @@ function incomeAsk(then){const L=incomeDue().filter(o=>!o.later);if(!L.length)re
   if(t.closest('[data-skip]')){mark('skip');toast(`${+ym.slice(5)}월 ${f.name}은 기록하지 않았어요`);return done()}
   if(t.closest('[data-ok]')){const n=num(inp.value);if(!n){toast('들어온 금액을 넣어 주세요');return}
    const a=ledger();a.push({id:'fxi_'+f.id+'_'+ym,date,kind:'in',main:f.main||'수입',sub:f.sub||'',pay:'',payId:'',item:f.name,amount:String(n),fixed:f.id,acct:f.acct||defAcct('in')});setLedger(a);mark('done');toast(`${f.name} ${won(n)} 기록했어요`);render();done()}};return true}
-function monthlyAsk(){if(document.querySelector('.sheet'))return;if(trMigrate())return;if(incomeAsk(monthlyAsk))return;if(carryMonthAsk(monthlyAsk))return;const s=R('set',{});if(s.repAsk===false)return;const ym=curP(),last=ymAdd(ym,-1);if(R('repAsked','')===ym)return;W('repAsked',ym);if(!monthRows(last).length)return;
+
+/* 지난 이벤트: “다녀왔나요? 쓴 돈이 있으면 입력할까요?” */
+const evDoneTxt=t=>/여행|캠핑|휴가|나들이|놀러|투어|트립|여름휴가/.test(t||'')?'다녀왔어요':/생일|기념일|결혼|돌잔치|백일|제사|명절|설날|추석|크리스마스/.test(t||'')?'지났어요':'완료';
+const evAskTitle=t=>/여행|캠핑|휴가|나들이|놀러|투어|트립/.test(t||'')?`${t} 다녀왔나요?`:`‘${t}’ 잘 끝났나요?`;
+function evPast(){const t=today(),later=R('evLater',{});return R('events',[]).filter(e=>e.date<t&&!e.done&&later[e.id]!==t).sort((a,b)=>a.date.localeCompare(b.date))}
+function eventAsk(then,ev){const e=ev||evPast()[0];if(!e)return false;const dd=new Date(e.date+'T12:00'),spent=ledger().filter(x=>x.ev===e.id).reduce((a,x)=>a+num(x.amount),0);
+ const w=document.createElement('div');w.className='sheet center askb';document.body.append(w);
+ w.innerHTML=`<div class="box" style="text-align:center"><h3>${esc(evAskTitle(e.title))}</h3><div class="t" style="margin:2px 0 10px">${dd.getMonth()+1}월 ${dd.getDate()}일${num(e.amount)?` · 예상 ${won(num(e.amount))}`:''}${spent?` · 지금까지 ${won(spent)} 적었어요`:''}<br>${esc(e.title)}에 쓴 돈이 있으면 입력할까요?</div>
+  <div class="acts" style="flex-wrap:wrap"><button class="btn pale" data-later>나중에</button><button class="btn pale" data-done>${evDoneTxt(e.title)==='완료'?'완료로 표시':evDoneTxt(e.title)}</button><button class="btn" data-in style="flex-basis:100%">쓴 돈 입력하기</button></div></div>`;
+ const fin=()=>{w.remove();then&&then()};
+ const mark=()=>{const a=R('events',[]),x=a.find(y=>y.id===e.id);if(x){x.done=today();W('events',a)}};
+ w.onclick=x=>{const t=x.target;
+  if(t===w||t.closest('[data-later]')){W('evLater',{...R('evLater',{}),[e.id]:today()});return fin()}
+  if(t.closest('[data-done]')){mark();toast(`${e.title} · ${evDoneTxt(e.title)}`);render();return fin()}
+  if(t.closest('[data-in]')){mark();w.remove();render();return entrySheet(null,{kind:'out',amount:'',date:e.date,item:e.title,ev:e.id})}};
+ return true}
+function monthlyAsk(){if(document.querySelector('.sheet'))return;if(trMigrate())return;if(incomeAsk(monthlyAsk))return;if(eventAsk(monthlyAsk))return;if(carryMonthAsk(monthlyAsk))return;const s=R('set',{});if(s.repAsk===false)return;const ym=curP(),last=ymAdd(ym,-1);if(R('repAsked','')===ym)return;W('repAsked',ym);if(!monthRows(last).length)return;
  const w=document.createElement('div');w.className='sheet center';document.body.append(w);
  w.innerHTML=`<div class="box" style="text-align:center"><div style="width:56px;height:56px;margin:0 auto 8px;border-radius:18px;background:var(--pink);display:flex;align-items:center;justify-content:center">${IC.rep.replace('<svg','<svg style="width:30px;height:30px"')}</div><h3>${+last.slice(5)}월 리포트가 도착했어요</h3><div class="t" style="margin:4px 0 4px">지난달 수입·지출을 정리해 볼까요?</div>${`<div class="bkn bki">${XIC.bk}백업도 잊지 마세요${R('lastBackup','')?` · 마지막 백업 ${+R('lastBackup','').slice(5,7)}월 ${+R('lastBackup','').slice(8)}일`:''}</div>`}
  <div class="acts"><button class="btn pale" data-x>다음에</button>${s.repXl!==false?`<button class="btn blush bki" data-xl>${XIC.xl}엑셀</button>`:''}<button class="btn" data-see>보기</button></div></div>`;
@@ -1802,7 +1823,7 @@ function xlSheet(md0){let ym=S.month||ymOf(today()),Y=+ym.slice(0,4),md=md0||'m'
   const m=t.closest('[data-xm]');if(m){md=m.dataset.xm;return draw()}
   if(t.closest('[data-go]')){if(md==='r'){if(a>b)[a,b]=[b,a];w.remove();return exportXlsx(a===b?a:a+'~'+b)}w.remove();exportXlsx(md==='y'?String(Y):ym)}}}
 function exportXlsx(period){const bk=xlsxBook(period);if(!bk){toast('저장할 기록이 없어요');return}
- const blob=xlsx(bk.sheets),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`가계부_${bk.label.replace(/\s/g,'')}.xlsx`;document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500);toast(`${bk.label} 엑셀 파일을 만들었어요`)}
+ const blob=xlsx(bk.sheets),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`나의가계부_${period.includes('~')?period.split('~').map(x=>x.replace('-','.')).join('-'):period.replace('-','.')}.xlsx`;document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500);toast(`${bk.label} 엑셀 파일을 만들었어요`)}
 
 /* ========== 백업 ========== */
 VIEWS.backup=()=>`<div class="page">${back('백업·불러오기')}<div class="card mb10"><div class="wh">백업 파일로 저장</div><div class="t">모든 기록을 파일 하나로 저장해요.<br>폰을 바꿀 때 불러오면 그대로 돌아와요.${R('lastBackup','')?`<br>마지막 백업: ${+R('lastBackup','').slice(5,7)}월 ${+R('lastBackup','').slice(8)}일`:''}</div>${(R('sync',{})||{}).url?`<div class="bkh">☁️ 함께 쓰기를 쓰고 있어서 기록이 Cloudflare 서버에도 저장되고 있어요.<br>그래도 서버를 실수로 지우거나 누가 기록을 지우면 같이 사라질 수 있어요.<br>가끔 파일로도 저장해서 두 군데에 보관해 두세요.</div>`:''}<button class="btn bki" style="width:100%;margin-top:10px" data-bk>${XIC.bk}백업 파일 저장</button></div>
@@ -1830,13 +1851,13 @@ const CAT_VER='2026-12a';
 /* ===== 업데이트 소식: 새 버전을 처음 열 때 한 번 보여 줌 (새로 설치한 사람은 안 보여 줌) =====
    다음 업데이트 때는 ver를 바꾸고 add/fix만 고쳐 쓰면 돼요 */
 /* 업데이트 소식: 새 기능은 groups에 분류별로 짧게 (한 줄 = 한 가지). 같은 분류는 합치고, 지난 건 NEWS_HIST로 옮겨요. */
-const NEWS={ver:'2026-12-14x',
+const NEWS={ver:'2026-12-15a',
  groups:[
   ['돈의 흐름 (통장·카드·이체)',['구분에 ‘이체’: 내 통장끼리 옮긴 돈은 합계에서 빠져요 (분류도 직접)','통장별 잔액: 기준 잔액을 한 번만 넣으면 지금 잔액 계산','카드값 대기: 결제 통장·결제일·이용 기간으로 결제 대기 금액','홈 위젯 ‘들어올 돈 · 나갈 돈’과 월말 예상 잔액']],
   ['고정 내역',['고정수입(월급처럼 금액이 매번 다른 돈): 그날이 지나면 “들어왔나요?”','고정수입 달별 기록·수정, 같은 이름의 수입은 알아서 연결','‘고정수입’·‘고정저축’ 대분류 → 상세내역 ‘고정 내역’에 함께']],
   ['넘어온 돈',['새 달이 시작되면 지난달 남은 돈을 ‘넘어온 돈’으로 넣을지 물어봐요','이번 달·지난달 한눈에서 직접 넣고 고치기']],
   ['입력·사진 인식',['카드 앱 이용내역 캡처를 한 줄씩 (취소 빼고, 0원+지원금은 바우처)','사진에서 읽은 금액도 눌러서 고치기, 두 줄 가게 이름·지에스(GS)25 바로잡기','쇼핑몰 주문내역 캡처: 상품마다 한 줄, 줄마다 분류 고르기','바우처로 낸 건 바우처 용도대로 분류','문자 인식: 한 건이면 바로 저장, 고치려면 ‘수정하기’','‘삼성8901승인’도 카드로 알아보기, 우아한형제들 → 배달의민족','내역입력: 내역·금액·계산기·메모를 날짜 바로 아래로']],
-  ['그 밖에',['메뉴 › 설정 › 가계부 공략집','처음부터 다시 쓰기: 내역만 지우고 설정은 남겨요 (자동 백업)','홈 박스 금액을 원 단위까지','이전 업데이트 내역은 메뉴 › 설정 › 업데이트 내역에서','앱을 켜 둔 채 새 버전이 나오면 위에 ‘새로 보기’ 안내','글씨를 크게 쓰는 폰에서도 버튼·칩이 줄바꿈되지 않게 크기를 맞춰요','함께 쓰기: 함께 쓰는 사람 명단, 주소·비밀번호는 ‘보기·바꾸기’ 창에서만']]],
+  ['그 밖에',['엑셀 파일 이름은 ‘나의가계부_2026.12’처럼 받는 기간에 맞춰','지난 이벤트는 “다녀왔나요? 쓴 돈 입력할까요?” 물어보고 ‘다녀왔어요·완료’로 표시','메뉴 › 설정 › 가계부 공략집','처음부터 다시 쓰기: 내역만 지우고 설정은 남겨요 (자동 백업)','홈 박스 금액을 원 단위까지','이전 업데이트 내역은 메뉴 › 설정 › 업데이트 내역에서','앱을 켜 둔 채 새 버전이 나오면 위에 ‘새로 보기’ 안내','글씨를 크게 쓰는 폰에서도 버튼·칩이 줄바꿈되지 않게 크기를 맞춰요','함께 쓰기: 함께 쓰는 사람 명단, 주소·비밀번호는 ‘보기·바꾸기’ 창에서만']]],
  add:[],
  fix:['이 달의 이벤트가 다른 달에 보이던 문제','확인 창을 앱 테마 모양으로','문자 인식 후 저장이 안 되던 문제 · 저장 안 하고 나가면 물어봐요','주문내역 사진에서 한 건만 나오던 문제','사진에서 읽은 글자가 작은 칸에만 보이던 문제']};
 const NEWS_HIST=[
