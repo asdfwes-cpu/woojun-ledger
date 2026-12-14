@@ -571,9 +571,10 @@ function readReceipt(done,status){const f=document.createElement('input');f.type
   const tall=im.height>im.width*1.8,top=tall?Math.round(im.height*0.05):0;
   const prep=mode=>{const r=Math.min(2,(tall?2400:1800)/Math.max(im.width,im.height-top)),cv=document.createElement('canvas');cv.width=Math.round(im.width*r);cv.height=Math.round((im.height-top)*r);const g=cv.getContext('2d');g.drawImage(im,0,top,im.width,im.height-top,0,0,cv.width,cv.height);
    try{const d=g.getImageData(0,0,cv.width,cv.height),p=d.data;for(let i=0;i<p.length;i+=4){let y=0.299*p[i]+0.587*p[i+1]+0.114*p[i+2];y=mode==='dark'?255*Math.pow(y/255,2.2):mode==='bin'?(y<200?0:255):Math.max(0,Math.min(255,(y-128)*1.5+140));p[i]=p[i+1]=p[i+2]=y}g.putImageData(d,0,0)}catch(_){}return cv};
-  let tx='',best=[];
+  let tx='',best=[];const ordM=new Map();
   /* 사진 준비 × 읽는 방식(6 한 덩어리 · 4 줄 단위 · 3 자동)을 차례로 써 보고 명세서 줄이 가장 많이 나온 걸 씀 */
-  for(const [pm,m] of [['dark','6'],['bin','6'],['dark','4'],['old','3']]){try{await wk.setParameters({tessedit_pageseg_mode:m});const r=await wk.recognize(prep(pm)),t=r.data.text||'',s1=parseStatement(t),s2=parseBank(t),s3=parseGeneric(t),s4=parseOrders(t),st=[s1,s2,s3,s4].reduce((a,b)=>b.length>a.length?b:a);LAST_OCR.push({m:pm+'/'+m,t});if(!tx)tx=t;if(st.length>best.length){best=st;tx=t}if(best.length>=2)break;/* 처음 방식으로 2건 이상 찾으면 그대로 씀 (다른 방식은 칸별로 읽혀 엉뚱한 값이 나올 수 있음) */if(N===1)status('다시 읽어 보는 중이에요…')}catch(_){}}
+  for(const [pm,m] of [['dark','6'],['bin','6'],['dark','4'],['old','3']]){try{await wk.setParameters({tessedit_pageseg_mode:m});const r=await wk.recognize(prep(pm)),t=r.data.text||'',s1=parseStatement(t),s2=parseBank(t),s3=parseGeneric(t),s4=parseOrders(t);s4.forEach(o=>{const k=o.amt+'|'+o.date,h=ordM.get(k);if(!h||(o.store.match(/[가-힣]/g)||[]).length>(h.store.match(/[가-힣]/g)||[]).length)ordM.set(k,o)});const st=[s1,s2,s3,s4].reduce((a,b)=>b.length>a.length?b:a);LAST_OCR.push({m:pm+'/'+m,t});if(!tx)tx=t;if(st.length>best.length){best=st;tx=t}if(best.length>=2&&!ordM.size)break;/* 주문내역은 읽는 방식마다 잡히는 상품이 달라서 모두 읽고 합침 *//* 처음 방식으로 2건 이상 찾으면 그대로 씀 (다른 방식은 칸별로 읽혀 엉뚱한 값이 나올 수 있음) */if(N===1)status('다시 읽어 보는 중이에요…')}catch(_){}}
+  if(ordM.size&&ordM.size>=best.filter(x=>!x.ord).length)best=[...ordM.values()];
   if(best.length>=2||(best.length&&(N>1||best[0].ord)))all.push(...best);else{const r=parseReceipt(tx);if(N===1)one=r;else if(r&&r.amt)all.push({amt:r.amt,date:r.date||today(),store:r.store||'영수증',main:r.main||'',sub:r.sub||''})}}
   wk.terminate();
   if(N===1&&all.length<2&&one)return done(one);
@@ -689,8 +690,8 @@ function sugFill(w){const box=w.querySelector('#eSug'),inp=w.querySelector('#eIt
  box.innerHTML=L.length?`<span class="sgl">${q?'비슷한 기록':'자주 쓰는 내역'}</span>`+L.map(n=>`<button type="button" class="chip" data-sug="${esc(n)}">${esc(n)}</button>`).join(''):''}
 /* 사진에서 읽은 글자 그대로 보기 (명세서가 안 읽힐 때 원인 확인용) */
 function ocrView(){const w=document.createElement('div');w.className='sheet';document.body.append(w);const all=(window.LAST_OCR||[]).map(o=>`[읽기 방식 ${o.m}]\n${o.t}`).join('\n\n');
- w.innerHTML=`<div class="box"><h3>사진에서 읽은 글자</h3><div class="t" style="text-align:center">명세서가 잘 안 읽힐 때 이 글자를 복사해서 보내 주시면 고칠 수 있어요.</div><textarea class="field ocrt" readonly>${esc(all)}</textarea><div class="acts"><button class="btn pale" data-x>닫기</button><button class="btn" data-cp>복사하기</button></div></div>`;
- w.onclick=async e=>{if(e.target===w||e.target.closest('[data-x]'))return w.remove();if(e.target.closest('[data-cp]')){try{await navigator.clipboard.writeText(all);toast('복사했어요')}catch(_){w.querySelector('.ocrt').select();toast('길게 눌러 복사해 주세요')}}}}
+ w.innerHTML=`<div class="box"><h3>사진에서 읽은 글자</h3><div class="t" style="text-align:center">명세서가 잘 안 읽힐 때 이 글자를 복사해서 보내 주시면 고칠 수 있어요.</div><pre class="field ocrt" style="height:auto;max-height:62vh;overflow:auto;white-space:pre-wrap;word-break:break-all;font:inherit;font-size:12.5px;line-height:1.55;margin-top:10px;user-select:text">${esc(all)||'읽은 글자가 없어요'}</pre><div class="acts"><button class="btn pale" data-x>닫기</button><button class="btn" data-cp>복사하기</button></div></div>`;
+ w.onclick=async e=>{if(e.target===w||e.target.closest('[data-x]'))return w.remove();if(e.target.closest('[data-cp]')){try{await navigator.clipboard.writeText(all);toast('복사했어요')}catch(_){{const r=document.createRange();r.selectNodeContents(w.querySelector('.ocrt'));const sl=getSelection();sl.removeAllRanges();sl.addRange(r)}toast('길게 눌러 복사해 주세요')}}}}
 /* 금액 칸: 쉼표를 다시 찍어도 커서 자리를 그대로 (중간에서 지우고 고칠 수 있게) */
 function moneyKeep(el,ev){const old=el.dataset.pv||'',pos=el.selectionStart==null?el.value.length:el.selectionStart;let raw=el.value,before=raw.slice(0,pos).replace(/\D/g,'').length;
  if(ev&&ev.inputType==='deleteContentBackward'&&raw.replace(/\D/g,'')===old.replace(/\D/g,'')&&before>0){const d=raw.replace(/\D/g,'');raw=d.slice(0,before-1)+d.slice(before);before--}/* 쉼표만 지워졌으면 그 앞 숫자를 지움 */
@@ -700,14 +701,17 @@ function moneyKeep(el,ev){const old=el.dataset.pv||'',pos=el.selectionStart==nul
 /* 쇼핑몰 주문내역 캡처(쿠팡 등): ‘상품 이름’ 다음 줄 ‘15,300 원 · 1개’ → 상품마다 한 줄씩 (소분류를 따로 고를 수 있게) */
 function parseOrders(text){if(!/(주문\s*내역|배송\s*완료|도착|로켓|주문\s*상세|구매\s*확정)/.test(text))return [];
  const Y=+today().slice(0,4),out=[],L=text.split(/\n/).map(x=>x.trim()).filter(Boolean);let od='',ad='';const mall=/쿠팡|로켓/.test(text)?'쿠팡':/네이버/.test(text)?'네이버쇼핑':/11번가/.test(text)?'11번가':/G마켓|지마켓/.test(text)?'G마켓':'온라인 쇼핑';
- const P=/(\d{1,3}(?:,\d{3})+)\s*(?:원|윈|웬|2!|2l|[^\d\s,]{1,2})?\s*[·ㆍ.\-~•]*\s*-?\s*(\d{1,2})\s*(?:개|7H|7ㅐ|게|캐)/;
- const nameOf=l=>{const m=[...l.matchAll(/[가-힣][가-힣A-Za-z0-9+%&.\/\- ]{1,}/g)].map(x=>x[0].trim()).filter(x=>/[가-힣]{2,}/.test(x));return m.sort((a,b)=>b.length-a.length)[0]||''};
+ /* ‘15,300 원 · 1개’가 ‘15,300 2! - 17H’, ‘153002 17H’, ‘13,4102! 1개’처럼 읽혀도 금액을 찾음 (원→2, 개→7H) */
+ const P={test:l=>!!price(l)},price=l=>{const c=l.match(/(?:개|7H|7ㅐ|7ㅣ|게|캐)\s*$|(?:개|7H|7ㅐ)(?=\s)/);if(!c)return null;const b=l.slice(0,c.index);
+  let m=[...b.matchAll(/\d{1,3}(?:,\d{3})+/g)].pop(),v=0;if(m)v=+m[0].replace(/,/g,'');else{m=[...b.matchAll(/\d{4,8}/g)].filter(x=>x.index>0||b.length>8).pop()||[...b.matchAll(/\d{4,8}/g)].pop();if(!m)return null;let d=m[0];if(d.length>=6&&d.endsWith('2'))d=d.slice(0,-1);v=+d}
+  return v>=100&&v<5000000?{v,index:m.index}:null};
+ const nameOf=l=>{const m=[...l.matchAll(/[가-힣][가-힣A-Za-z0-9+%&.\/\- ]{1,}/g)].map(x=>x[0].trim()).filter(x=>/[가-힣]{2,}/.test(x));return (m.map(x=>x.replace(/(\s+[A-Za-z]{1,8})+$/,'').trim()).filter(x=>/[가-힣]{2,}/.test(x)).sort((a,b)=>(b.match(/[가-힣]/g)||[]).length-(a.match(/[가-힣]/g)||[]).length)[0])||''};
  const SKIPL=/(배송|주문\s*관리|바로\s*구매|장바구니|접기|펼치기|도착|로켓|검색|주문내역|리뷰|교환|반품|취소|구매\s*확정)/;
  L.forEach((l,i)=>{let m=l.match(/(20\d\d)\s*[.\-\/]\s*(\d{1,2})\s*[.\-\/]\s*(\d{1,2})/);if(m&&!P.test(l)){od=`${m[1]}-${pad(+m[2])}-${pad(+m[3])}`;return}
   m=l.match(/(\d{1,2})\s*\/\s*(\d{1,2})\s*\(?[월화수목금토일]?\)?\s*도착/);if(m){ad=`${Y}-${pad(+m[1])}-${pad(+m[2])}`;if(ad>today())ad=`${Y-1}-${pad(+m[1])}-${pad(+m[2])}`;return}
-  const pm=l.match(P);if(!pm)return;const amt=+pm[1].replace(/,/g,'');if(amt<100)return;
+  const pm=price(l);if(!pm)return;const amt=pm.v;
   let name=nameOf(l.slice(0,pm.index));for(let k=i-1;!name&&k>=Math.max(0,i-2);k--){if(SKIPL.test(L[k]))break;name=nameOf(L[k])}
-  if(!name)return;const g=guessCat(name);out.push({amt,date:od||ad||today(),store:name.slice(0,30),main:g.main,sub:g.sub,pay:'card',payId:'',memo:mall,ord:1})});
+  if(!name)name=mall+' 상품';/* 이름을 못 읽어도 금액은 살림 (다른 읽기 방식에서 이름을 찾으면 그걸 씀) */const g=guessCat(name);out.push({amt,date:od||ad||today(),store:name.slice(0,30),main:g.main,sub:g.sub,pay:'card',payId:'',memo:mall,ord:1})});
  return out}
 function parseGeneric(text){const Y=+today().slice(0,4),now=today(),out=[];let date='',pend='',last=null;
  const fix=x=>x.replace(/(?<=[\d,])[Oo](?=[\d,]|\s*[원윈])/g,'0').replace(/(?<=[\d,])[Oo]/g,'0').replace(/(?<![가-힣A-Za-z0-9])[lI|](?=\d)/g,'1').replace(/(?<=\d)[lI](?=[\d,])/g,'1').replace(/(\d)\s*[.]\s*(\d{3})(?=\s*[원윈])/g,'$1,$2');
