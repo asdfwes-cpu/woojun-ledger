@@ -785,7 +785,7 @@ function moneyKeep(el,ev){const old=el.dataset.pv||'',pos=el.selectionStart==nul
    글자 인식 실수 보정: 원→2·8·2!, 쉼표 빠짐(78908 → 7,890) */
 /* 바우처로 낸 건 가게가 아니라 바우처 용도로 분류 (예: 기저귀·분유 바우처 → 육아 › 기저귀) */
 function vouCat(v,fb){const n=String((v&&v.name)||''),C=cats().out,has=(m,s)=>C.main.includes(m)&&(!s||(C.sub[m]||[]).includes(s));
- const R2=[[/기저귀/,'육아','기저귀'],[/분유|우유/,'육아','우유/분유'],[/아동수당|육아|아이/,'육아',''],[/보육|어린이집/,'고정지출','어린이집'],[/문화누리|문화/,'취미/문화생활',''],[/스포츠|체육/,'건강','운동비']];
+ const R2=[[/기저귀/,'육아','기저귀'],[/분유|우유/,'육아','우유/분유'],[/육아|아이/,'육아',''],[/보육|어린이집/,'고정지출','어린이집'],[/문화누리|문화/,'취미/문화생활',''],[/스포츠|체육/,'건강','운동비']];
  for(const[re,m,s]of R2)if(re.test(n)&&has(m))return{main:m,sub:has(m,s)?s:''};return fb||{main:'',sub:''}}
 function parseCardApp(text){const L=text.split(/\n/).map(x=>x.trim()).filter(Boolean),out=[],Y=+today().slice(0,4);
  const DL=/(?:^|\s)(\d{2})\s*\.\s*(\d{1,2})\s*\.\s*(\d{1,2})(?!\d)(.*)$/;
@@ -1255,7 +1255,7 @@ BIND.voucher=()=>{bindBack();$('#view').onclick=e=>{const tp=e.target.closest('[
  if(e.target.closest('[data-addvo]'))return vouSheet();const v=e.target.closest('[data-vo]');if(v)vouSheet(v.dataset.vo)}};
 function vouSheet(id){const a=vouL(),old=id&&a.find(x=>x.id===id),t=today(),f$=x=>num(x)?num(x).toLocaleString('ko-KR'):'';
  const v=old?{...old,cyc:vCyc(old),per:old.per||'m',init:f$(old.init),amount:f$(old.amount),tops:[...(old.tops||[])]}:{type:'acc',name:'',amount:'',day:'',init:'',cyc:'none',per:'m',xm:'none',mon:'',until:'',tops:[]};
- const PRE0={acc:['지역화폐','기저귀·분유 바우처','온누리상품권','아동수당 카드'],lim:['어린이집 보육료','문화누리카드','스포츠강좌이용권','아이돌봄']},PRE=()=>R('vouPre',null)||PRE0;let PE=false;
+ const PRE0={acc:['지역화폐','기저귀·분유 바우처','온누리상품권'],lim:['어린이집 보육료','문화누리카드','스포츠강좌이용권','아이돌봄']},PRE=()=>R('vouPre',null)||PRE0;let PE=false;
  const w=document.createElement('div');w.className='sheet';document.body.append(w);
  const draw=()=>{const ac=v.type==='acc',ch=(k,arr,cur)=>`<div class="chips">${arr.map(([x,n])=>`<button class="chip${cur===x?' on':''}" data-${k}="${x}">${n}</button>`).join('')}</div>`;w.innerHTML=`<div class="box"><h3>바우처 ${old?'수정':'추가'}</h3>
   <div class="chips" style="justify-content:center;margin-bottom:4px"><button class="chip${ac?' on':''}" data-vt="acc">잔액형</button><button class="chip${!ac?' on':''}" data-vt="lim">한도형</button></div>
