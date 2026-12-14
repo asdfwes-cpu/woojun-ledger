@@ -121,7 +121,7 @@ textarea.field{height:64px;padding:10px 12px;resize:none}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .chip{height:32px;padding:0 11px;border-radius:12px;background:#fff;border:1px solid #efe4f3;font-size:13px;display:inline-flex;align-items:center;gap:4px}
 .chip.on{background:var(--pink);border-color:transparent}
-.card.half:not(.lone) .row{font-size:12.5px;gap:4px}.card.half:not(.lone) .row b{white-space:nowrap;font-size:12.5px;letter-spacing:-.2px}.card.half:not(.lone) .row .tag{font-size:9.5px;padding:0 5px;line-height:16px}.card.half .row .vnm{min-width:0;word-break:keep-all}.carryl{cursor:pointer}.carryl u{text-decoration:none;color:#9b7fd6;font-size:11.5px;margin-left:4px}.tag{font-style:normal;font-size:10.5px;padding:0 7px;line-height:18px;border-radius:9px;background:var(--pale);color:#8a76ad;white-space:nowrap}
+.card.half:not(.lone) .row{font-size:12.5px;gap:4px}.card.half:not(.lone) .row b{white-space:nowrap;font-size:12.5px;letter-spacing:-.2px}.card.half:not(.lone) .row .tag{font-size:9.5px;padding:0 5px;line-height:16px}.card.half .row .vnm{min-width:0;word-break:keep-all}.carryl{cursor:pointer}.tipd{border-top:1px dashed #eee6f6;padding:2px 0}.tipd:first-of-type{border-top:0}.tipd summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:8px;padding:9px 2px;font-size:14px;color:#504068}.tipd summary::-webkit-details-marker{display:none}.tipd summary::after{content:'›';margin-left:auto;color:#b3a6c6;transition:transform .2s}.tipd[open] summary::after{transform:rotate(90deg)}.tipd summary i{flex:0 0 8px;width:8px;height:8px;border-radius:50%}.tipb{padding:0 4px 10px 18px;font-size:13px;line-height:1.65;color:#6f5f86;word-break:keep-all}.tipgo{display:flex;margin-top:8px}.carryl u{text-decoration:none;color:#9b7fd6;font-size:11.5px;margin-left:4px}.tag{font-style:normal;font-size:10.5px;padding:0 7px;line-height:18px;border-radius:9px;background:var(--pale);color:#8a76ad;white-space:nowrap}
 .tag.out{background:linear-gradient(135deg,#fdeef5,#f8d9e7);color:#c2537f}.tag.in{background:linear-gradient(135deg,#f3edfd,#e6dcfa);color:#7a5fc0}.tag.sav{background:linear-gradient(135deg,#fff7d6,#f7e7a8);color:#b0841a}
 .c-in{color:var(--cin)}.c-out{color:var(--cout)}.c-sav{color:var(--csav)}.c-vou{color:var(--cvou)}
 .card{background:#fffcfe;border:1px solid var(--line);border-radius:20px;padding:13px 14px;box-shadow:0 4px 14px rgba(170,140,200,.08)}
@@ -886,7 +886,7 @@ function yearView(){const Y=S.month.slice(0,4),yr=ledger().filter(x=>(x.date||''
 BIND.stat=()=>{$('#view').onclick=e=>{const t=e.target;{const dy=t.closest('[data-day]');if(dy)return go('list',{month:ymOf(dy.dataset.day),fd:dy.dataset.day})}const mv=t.closest('[data-mv]');if(mv){S.month=ymAdd(S.month,+mv.dataset.mv);return render()}const sm=t.closest('[data-sm]');if(sm){S.statMode=sm.dataset.sm;return render()}if(t.closest('[data-rep]'))return reportSheet(S.month);if(t.closest('[data-xlc]'))return xlSheet(S.statMode==='year'?'y':'m')}};
 
 /* ========== 메뉴 ========== */
-const MENU=[['기록',[['내역입력','plus'],['상세내역 (수정·삭제)','list'],['엑셀로 저장','xlsx']]],['통계',[['월별 통계','stat'],['연별 통계','statY'],['월간 리포트','report']]],['정산',[['1/N 정산하기','settle']]],['관리',[['고정지출 · 고정저축','fixed'],['예산 (분류별)','budget'],['적금·예금','savings'],['이 달의 이벤트','events']]],['결제수단',[['계좌·카드','accounts'],['바우처 잔액','voucher']]],['설정',[['함께 쓰기 (공용 가계부)','share'],['분류 설정','cats'],['홈 위젯 순서','wset'],['홈 화면 (한마디·D-day)','homeset'],['한 달 시작일','pset'],['알림 설정','repset'],['백업·불러오기','backup'],['사용 안내 다시 보기','guide']]]];
+const MENU=[['기록',[['내역입력','plus'],['상세내역 (수정·삭제)','list'],['엑셀로 저장','xlsx']]],['통계',[['월별 통계','stat'],['연별 통계','statY'],['월간 리포트','report']]],['정산',[['1/N 정산하기','settle']]],['관리',[['고정지출 · 고정저축','fixed'],['예산 (분류별)','budget'],['적금·예금','savings'],['이 달의 이벤트','events']]],['결제수단',[['계좌·카드','accounts'],['바우처 잔액','voucher']]],['설정',[['함께 쓰기 (공용 가계부)','share'],['분류 설정','cats'],['홈 위젯 순서','wset'],['홈 화면 (한마디·D-day)','homeset'],['한 달 시작일','pset'],['알림 설정','repset'],['백업·불러오기','backup'],['가계부 공략집 (꿀팁·설정)','tips'],['사용 안내 다시 보기','guide']]]];
 VIEWS.menu=()=>`<div class="mtop"><b class="mtt">${IC.won}${esc(R('set',{}).title||'나의 가계부')}</b></div>
  <div class="mic"><button data-m="settle"><span style="background:var(--butter)">${IC.split}</span>1/N 정산</button><button data-m="savings"><span style="background:var(--pink)">${IC.sav}</span>적금·예금</button><button data-m="accounts"><span style="background:var(--lav)">${IC.bank}</span>계좌·카드</button><button data-m="homeset"><span style="background:var(--blush)">${IC.fx}</span>D-day 설정</button><button data-m="cats"><span style="background:var(--pale)">${IC.cat}</span>분류 설정</button></div>
  <div class="mbody"><div class="mleft">${MENU.map(([g],i)=>`<button class="${S.menuSec===i?'on':''}" data-sec="${i}" style="--dc:${PAL[i%PAL.length]}">${g}</button>`).join('')}</div>
@@ -894,6 +894,40 @@ VIEWS.menu=()=>`<div class="mtop"><b class="mtt">${IC.won}${esc(R('set',{}).titl
 BIND.menu=()=>{$('#view').onclick=e=>{const s=e.target.closest('[data-sec]');if(s){S.menuSec=+s.dataset.sec;document.querySelectorAll('.mleft button').forEach((b,i)=>b.classList.toggle('on',i===S.menuSec));$('#sec'+s.dataset.sec).scrollIntoView({behavior:'smooth',block:'start'});return}
  const sb=e.target.closest('[data-savbox]');if(sb)return go('savings');const m=e.target.closest('[data-m]');if(!m)return;const k=m.dataset.m;if(k==='plus')return entrySheet();if(k==='xlsx')return xlSheet();if(k==='statY')return go('stat',{statMode:'year'});if(k==='stat')return go('stat',{statMode:'month'});if(k==='report')return reportSheet(ymAdd(curP(),-1));if(k==='calc')return entrySheet(null,{_calc:1});if(k==='guide')return guide(0);if(k==='savbox')return go('savings');go(k)}};
 const back=t=>`<div class="ph"><button class="back" data-back>‹</button><h2>${t}</h2></div>`;
+/* ========== 가계부 공략집: 상식·꿀팁·놓치기 쉬운 점·추천 설정 (항목마다 바로 가기) ========== */
+const TIPS=[
+ ['처음 설정하기','처음 한 번만 해 두면 나머지가 쉬워져요',[
+  ['한 달 시작일은 월급날로','월급이 25일이면 25일로 두세요. ‘12월’이 12/25~1/24가 되어, 월급으로 시작해 다음 월급 전까지 얼마 남았는지가 바로 보여요. 두 사람 월급날이 다르면 큰 월급 날짜로.','pset','한 달 시작일'],
+  ['카드·계좌 등록','쓰는 카드와 통장을 등록해 두면 내역마다 어느 카드로 썼는지 남아서, 명세서와 맞춰 보기 쉬워요. 문자 인식도 카드를 알아서 골라 줘요.','accounts','계좌·카드'],
+  ['고정지출·고정저축 등록','보험·통신비·구독료·적금처럼 매달 나가는 돈은 한 번 등록하면 날짜에 맞춰 자동으로 기록돼요.','fixed','고정지출 · 고정저축'],
+  ['분류는 적게, 소분류로 나누기','대분류는 10개 안팎이 보기 좋아요. 자세히 나누고 싶으면 소분류로 나누세요. 통계 도넛이 깔끔해져요.','cats','분류 설정'],
+  ['둘이 같이 쓰기','함께 쓰기를 연결하면 두 폰에서 적은 내역이 한 가계부로 모여요.','share','함께 쓰기']]],
+ ['기록할 때 놓치기 쉬운 점','이것만 지키면 숫자가 어긋나지 않아요',[
+  ['카드는 ‘쓴 날’에 기록','카드를 긁은 날 지출로 적고, 다음 달 결제일에 빠져나가는 카드값은 따로 적지 않아요. 둘 다 적으면 같은 돈이 두 번 잡혀요. 카드 결제 기간(1일~말일)과 가계부 한 달이 달라도 괜찮아요.'],
+  ['할부는 ‘할부’로','내역입력에서 할부 개월을 고르면 매달 나눠서 자동으로 기록돼요. 첫 달에 전액을 적으면 그달만 크게 튀어요.'],
+  ['내 통장끼리 옮긴 돈은 지출 아님','생활비 통장으로 옮기기, 현금 인출은 지출이 아니에요. 그 돈으로 실제 쓸 때 기록하세요. 적금·청약에 넣은 돈은 ‘저축’으로.'],
+  ['취소·환불은 원래 내역을 고치기','결제 취소는 원래 내역을 지우고, 부분 환불은 금액을 고치세요. 따로 수입으로 넣으면 수입이 부풀어요.'],
+  ['캐시백·포인트는 수입','카드 캐시백이나 포인트 전환은 수입 › 이자/캐시백으로 적으면 깔끔해요.'],
+  ['바우처로 낸 건 결제 수단 ‘바우처’','바우처로 산 분유·기저귀는 결제 수단을 바우처로 고르면, 내 돈으로 쓴 지출과 따로 계산돼요.','voucher','바우처 잔액'],
+  ['1/N은 내 몫만 지출','모임에서 내가 다 결제했다면 정산하기로 내 몫만 지출로 남기고, 받을 돈은 정산 대기로 보세요.','settle','1/N 정산하기']]],
+ ['넘어온 돈(이월) 이해하기','통장 잔액과 가계부 남은 돈이 다른 이유',[
+  ['넘어온 돈 = 카드값까지 치르고 남는 돈','말일 통장 잔액에는 아직 안 빠져나간 카드값이 들어 있어요. 그래서 통장 잔액을 그대로 넣으면 같은 돈을 두 번 세요. 새 달에 뜨는 ‘지난달 남은 돈’(수입−지출−저축)을 넣는 게 맞아요.'],
+  ['지난달 기록이 비어 있으면','통장 잔액에서 다음 달에 빠져나갈 지난달 카드값을 뺀 만큼을 직접 넣으세요.'],
+  ['물어보기 켜고 끄기','새 달 시작 때 넘어온 돈을 넣을지 물어보는 건 알림 설정에서 켜고 끌 수 있어요.','repset','알림 설정']]],
+ ['꾸준히 쓰는 습관','오래 쓰는 사람들의 공통점',[
+  ['하루 1분, 몰아서','자기 전에 카드 문자를 복사해 문자 인식에 한 번에 붙이면 여러 건이 한꺼번에 들어가요. 쇼핑몰 주문내역은 캡처해서 사진 인식.'],
+  ['일주일에 한 번 훑어보기','상세내역에서 분류가 틀린 건 없는지, 빠진 결제는 없는지 확인해요. 명세서와 맞춰 보면 금방 찾아요.'],
+  ['한 달에 한 번 리포트','새 달에 뜨는 리포트로 어디에 많이 썼는지 보고, 다음 달 예산을 조정해요.','report','월간 리포트'],
+  ['큰돈은 미리 적어 두기','경조사·명절·여행처럼 큰돈 나갈 일은 이 달의 이벤트에 미리 적어 두면 놀라지 않아요.','events','이 달의 이벤트'],
+  ['백업은 한 달에 한 번','폰을 바꾸거나 지워져도 되살릴 수 있게 한 달에 한 번 백업해 두세요.','backup','백업·불러오기']]],
+ ['예산·저축 공략','돈이 남는 구조 만들기',[
+  ['예산은 지난 석 달 평균부터','처음엔 지난 석 달 쓴 돈의 평균으로 잡고, 매달 조금씩 줄여 보세요. 처음부터 빠듯하면 금방 포기해요.','budget','예산'],
+  ['먼저 저축, 남은 걸로 생활','월급날 바로 적금이 빠져나가게 고정저축으로 등록하면, 남은 돈 안에서 쓰게 돼요.','fixed','고정저축 등록'],
+  ['고정지출 한 번씩 점검','보험·구독·통신비는 한 번 줄이면 매달 줄어요. 안 쓰는 구독이 없는지 석 달에 한 번 확인해요.'],
+  ['적금·예금은 따로 모아 보기','만기와 이자를 적금·예금에 등록해 두면 언제 얼마가 돌아오는지 한눈에 보여요.','savings','적금·예금']]]];
+VIEWS.tips=()=>`<div class="page">${back('가계부 공략집')}<div class="t" style="margin:-4px 4px 10px">가계부 상식과 꿀팁, 놓치기 쉬운 점, 추천 설정을 모았어요. 제목을 누르면 펼쳐져요.</div>
+ ${TIPS.map(([h,sub,L],gi)=>`<div class="card mb10 tipc"><div class="wh">${esc(h)}<small class="wnow">${esc(sub)}</small></div>${L.map(([t,d,k,kn],i)=>`<details class="tipd"${gi===0&&i===0?' open':''}><summary><i style="background:${PAL[(gi+i)%PAL.length]}"></i>${esc(t)}</summary><div class="tipb">${esc(d)}${k?`<button class="chip sm2 tipgo" data-tgo="${k}">${esc(kn)} 바로 가기 ›</button>`:''}</div></details>`).join('')}</div>`).join('')}</div>`;
+BIND.tips=()=>{bindBack();$('#view').onclick=e=>{const g=e.target.closest('[data-tgo]');if(!g)return;const k=g.dataset.tgo;if(k==='report')return reportSheet(ymAdd(curP(),-1));go(k)}};
 const bindBack=()=>{const b=document.querySelector('[data-back]');if(b)b.onclick=goBack};
 
 /* ========== 1/N 정산하기 ========== */
@@ -1572,7 +1606,7 @@ BIND.backup=()=>{bindBack();$('#view').onclick=e=>{if(e.target.closest('[data-bk
 const CAT_VER='2026-12a';
 /* ===== 업데이트 소식: 새 버전을 처음 열 때 한 번 보여 줌 (새로 설치한 사람은 안 보여 줌) =====
    다음 업데이트 때는 ver를 바꾸고 add/fix만 고쳐 쓰면 돼요 */
-const NEWS={ver:'2026-12-14f',add:['지난달 한눈에 아래에서 지난달에 넘어온 돈도 넣거나 고칠 수 있어요','지난달에서 넘어온 돈: 새 달이 시작되면 통계로 계산한 지난달 남은 돈을 보여 주고, 맞으면 ‘넘어온 돈’으로 넣을지 물어봐요 (메뉴 › 알림 설정 › 앱 열 때에서 끄기)','이번 달 한눈에 아래에서 넘어온 돈을 직접 넣거나 고칠 수 있어요','최근 내역 날짜를 제목 왼쪽으로','지난달에서 넘어온 돈: 지난달 남은 돈이 이번 달 첫날 ‘수입 › 이월’로 자동 기록돼요. 금액을 고치면 그대로 두고, 지우면 그 달은 다시 안 만들어요','쇼핑몰 주문내역 캡처를 사진 인식하면 상품마다 한 줄씩 나뉘고, 고른 사진을 보면서 줄마다 분류·소분류(▾)를 고를 수 있어요','내역입력에서 연 문자 인식은 ‘확인’을 누르면 입력 화면에 채워져요 (바로 저장 안 함)','문자 인식: ‘붙여넣기’ 버튼을 입력칸 오른쪽 위로, 한 건이면 ‘저장’ 한 번으로 저장 · 고치려면 ‘수정하기’','‘삼성8901승인’처럼 와도 삼성카드로 알아보고 등록한 카드를 골라 둬요 · 우아한형제들은 배달의민족(식비·외식)으로','내역입력: 내역·금액·계산기·메모가 날짜 바로 아래로','홈 고정지출·바우처 박스에 금액을 원 단위까지 전부 보여 줘요'],fix:['문자 인식 후 저장이 안 돼 기록이 사라진 것처럼 보이던 문제 · 저장 안 하고 나가면 한 번 물어봐요','주문내역 사진에서 여러 건인데 한 건만 나오던 문제','사진에서 읽은 글자가 작은 칸에만 보이던 문제']};
+const NEWS={ver:'2026-12-14g',add:['메뉴 › 설정 › 가계부 공략집: 가계부 상식·꿀팁·놓치기 쉬운 점·추천 설정을 모았어요 (항목마다 바로 가기)','지난달 한눈에 아래에서 지난달에 넘어온 돈도 넣거나 고칠 수 있어요','지난달에서 넘어온 돈: 새 달이 시작되면 통계로 계산한 지난달 남은 돈을 보여 주고, 맞으면 ‘넘어온 돈’으로 넣을지 물어봐요 (메뉴 › 알림 설정 › 앱 열 때에서 끄기)','이번 달 한눈에 아래에서 넘어온 돈을 직접 넣거나 고칠 수 있어요','최근 내역 날짜를 제목 왼쪽으로','지난달에서 넘어온 돈: 지난달 남은 돈이 이번 달 첫날 ‘수입 › 이월’로 자동 기록돼요. 금액을 고치면 그대로 두고, 지우면 그 달은 다시 안 만들어요','쇼핑몰 주문내역 캡처를 사진 인식하면 상품마다 한 줄씩 나뉘고, 고른 사진을 보면서 줄마다 분류·소분류(▾)를 고를 수 있어요','내역입력에서 연 문자 인식은 ‘확인’을 누르면 입력 화면에 채워져요 (바로 저장 안 함)','문자 인식: ‘붙여넣기’ 버튼을 입력칸 오른쪽 위로, 한 건이면 ‘저장’ 한 번으로 저장 · 고치려면 ‘수정하기’','‘삼성8901승인’처럼 와도 삼성카드로 알아보고 등록한 카드를 골라 둬요 · 우아한형제들은 배달의민족(식비·외식)으로','내역입력: 내역·금액·계산기·메모가 날짜 바로 아래로','홈 고정지출·바우처 박스에 금액을 원 단위까지 전부 보여 줘요'],fix:['문자 인식 후 저장이 안 돼 기록이 사라진 것처럼 보이던 문제 · 저장 안 하고 나가면 한 번 물어봐요','주문내역 사진에서 여러 건인데 한 건만 나오던 문제','사진에서 읽은 글자가 작은 칸에만 보이던 문제']};
 function newsSheet(after){const w=document.createElement('div');w.className='sheet center askb news';document.body.append(w);
  const li=a=>a.map(x=>`<li>${esc(x)}</li>`).join('');
  w.innerHTML=`<div class="box"><div class="nw-badge">✨ 업데이트</div><h3>이런 게 달라졌어요</h3>
