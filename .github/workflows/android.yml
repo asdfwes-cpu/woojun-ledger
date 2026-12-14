@@ -74,3 +74,10 @@ jobs:
         with:
           name: ledger-apk-${{ github.run_number }}
           path: ledger.apk
+
+      # 새 APK를 웹앱 주소(woojun-ledger.web.app/ledger.apk)에도 올림 (저장소를 비공개로 바꿔도 받을 수 있게)
+      - uses: FirebaseExtended/action-hosting-deploy@v0
+        with:
+          firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          projectId: woojun-family
+          channelId: live
