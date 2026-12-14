@@ -1796,13 +1796,13 @@ const CAT_VER='2026-12a';
 /* ===== 업데이트 소식: 새 버전을 처음 열 때 한 번 보여 줌 (새로 설치한 사람은 안 보여 줌) =====
    다음 업데이트 때는 ver를 바꾸고 add/fix만 고쳐 쓰면 돼요 */
 /* 업데이트 소식: 새 기능은 groups에 분류별로 짧게 (한 줄 = 한 가지). 같은 분류는 합치고, 지난 건 NEWS_HIST로 옮겨요. */
-const NEWS={ver:'2026-12-14s',
+const NEWS={ver:'2026-12-14t',
  groups:[
   ['돈의 흐름 (통장·카드·이체)',['구분에 ‘이체’: 내 통장끼리 옮긴 돈은 합계에서 빠져요 (분류도 직접)','통장별 잔액: 기준 잔액을 한 번만 넣으면 지금 잔액 계산','카드값 대기: 결제 통장·결제일·이용 기간으로 결제 대기 금액','홈 위젯 ‘들어올 돈 · 나갈 돈’과 월말 예상 잔액']],
   ['고정 내역',['고정수입(월급처럼 금액이 매번 다른 돈): 그날이 지나면 “들어왔나요?”','고정수입 달별 기록·수정, 같은 이름의 수입은 알아서 연결','‘고정수입’·‘고정저축’ 대분류 → 상세내역 ‘고정 내역’에 함께']],
   ['넘어온 돈',['새 달이 시작되면 지난달 남은 돈을 ‘넘어온 돈’으로 넣을지 물어봐요','이번 달·지난달 한눈에서 직접 넣고 고치기']],
   ['입력·사진 인식',['카드 앱 이용내역 캡처를 한 줄씩 (취소 빼고, 0원+지원금은 바우처)','쇼핑몰 주문내역 캡처: 상품마다 한 줄, 줄마다 분류 고르기','바우처로 낸 건 바우처 용도대로 분류','문자 인식: 한 건이면 바로 저장, 고치려면 ‘수정하기’','‘삼성8901승인’도 카드로 알아보기, 우아한형제들 → 배달의민족','내역입력: 내역·금액·계산기·메모를 날짜 바로 아래로']],
-  ['그 밖에',['메뉴 › 설정 › 가계부 공략집','처음부터 다시 쓰기: 내역만 지우고 설정은 남겨요 (자동 백업)','홈 박스 금액을 원 단위까지','이전 업데이트 내역은 메뉴 › 설정 › 업데이트 내역에서']]],
+  ['그 밖에',['메뉴 › 설정 › 가계부 공략집','처음부터 다시 쓰기: 내역만 지우고 설정은 남겨요 (자동 백업)','홈 박스 금액을 원 단위까지','이전 업데이트 내역은 메뉴 › 설정 › 업데이트 내역에서','앱을 켜 둔 채 새 버전이 나오면 위에 ‘새로 보기’ 안내']]],
  add:[],
  fix:['이 달의 이벤트가 다른 달에 보이던 문제','확인 창을 앱 테마 모양으로','문자 인식 후 저장이 안 되던 문제 · 저장 안 하고 나가면 물어봐요','주문내역 사진에서 한 건만 나오던 문제','사진에서 읽은 글자가 작은 칸에만 보이던 문제']};
 const NEWS_HIST=[
@@ -1867,4 +1867,15 @@ if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceW
  addEventListener('scroll',()=>{if(pop&&tgt)place()},true);addEventListener('resize',()=>{if(pop&&tgt)place()});
 })();
 </script>
+<script id="web-update-check">
+/* 앱을 켜 둔 채 새 버전이 올라오면: 다시 볼 때(화면 켤 때) 확인해서 ‘새로 보기’ 안내 */
+(function(){const CUR=(document.documentElement.innerHTML.match(/const NEWS=\{ver:'([^']+)'/)||[])[1];if(!CUR)return;let shown=false,last=0;
+ async function chk(){if(shown||Date.now()-last<60000)return;last=Date.now();try{const r=await fetch(location.pathname,{cache:'no-store'});if(!r.ok)return;const t=await r.text(),m=t.match(/const NEWS=\{ver:'([^']+)'/);if(m&&m[1]!==CUR)bar()}catch(e){}}
+ function bar(){if(shown)return;shown=true;const w=document.createElement('div');w.className='wupd';w.innerHTML='<span><b>새 버전이 나왔어요</b><small>눌러서 바로 바꿔요</small></span><button type="button">새로 보기</button>';
+  w.onclick=()=>{try{navigator.serviceWorker&&navigator.serviceWorker.getRegistrations().then(a=>a.forEach(x=>x.update()))}catch(e){}location.reload()};document.body.append(w)}
+ document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')chk()});setInterval(()=>{if(document.visibilityState==='visible')chk()},30*60000);setTimeout(chk,8000)})();
+</script>
+<style>.wupd{position:fixed;left:50%;top:calc(10px + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:2000000;display:flex;align-items:center;gap:10px;width:min(92vw,400px);background:#fffafd;border:1px solid #e3d6f5;border-radius:16px;box-shadow:0 8px 24px rgba(110,80,160,.2);padding:9px 10px 9px 14px;font-family:inherit;color:#514765;cursor:pointer}
+.wupd span{flex:1;display:flex;flex-direction:column;font-size:13px}.wupd small{font-size:11px;color:#8d849d}
+.wupd button{border:0;border-radius:12px;height:32px;padding:0 13px;font:inherit;font-size:12.5px;font-weight:700;color:#514765;background:linear-gradient(90deg,#e6dcfa,#f8d3e3)}</style>
 </body></html>
