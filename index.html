@@ -100,6 +100,33 @@
 .vrow{padding:4px 0!important;font-size:13px}
 .vnext{display:flex;align-items:center;gap:6px;margin:8px 0 4px;padding:8px 12px;border-radius:12px;background:linear-gradient(90deg,#f1e9fd,#fbe4ef);color:#6b5a85;font-size:13px}.vnext b{color:#7a5cc4;font-weight:700}.vnext em{margin-left:auto;font-style:normal;font-weight:700;color:#8a6cd8}
 .vexp{margin-top:4px}
+
+.nw-g{margin-top:12px;text-align:left}
+.nw-g:first-child{margin-top:6px}
+.nw-gt{font-size:14px;font-weight:800;color:#5c4a86;margin:0 0 4px 2px;display:flex;align-items:center;gap:6px;-webkit-text-stroke:.2px currentColor}
+.nw-gt::before{content:'';width:4px;height:14px;border-radius:2px;background:linear-gradient(#c9b4f0,#f2a9c6)}
+.nw-g.fix .nw-gt{color:#c0588a}
+.nw-g.fix .nw-gt::before{background:#f2a9c6}
+.nw-gl{margin:0;padding:2px 0 2px 26px;font-size:12.5px;line-height:1.55;color:#514765}
+.nw-gl li{margin:2px 0}
+.nw-hb{display:flex;align-items:center;justify-content:center;gap:5px;width:100%;margin-top:14px;border:0;border-top:2px dashed #e3d6f5;background:none;padding:10px 0 4px;font-size:12.5px;color:#8b6fc9;cursor:pointer;font-family:inherit}
+.nw-hb span{transition:transform .2s}
+.nw-hb.on span{transform:rotate(180deg)}
+.nw-hl{margin-top:6px;display:flex;flex-direction:column;gap:6px}
+.nw-hi{border-radius:12px;background:#faf7fe;border:1px solid #eee7f4;overflow:hidden}
+.nw-hh{display:flex;align-items:center;gap:8px;width:100%;border:0;background:none;padding:9px 11px;font-family:inherit;color:#514765;cursor:pointer;text-align:left}
+.nw-hh b{font-size:12.5px;flex:none;color:#8b6fc9}
+.nw-hh span{flex:1;font-size:12.5px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nw-hh i{font-style:normal;color:#b9a6e6;transition:transform .2s}
+.nw-hh.on i{transform:rotate(90deg)}
+.nw-hc{padding:0 10px 10px}
+.nw-hc .nw-gt{font-size:13px}
+.nw-hc .nw-gl{font-size:12px}
+
+.askb.news .box{max-height:calc(100dvh - 48px);display:flex;flex-direction:column}
+.askb.news .nw-body{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;margin:0 -4px;padding:0 4px}
+.askb.news .acts{flex:none}
+.nw-hl[hidden],.nw-hc[hidden]{display:none}
 </style>
 <style>
 :root{--ink:#5d4a78;--mute:#a79bb3;--line:#f1e6f4;--grad:linear-gradient(90deg,#f2b84b 0%,#a98bf0 50%,#f08ab8 100%);--lav:linear-gradient(135deg,#ece2f9,#e0d2f5);--pink:linear-gradient(135deg,#fbe9f2,#efc9dd);--pale:linear-gradient(135deg,#f9f5fe,#ece2f9);--blush:linear-gradient(135deg,#fff8fb,#fbe6ef);--butter:linear-gradient(135deg,#fffaf0,#f9eab8);--cin:#8b6fc9;--cout:#d86b9c;--csav:#c4931a;--cvou:#c46b9a}
@@ -968,13 +995,13 @@ function yearView(){const Y=S.month.slice(0,4),yr=ledger().filter(x=>(x.date||''
 BIND.stat=()=>{$('#view').onclick=e=>{const t=e.target;{const dy=t.closest('[data-day]');if(dy)return go('list',{month:ymOf(dy.dataset.day),fd:dy.dataset.day})}const mv=t.closest('[data-mv]');if(mv){S.month=ymAdd(S.month,+mv.dataset.mv);return render()}const sm=t.closest('[data-sm]');if(sm){S.statMode=sm.dataset.sm;return render()}if(t.closest('[data-rep]'))return reportSheet(S.month);if(t.closest('[data-xlc]'))return xlSheet(S.statMode==='year'?'y':'m')}};
 
 /* ========== 메뉴 ========== */
-const MENU=[['기록',[['내역입력','plus'],['상세내역 (수정·삭제)','list'],['엑셀로 저장','xlsx']]],['통계',[['월별 통계','stat'],['연별 통계','statY'],['월간 리포트','report']]],['정산',[['1/N 정산하기','settle']]],['관리',[['고정지출 · 고정저축 · 고정수입','fixed'],['예산 (분류별)','budget'],['적금·예금','savings'],['이 달의 이벤트','events']]],['결제수단',[['계좌·카드','accounts'],['바우처 잔액','voucher']]],['설정',[['함께 쓰기 (공용 가계부)','share'],['분류 설정','cats'],['홈 위젯 순서','wset'],['홈 화면 (한마디·D-day)','homeset'],['한 달 시작일','pset'],['알림 설정','repset'],['백업·불러오기','backup'],['가계부 공략집 (꿀팁·설정)','tips'],['사용 안내 다시 보기','guide']]]];
+const MENU=[['기록',[['내역입력','plus'],['상세내역 (수정·삭제)','list'],['엑셀로 저장','xlsx']]],['통계',[['월별 통계','stat'],['연별 통계','statY'],['월간 리포트','report']]],['정산',[['1/N 정산하기','settle']]],['관리',[['고정지출 · 고정저축 · 고정수입','fixed'],['예산 (분류별)','budget'],['적금·예금','savings'],['이 달의 이벤트','events']]],['결제수단',[['계좌·카드','accounts'],['바우처 잔액','voucher']]],['설정',[['함께 쓰기 (공용 가계부)','share'],['분류 설정','cats'],['홈 위젯 순서','wset'],['홈 화면 (한마디·D-day)','homeset'],['한 달 시작일','pset'],['알림 설정','repset'],['백업·불러오기','backup'],['가계부 공략집 (꿀팁·설정)','tips'],['업데이트 내역','news'],['사용 안내 다시 보기','guide']]]];
 VIEWS.menu=()=>`<div class="mtop"><b class="mtt">${IC.won}${esc(R('set',{}).title||'나의 가계부')}</b></div>
  <div class="mic"><button data-m="savings"><span style="background:var(--pink)">${IC.sav}</span>적금·예금</button><button data-m="accounts"><span style="background:var(--lav)">${IC.bank}</span>계좌·카드</button><button data-m="cats"><span style="background:var(--pale)">${IC.cat}</span>분류 설정</button><button data-m="fixed"><span style="background:var(--butter)"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M12 12.5v8.5" stroke="#9b85c9" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="8" r="5.2" fill="#ef9fb4" stroke="#7a5f9e" stroke-width="1.3"/><circle cx="10.3" cy="6.4" r="1.5" fill="#fff" opacity=".8"/></svg></span>고정 항목</button><button data-m="homeset"><span style="background:var(--blush)">${IC.fx}</span>D-day 설정</button></div>
  <div class="mbody"><div class="mleft">${MENU.map(([g],i)=>`<button class="${S.menuSec===i?'on':''}" data-sec="${i}" style="--dc:${PAL[i%PAL.length]}">${g}</button>`).join('')}</div>
  <div class="mright">${MENU.map(([g,its],i)=>`<div class="mg" id="sec${i}"><i class="mdot" style="background:${PAL[i%PAL.length]}"></i>${g}</div>${its.map(([n,k])=>`<button class="mi" data-m="${k}"><span>${n}</span><i>›</i></button>`).join('')}`).join('')}</div></div>${FOOT}`;
 BIND.menu=()=>{$('#view').onclick=e=>{const s=e.target.closest('[data-sec]');if(s){S.menuSec=+s.dataset.sec;document.querySelectorAll('.mleft button').forEach((b,i)=>b.classList.toggle('on',i===S.menuSec));$('#sec'+s.dataset.sec).scrollIntoView({behavior:'smooth',block:'start'});return}
- const sb=e.target.closest('[data-savbox]');if(sb)return go('savings');const m=e.target.closest('[data-m]');if(!m)return;const k=m.dataset.m;if(k==='plus')return entrySheet();if(k==='xlsx')return xlSheet();if(k==='statY')return go('stat',{statMode:'year'});if(k==='stat')return go('stat',{statMode:'month'});if(k==='report')return reportSheet(ymAdd(curP(),-1));if(k==='calc')return entrySheet(null,{_calc:1});if(k==='guide')return guide(0);if(k==='savbox')return go('savings');go(k)}};
+ const sb=e.target.closest('[data-savbox]');if(sb)return go('savings');const m=e.target.closest('[data-m]');if(!m)return;const k=m.dataset.m;if(k==='plus')return entrySheet();if(k==='xlsx')return xlSheet();if(k==='statY')return go('stat',{statMode:'year'});if(k==='stat')return go('stat',{statMode:'month'});if(k==='report')return reportSheet(ymAdd(curP(),-1));if(k==='calc')return entrySheet(null,{_calc:1});if(k==='guide')return guide(0);if(k==='news')return newsSheet();if(k==='savbox')return go('savings');go(k)}};
 const back=t=>`<div class="ph"><button class="back" data-back>‹</button><h2>${t}</h2></div>`;
 /* ========== 가계부 공략집: 상식·꿀팁·놓치기 쉬운 점·추천 설정 (항목마다 바로 가기) ========== */
 const TIPS=[
@@ -1768,14 +1795,34 @@ BIND.backup=()=>{bindBack();$('#view').onclick=async e=>{if(e.target.closest('[d
 const CAT_VER='2026-12a';
 /* ===== 업데이트 소식: 새 버전을 처음 열 때 한 번 보여 줌 (새로 설치한 사람은 안 보여 줌) =====
    다음 업데이트 때는 ver를 바꾸고 add/fix만 고쳐 쓰면 돼요 */
-const NEWS={ver:'2026-12-14r',add:['바우처로 낸 건 가게가 아니라 바우처 용도로 분류돼요 (예: 기저귀·분유 바우처 → 육아 › 기저귀)','카드 앱 이용내역 캡처(삼성카드 등)를 사진 인식하면 가게·금액·날짜·카드(끝번호)를 한 줄씩 읽어요. 취소된 결제는 빼고, 0원+정부지원금은 바우처 지출로 넣어요','메뉴 › 백업·불러오기 › 처음부터 다시 쓰기: 내역만 모두 지우고 분류·계좌·고정 항목·설정은 남겨요 (지우기 전에 백업 파일 자동 저장)','가계부 공략집에 넘어온 돈 계산법, 고정수입·이체·통장 잔액 꿀팁을 더했어요','이체도 분류(대분류·소분류)를 고를 수 있고, 메뉴 › 분류 설정 › 이체에서 바꿀 수 있어요','수입에 ‘고정수입’, 저축에 ‘고정저축’ 대분류가 생겼어요. 직접 적을 때 고르면 상세내역 맨 위 ‘고정 내역’에 함께 보여요','고정수입 달별 기록: 고정수입을 눌러 달마다 직접 입력·금액 수정·삭제할 수 있어요. 직접 적어 둔 같은 이름의 수입(예: 경택월급)은 알아서 연결해요','구분에 ‘이체’가 생겼어요: 내 통장끼리 옮긴 돈은 이체로 적으면 수입·지출 합계에 안 들어가요 (대분류 ‘계좌이체’는 이체로 옮겨요)','통장별 잔액: 계좌·카드에서 통장마다 기준 잔액을 한 번 넣으면 지금 잔액이 계산돼요','카드값 대기: 카드 이름을 눌러 결제 통장·결제일·이용 기간을 넣으면 결제 대기·쓰는 중 금액을 보여 줘요','홈 위젯 ‘들어올 돈 · 나갈 돈’: 월말까지 들어올 돈·나갈 돈(고정수입·고정지출·카드값·이벤트)과 월말 예상 잔액 (홈 위젯 순서에서 켜고 끄기)','고정수입: 월급처럼 날짜는 같고 금액이 매번 다른 돈을 등록하면, 그날이 지나 앱을 열 때 “들어왔나요?” 하고 지난번 금액을 채워서 물어봐요 (메뉴 › 고정지출 · 고정저축 · 고정수입)','메뉴 › 설정 › 가계부 공략집: 가계부 상식·꿀팁·놓치기 쉬운 점·추천 설정을 모았어요 (항목마다 바로 가기)','지난달 한눈에 아래에서 지난달에 넘어온 돈도 넣거나 고칠 수 있어요','지난달에서 넘어온 돈: 새 달이 시작되면 통계로 계산한 지난달 남은 돈을 보여 주고, 맞으면 ‘넘어온 돈’으로 넣을지 물어봐요 (메뉴 › 알림 설정 › 앱 열 때에서 끄기)','이번 달 한눈에 아래에서 넘어온 돈을 직접 넣거나 고칠 수 있어요','최근 내역 날짜를 제목 왼쪽으로','지난달에서 넘어온 돈: 지난달 남은 돈이 이번 달 첫날 ‘수입 › 이월’로 자동 기록돼요. 금액을 고치면 그대로 두고, 지우면 그 달은 다시 안 만들어요','쇼핑몰 주문내역 캡처를 사진 인식하면 상품마다 한 줄씩 나뉘고, 고른 사진을 보면서 줄마다 분류·소분류(▾)를 고를 수 있어요','내역입력에서 연 문자 인식은 ‘확인’을 누르면 입력 화면에 채워져요 (바로 저장 안 함)','문자 인식: ‘붙여넣기’ 버튼을 입력칸 오른쪽 위로, 한 건이면 ‘저장’ 한 번으로 저장 · 고치려면 ‘수정하기’','‘삼성8901승인’처럼 와도 삼성카드로 알아보고 등록한 카드를 골라 둬요 · 우아한형제들은 배달의민족(식비·외식)으로','내역입력: 내역·금액·계산기·메모가 날짜 바로 아래로','홈 고정지출·바우처 박스에 금액을 원 단위까지 전부 보여 줘요'],fix:['이 달의 이벤트가 한 달 시작일(예: 25일)과 맞지 않게 다른 달에 보이던 문제 · 그래서 홈에 안 뜨던 문제','삭제할까요? 같은 확인 창을 앱 테마 모양으로','문자 인식 후 저장이 안 돼 기록이 사라진 것처럼 보이던 문제 · 저장 안 하고 나가면 한 번 물어봐요','주문내역 사진에서 여러 건인데 한 건만 나오던 문제','사진에서 읽은 글자가 작은 칸에만 보이던 문제']};
+/* 업데이트 소식: 새 기능은 groups에 분류별로 짧게 (한 줄 = 한 가지). 같은 분류는 합치고, 지난 건 NEWS_HIST로 옮겨요. */
+const NEWS={ver:'2026-12-14s',
+ groups:[
+  ['돈의 흐름 (통장·카드·이체)',['구분에 ‘이체’: 내 통장끼리 옮긴 돈은 합계에서 빠져요 (분류도 직접)','통장별 잔액: 기준 잔액을 한 번만 넣으면 지금 잔액 계산','카드값 대기: 결제 통장·결제일·이용 기간으로 결제 대기 금액','홈 위젯 ‘들어올 돈 · 나갈 돈’과 월말 예상 잔액']],
+  ['고정 내역',['고정수입(월급처럼 금액이 매번 다른 돈): 그날이 지나면 “들어왔나요?”','고정수입 달별 기록·수정, 같은 이름의 수입은 알아서 연결','‘고정수입’·‘고정저축’ 대분류 → 상세내역 ‘고정 내역’에 함께']],
+  ['넘어온 돈',['새 달이 시작되면 지난달 남은 돈을 ‘넘어온 돈’으로 넣을지 물어봐요','이번 달·지난달 한눈에서 직접 넣고 고치기']],
+  ['입력·사진 인식',['카드 앱 이용내역 캡처를 한 줄씩 (취소 빼고, 0원+지원금은 바우처)','쇼핑몰 주문내역 캡처: 상품마다 한 줄, 줄마다 분류 고르기','바우처로 낸 건 바우처 용도대로 분류','문자 인식: 한 건이면 바로 저장, 고치려면 ‘수정하기’','‘삼성8901승인’도 카드로 알아보기, 우아한형제들 → 배달의민족','내역입력: 내역·금액·계산기·메모를 날짜 바로 아래로']],
+  ['그 밖에',['메뉴 › 설정 › 가계부 공략집','처음부터 다시 쓰기: 내역만 지우고 설정은 남겨요 (자동 백업)','홈 박스 금액을 원 단위까지','이전 업데이트 내역은 메뉴 › 설정 › 업데이트 내역에서']]],
+ add:[],
+ fix:['이 달의 이벤트가 다른 달에 보이던 문제','확인 창을 앱 테마 모양으로','문자 인식 후 저장이 안 되던 문제 · 저장 안 하고 나가면 물어봐요','주문내역 사진에서 한 건만 나오던 문제','사진에서 읽은 글자가 작은 칸에만 보이던 문제']};
+const NEWS_HIST=[
+ {d:'12월 12일',t:'바우처 · 예산 · 엑셀 · 할부',g:[['바우처',['잔액형(지역화폐·상품권 등)과 한도형(보육료·문화누리 등) 등록','자동 충전 주기 (매달~1년·직접), 이름 버튼 추가·삭제','명세서 0원 + 정부지원금은 바우처 결제로']],['예산',['홈 예산을 한 줄 크게, 분류별 사용률·초과/남음','지금쯤 계획보다 얼마나 더·덜 썼는지','결제수단 비율과 신용카드 목표 비율']],['고정·할부',['고정저축(청약·IRP·적금 등) 자동 기록','고정지출에 카드·계좌 고르기, 소분류 바로 추가','카드 할부 개월을 고르면 매달 나눠서 자동 기록']],['사진 인식',['명세서 여러 장 한꺼번에 (겹친 내역은 빼요)','날짜가 먼저 나오는 카드·은행 화면도','청구할인·포인트 사용 반영']],['리포트·엑셀',['연말정산 도우미 (공제 문턱·다음 달 추천 카드)','엑셀 새 디자인 4장, 기간 골라 받기','홈에서 중간 점검·지난달 리포트 바로 열기','상세내역 메모 그림을 누르면 펼쳐 보기']]],f:['나란히 있는 버튼을 이어지는 그라데이션으로','엑셀·백업 아이콘을 앱 테마 그림으로']},
+ {d:'12월 10일',t:'통계 · 월 리포트',g:[['통계·리포트',['통계 맨 위에 총지출·날짜 달력·주별 지출','월 리포트: 결제수단·주·날 순위','달이 끝나기 전엔 가벼운 중간 점검','이번 달 한마디 (잘한 점·아껴 볼 곳)','리포트 끝에 엑셀·백업 버튼, 백업 안내']],['입력',['통장·은행 앱 거래내역도 사진 인식','가게 이름의 (주)·주식회사는 빼고 저장','지난번에 고른 결제 수단·카드 기억']]],f:['금액 칸에 0이 붙거나 중간에서 지울 때 뒤 숫자가 지워지던 것','통장 거래내역에서 잔액을 거래로 읽던 것','쿠팡이 Ag로 읽히던 것']},
+ {d:'12월 9일',t:'입력 편하게 · 검색',g:[['입력',['내역 칸을 누르면 전에 적은 이름이 칩으로 (분류·카드도 같이)','가게 이름만 적어도 분류를 알아서','명세서 캡처로 여러 건 한 번에 (이미 적은 건 빼요)']],['상세내역',['검색: 가게·메모·분류·카드·금액으로','그 자리에서 바로 수정·저장','‘카드 › 삼성’처럼 카드 이름 표시']]],f:['날짜 달력에 테마가 안 맞던 것','명세서 캡처 인식 정확도','도넛 그래프 조각 경계']}];
+
+const nwEsc=x=>String(x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const nwGroups=g=>(g||[]).map(([t,a])=>`<div class="nw-g"><div class="nw-gt">${nwEsc(t)}</div><ul class="nw-gl">${a.map(x=>`<li>${nwEsc(x)}</li>`).join('')}</ul></div>`).join('');
+const nwFix=a=>a&&a.length?`<div class="nw-g fix"><div class="nw-gt">고친 오류</div><ul class="nw-gl">${a.map(x=>`<li>${nwEsc(x)}</li>`).join('')}</ul></div>`:'';
+const nwHist=()=>`<button type="button" class="nw-hb" data-nwh>이전 업데이트 내역 <span>▾</span></button><div class="nw-hl" hidden>${NEWS_HIST.map((h,i)=>`<div class="nw-hi"><button type="button" class="nw-hh" data-nwi="${i}"><b>${nwEsc(h.d)}</b><span>${nwEsc(h.t)}</span><i>›</i></button><div class="nw-hc" hidden>${nwGroups(h.g)}${nwFix(h.f)}</div></div>`).join('')}</div>`;
+const nwBody=()=>nwGroups(NEWS.groups)+nwFix(NEWS.fix)+nwHist();
+const nwClick=e=>{const hb=e.target.closest('[data-nwh]');if(hb){const l=hb.nextElementSibling;l.hidden=!l.hidden;hb.classList.toggle('on',!l.hidden);return true}
+ const hi=e.target.closest('[data-nwi]');if(hi){const c=hi.nextElementSibling;c.hidden=!c.hidden;hi.classList.toggle('on',!c.hidden);return true}return false};
 function newsSheet(after){const w=document.createElement('div');w.className='sheet center askb news';document.body.append(w);
  const li=a=>a.map(x=>`<li>${esc(x)}</li>`).join('');
  w.innerHTML=`<div class="box"><div class="nw-badge">✨ 업데이트</div><h3>이런 게 달라졌어요</h3>
-  ${NEWS.add.length?`<div class="nw-h add">추가된 기능</div><ul class="nw-l add">${li(NEWS.add)}</ul>`:''}
-  ${NEWS.fix.length?`<div class="nw-h fix">고친 오류</div><ul class="nw-l fix">${li(NEWS.fix)}</ul>`:''}
+  <div class="nw-body">${nwBody()}</div>
   <div class="acts"><button class="btn" data-ok>확인</button></div></div>`;
- w.onclick=e=>{if(e.target===w||e.target.closest('[data-ok]')){W('newsVer',NEWS.ver);w.remove();if(after)after()}}}
+ w.onclick=e=>{if(nwClick(e))return;if(e.target===w||e.target.closest('[data-ok]')){W('newsVer',NEWS.ver);w.remove();if(after)after()}}}
 function newsAsk(after){if(R('newsVer','')===NEWS.ver){if(after)after();return}newsSheet(after)}
 function catUpdateAsk(){if(R('catVer','')===CAT_VER)return false;const saved=R('cats',null);
  if(!saved||JSON.stringify(saved)===JSON.stringify(DEFCATS)){W('catVer',CAT_VER);return false}
