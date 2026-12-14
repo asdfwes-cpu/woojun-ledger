@@ -1923,7 +1923,7 @@ html,body{overflow-x:hidden;max-width:100%}
 (function(){const MIN=.72,SEL='.btn,.chip,.wh,.lbl,.tab,.seg>*,.mi>span,.wnow,.row>span,h1,h2,h3';let busy=false,t=null;
  const reset=e=>{if(e.dataset.fs0){e.style.fontSize='';e.style.paddingLeft='';e.style.paddingRight=''}};
  function fitEl(e){if(!e.offsetParent||e.closest('.fit-skip'))return;reset(e);const cs=getComputedStyle(e);if(cs.whiteSpace!=='nowrap'&&!e.matches('.btn,.chip'))return;
-  const r=e.getBoundingClientRect(),vw=document.documentElement.clientWidth,need=e.scrollWidth;let have=e.clientWidth;const lim=vw-6-r.left;if(r.left>=0&&lim<have+ (need-e.clientWidth))have=Math.min(have,lim-(r.width-e.clientWidth));if(!have||need<=have+1)return;const f0=parseFloat(cs.fontSize);e.dataset.fs0=f0;
+  const r=e.getBoundingClientRect(),vw=document.documentElement.clientWidth,need=e.scrollWidth;let have=e.clientWidth;const lim=vw-6-r.left;if(r.left>=0&&r.left<vw-20&&lim<have+ (need-e.clientWidth))have=Math.min(have,lim-(r.width-e.clientWidth));if(!have||need<=have+1)return;const f0=parseFloat(cs.fontSize);e.dataset.fs0=f0;
   const k=Math.max(MIN,have/need*0.98);e.style.fontSize=(f0*k).toFixed(2)+'px';if(e.matches('.btn,.chip')){const pl=parseFloat(cs.paddingLeft),pr=parseFloat(cs.paddingRight);e.style.paddingLeft=Math.max(4,pl*k)+'px';e.style.paddingRight=Math.max(4,pr*k)+'px'}}
  function fitRow(r){const ch=[...r.children].filter(c=>c.offsetParent);if(ch.length<2||ch.length>6)return;r.classList.remove('fitrow');ch.forEach(reset);
   const top=ch[0].offsetTop;if(ch.every(c=>c.offsetTop===top))return;const gap=parseFloat(getComputedStyle(r).columnGap)||6,need=ch.reduce((s,c)=>s+c.getBoundingClientRect().width,0)+gap*(ch.length-1),have=r.clientWidth;
