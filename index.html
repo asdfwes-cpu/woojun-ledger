@@ -1796,13 +1796,13 @@ const CAT_VER='2026-12a';
 /* ===== 업데이트 소식: 새 버전을 처음 열 때 한 번 보여 줌 (새로 설치한 사람은 안 보여 줌) =====
    다음 업데이트 때는 ver를 바꾸고 add/fix만 고쳐 쓰면 돼요 */
 /* 업데이트 소식: 새 기능은 groups에 분류별로 짧게 (한 줄 = 한 가지). 같은 분류는 합치고, 지난 건 NEWS_HIST로 옮겨요. */
-const NEWS={ver:'2026-12-14t',
+const NEWS={ver:'2026-12-14u',
  groups:[
   ['돈의 흐름 (통장·카드·이체)',['구분에 ‘이체’: 내 통장끼리 옮긴 돈은 합계에서 빠져요 (분류도 직접)','통장별 잔액: 기준 잔액을 한 번만 넣으면 지금 잔액 계산','카드값 대기: 결제 통장·결제일·이용 기간으로 결제 대기 금액','홈 위젯 ‘들어올 돈 · 나갈 돈’과 월말 예상 잔액']],
   ['고정 내역',['고정수입(월급처럼 금액이 매번 다른 돈): 그날이 지나면 “들어왔나요?”','고정수입 달별 기록·수정, 같은 이름의 수입은 알아서 연결','‘고정수입’·‘고정저축’ 대분류 → 상세내역 ‘고정 내역’에 함께']],
   ['넘어온 돈',['새 달이 시작되면 지난달 남은 돈을 ‘넘어온 돈’으로 넣을지 물어봐요','이번 달·지난달 한눈에서 직접 넣고 고치기']],
   ['입력·사진 인식',['카드 앱 이용내역 캡처를 한 줄씩 (취소 빼고, 0원+지원금은 바우처)','쇼핑몰 주문내역 캡처: 상품마다 한 줄, 줄마다 분류 고르기','바우처로 낸 건 바우처 용도대로 분류','문자 인식: 한 건이면 바로 저장, 고치려면 ‘수정하기’','‘삼성8901승인’도 카드로 알아보기, 우아한형제들 → 배달의민족','내역입력: 내역·금액·계산기·메모를 날짜 바로 아래로']],
-  ['그 밖에',['메뉴 › 설정 › 가계부 공략집','처음부터 다시 쓰기: 내역만 지우고 설정은 남겨요 (자동 백업)','홈 박스 금액을 원 단위까지','이전 업데이트 내역은 메뉴 › 설정 › 업데이트 내역에서','앱을 켜 둔 채 새 버전이 나오면 위에 ‘새로 보기’ 안내']]],
+  ['그 밖에',['메뉴 › 설정 › 가계부 공략집','처음부터 다시 쓰기: 내역만 지우고 설정은 남겨요 (자동 백업)','홈 박스 금액을 원 단위까지','이전 업데이트 내역은 메뉴 › 설정 › 업데이트 내역에서','앱을 켜 둔 채 새 버전이 나오면 위에 ‘새로 보기’ 안내','글씨를 크게 쓰는 폰에서도 버튼·칩이 줄바꿈되지 않게 크기를 맞춰요']]],
  add:[],
  fix:['이 달의 이벤트가 다른 달에 보이던 문제','확인 창을 앱 테마 모양으로','문자 인식 후 저장이 안 되던 문제 · 저장 안 하고 나가면 물어봐요','주문내역 사진에서 한 건만 나오던 문제','사진에서 읽은 글자가 작은 칸에만 보이던 문제']};
 const NEWS_HIST=[
@@ -1878,4 +1878,29 @@ if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceW
 <style>.wupd{position:fixed;left:50%;top:calc(10px + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:2000000;display:flex;align-items:center;gap:10px;width:min(92vw,400px);background:#fffafd;border:1px solid #e3d6f5;border-radius:16px;box-shadow:0 8px 24px rgba(110,80,160,.2);padding:9px 10px 9px 14px;font-family:inherit;color:#514765;cursor:pointer}
 .wupd span{flex:1;display:flex;flex-direction:column;font-size:13px}.wupd small{font-size:11px;color:#8d849d}
 .wupd button{border:0;border-radius:12px;height:32px;padding:0 13px;font:inherit;font-size:12.5px;font-weight:700;color:#514765;background:linear-gradient(90deg,#e6dcfa,#f8d3e3)}</style>
+<style id="fit-css">
+html,body{overflow-x:hidden;max-width:100%}
+.btn,.chip,.wh,.lbl,.mi>span,.wnow,.row>span{white-space:nowrap}
+.mi>span{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.acts>.btn{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.subh{white-space:nowrap}.subh small{white-space:normal;min-width:0}
+.chips.fitrow{flex-wrap:nowrap}
+.chips.fitrow>.chip{flex:0 1 auto;min-width:0}
+</style>
+<script id="fit-text">
+/* 글씨가 큰 폰(글자 크기 설정)에서도 버튼·칩·제목이 줄바꿈되지 않게: 넘치면 그 칸에 맞게 글씨를 조금씩 줄여요 (최소 72%) */
+(function(){const MIN=.72,SEL='.btn,.chip,.wh,.lbl,.tab,.seg>*,.mi>span,.wnow,.row>span,h1,h2,h3';let busy=false,t=null;
+ const reset=e=>{if(e.dataset.fs0){e.style.fontSize='';e.style.paddingLeft='';e.style.paddingRight=''}};
+ function fitEl(e){if(!e.offsetParent||e.closest('.fit-skip'))return;reset(e);const cs=getComputedStyle(e);if(cs.whiteSpace!=='nowrap'&&!e.matches('.btn,.chip'))return;
+  const r=e.getBoundingClientRect(),vw=document.documentElement.clientWidth,need=e.scrollWidth;let have=e.clientWidth;const lim=vw-6-r.left;if(r.left>=0&&lim<have+ (need-e.clientWidth))have=Math.min(have,lim-(r.width-e.clientWidth));if(!have||need<=have+1)return;const f0=parseFloat(cs.fontSize);e.dataset.fs0=f0;
+  const k=Math.max(MIN,have/need*0.98);e.style.fontSize=(f0*k).toFixed(2)+'px';if(e.matches('.btn,.chip')){const pl=parseFloat(cs.paddingLeft),pr=parseFloat(cs.paddingRight);e.style.paddingLeft=Math.max(4,pl*k)+'px';e.style.paddingRight=Math.max(4,pr*k)+'px'}}
+ function fitRow(r){const ch=[...r.children].filter(c=>c.offsetParent);if(ch.length<2||ch.length>6)return;r.classList.remove('fitrow');ch.forEach(reset);
+  const top=ch[0].offsetTop;if(ch.every(c=>c.offsetTop===top))return;const gap=parseFloat(getComputedStyle(r).columnGap)||6,need=ch.reduce((s,c)=>s+c.getBoundingClientRect().width,0)+gap*(ch.length-1),have=r.clientWidth;
+  const k=have/need;if(k<.6)return;r.classList.add('fitrow');ch.forEach(c=>{const cs=getComputedStyle(c),f0=parseFloat(cs.fontSize);c.dataset.fs0=f0;c.style.fontSize=(f0*k*.97).toFixed(2)+'px';c.style.paddingLeft=Math.max(4,parseFloat(cs.paddingLeft)*k*.95)+'px';c.style.paddingRight=Math.max(4,parseFloat(cs.paddingRight)*k*.95)+'px'})}
+ function fitRow2(r){const ch=[...r.children].filter(c=>c.offsetParent);if(ch.length<2||ch.length>8)return;ch.forEach(reset);const need=r.scrollWidth,have=r.clientWidth;if(need<=have+1)return;const k=Math.max(MIN,have/need*.97);ch.forEach(c=>{const cs=getComputedStyle(c),f0=parseFloat(cs.fontSize);c.dataset.fs0=f0;c.style.fontSize=(f0*k).toFixed(2)+'px';c.style.paddingLeft=Math.max(4,parseFloat(cs.paddingLeft)*k)+'px';c.style.paddingRight=Math.max(4,parseFloat(cs.paddingRight)*k)+'px'})}
+ function run(){if(busy)return;busy=true;try{document.querySelectorAll('.chips').forEach(fitRow);document.querySelectorAll('#view div,#view section').forEach(r=>{if(r.classList.contains('chips'))return;const cs=getComputedStyle(r);if(cs.display!=='flex'||cs.flexWrap!=='nowrap'||cs.overflowX==='auto'||cs.overflowX==='scroll')return;if(r.scrollWidth>r.clientWidth+1&&[...r.children].every(c=>c.matches('button,.chip,.btn')))fitRow2(r)});document.querySelectorAll(SEL).forEach(e=>{if(!e.closest('.chips.fitrow'))fitEl(e)})}catch(x){}setTimeout(()=>busy=false,50)}
+ const kick=()=>{clearTimeout(t);t=setTimeout(run,60)};
+ const boot=()=>{new MutationObserver(kick).observe(document.body,{childList:true,subtree:true});addEventListener('resize',kick);run()};
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();window.famFitText=run})();
+</script>
 </body></html>
