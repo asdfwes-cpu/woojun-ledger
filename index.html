@@ -1444,7 +1444,7 @@ VIEWS.share=()=>{const c=R('sync',{}),on=!!c.url,t=c.last?new Date(c.last):null;
  const ml=Object.entries(mem).sort((a,b)=>(a[0]===c.who?-1:b[0]===c.who?1:0)||String(b[1].d).localeCompare(String(a[1].d)));
  const md=d=>d?`${+d.slice(5,7)}/${+d.slice(8,10)}`:'';
  const host=u=>String(u||'').replace(/^https?:\/\//,'').replace(/\/+$/,'');
- return `<div class="page">${back('함께 쓰기')}
+ return `<div class="page shpage">${back('함께 쓰기')}
  <div class="card mb10"><div class="wh">공용 가계부</div><div class="t">가족이 각자 폰에서 같은 가계부를 같이 써요. 우리 가족 전용 서버(Cloudflare, 무료) 주소와 비밀번호를 똑같이 넣으면 기록·분류·고정지출·예산이 서로 맞춰져요.</div>
  <div class="shst"><i class="${on?(syncErr?'err':'on'):''}"></i>${on?(syncErr?'연결 문제: '+esc(syncErr):`연결됨${t?` · 마지막 맞춤 ${t.getMonth()+1}/${t.getDate()} ${pad(t.getHours())}:${pad(t.getMinutes())}`:''}`):'아직 연결 안 됨'}</div>
  ${on?`<div class="shrow"><span>서버 주소</span><b>${esc(host(c.url))}</b><button class="btn sm pale" data-shbox="url">보기·바꾸기</button></div>
@@ -1453,8 +1453,8 @@ VIEWS.share=()=>{const c=R('sync',{}),on=!!c.url,t=c.last?new Date(c.last):null;
  <div class="acts"><button class="btn pale" data-off>연결 끊기</button><button class="btn" data-now>지금 맞추기</button></div>`
  :`<button class="btn" style="width:100%;margin-top:4px" data-shbox="new">서버 연결하기</button>`}</div>
  ${on?`<div class="card mb10"><div class="wh">함께 쓰는 사람 <small class="t">${ml.length}명</small></div>${ml.length?ml.map(([n,o])=>`<div class="shmem"><em class="byt" style="${byCol(n)}">${esc(n)}</em><span>${n===c.who?'이 폰 · ':''}${o.d?'마지막 접속 '+md(o.d):'앱 업데이트 전'}${o.c?` · 기록 ${o.c}건`:''}</span>${n!==c.who?`<button class="btn xs pale" data-mdel="${esc(n)}">빼기</button>`:''}</div>`).join(''):'<div class="empty">아직 없어요</div>'}<div class="t" style="margin-top:6px">각 폰에서 정한 ‘내 이름’이 보여요. 이름을 바꾸면 예전 이름은 ‘빼기’로 정리하세요.</div></div>`:''}
- <div class="card mb10"><div class="wh">서버 처음 만드는 사람</div><div class="t">가족 중 한 사람만 처음 한 번 만들면 돼요(Cloudflare 무료). 아래 버튼으로 서버 코드를 복사해서 Cloudflare Worker 코드 편집 화면에 붙여 넣으세요.</div><button class="btn pale" style="width:100%;margin-top:10px" data-wcopy>서버 코드 복사</button></div>
- <div class="card"><div class="wh">처음 연결할 때</div><div class="t">이 폰에 있던 기록은 서버 기록과 합쳐져요(지워지지 않아요). 분류·고정지출·예산 같은 설정은 서버에 이미 있으면 서버 것을 따라가요. 연결 끊기를 해도 이 폰의 기록은 그대로 남아요.</div></div></div>`};
+ ${on?'':`<div class="card mb10 shnew"><div class="wh">서버 처음 만드는 사람</div><div class="t">가족 중 한 사람만 처음 한 번 만들면 돼요(Cloudflare 무료). 서버 코드를 복사해서 Cloudflare Worker 코드 편집 화면에 붙여 넣으세요.</div><button class="btn pale" data-wcopy>서버 코드 복사</button></div>`}
+ <div class="t shnote">· 이 폰에 있던 기록은 서버 기록과 합쳐져요(지워지지 않아요).<br>· 연결 끊기를 해도 이 폰의 기록은 그대로 남아요.${on?'<br>· 서버를 새로 만들 땐 <button class="shlink" data-wcopy>서버 코드 복사</button>':''}</div></div>`};
 
 /* 함께 쓰기: 주소·비밀번호·이름은 창에서만 바꿔요 (실수로 지우지 않게) */
 function shBox(mode){const c=R('sync',{}),w=document.createElement('div');w.className='sheet center askb shb';document.body.append(w);
@@ -1827,7 +1827,7 @@ const CAT_VER='2026-12a';
 /* ===== 업데이트 소식: 새 버전을 처음 열 때 한 번 보여 줌 (새로 설치한 사람은 안 보여 줌) =====
    다음 업데이트 때는 ver를 바꾸고 add/fix만 고쳐 쓰면 돼요 */
 /* 업데이트 소식: 새 기능은 groups에 분류별로 짧게 (한 줄 = 한 가지). 같은 분류는 합치고, 지난 건 NEWS_HIST로 옮겨요. */
-const NEWS={ver:'2026-12-14v',
+const NEWS={ver:'2026-12-14w',
  groups:[
   ['돈의 흐름 (통장·카드·이체)',['구분에 ‘이체’: 내 통장끼리 옮긴 돈은 합계에서 빠져요 (분류도 직접)','통장별 잔액: 기준 잔액을 한 번만 넣으면 지금 잔액 계산','카드값 대기: 결제 통장·결제일·이용 기간으로 결제 대기 금액','홈 위젯 ‘들어올 돈 · 나갈 돈’과 월말 예상 잔액']],
   ['고정 내역',['고정수입(월급처럼 금액이 매번 다른 돈): 그날이 지나면 “들어왔나요?”','고정수입 달별 기록·수정, 같은 이름의 수입은 알아서 연결','‘고정수입’·‘고정저축’ 대분류 → 상세내역 ‘고정 내역’에 함께']],
@@ -1909,6 +1909,21 @@ if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceW
 <style>.wupd{position:fixed;left:50%;top:calc(10px + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:2000000;display:flex;align-items:center;gap:10px;width:min(92vw,400px);background:#fffafd;border:1px solid #e3d6f5;border-radius:16px;box-shadow:0 8px 24px rgba(110,80,160,.2);padding:9px 10px 9px 14px;font-family:inherit;color:#514765;cursor:pointer}
 .wupd span{flex:1;display:flex;flex-direction:column;font-size:13px}.wupd small{font-size:11px;color:#8d849d}
 .wupd button{border:0;border-radius:12px;height:32px;padding:0 13px;font:inherit;font-size:12.5px;font-weight:700;color:#514765;background:linear-gradient(90deg,#e6dcfa,#f8d3e3)}</style>
+<style id="share-compact">
+.shpage .card{padding:13px 15px}.shpage .mb10{margin-bottom:8px}
+.shpage .t{font-family:'Dotum','돋움','Apple SD Gothic Neo','Noto Sans KR',sans-serif;font-size:11.5px;line-height:1.5;color:#9a90a8}
+.shpage .wh small.t{font-size:11px}
+.shpage .shst{margin:6px 0 4px}
+.shpage .shrow{padding:6px 0}
+.shpage .shrow .btn{height:28px;padding:0 10px;font-size:12px}
+.shpage .acts{margin-top:10px}.shpage .acts .btn{height:38px}
+.shpage .shmem{padding:5px 0}
+.shpage .shnew{display:grid;grid-template-columns:1fr auto;gap:4px 10px;align-items:center}
+.shpage .shnew .wh{grid-column:1/-1;margin-bottom:0}
+.shpage .shnew .btn{height:34px;padding:0 12px;font-size:12.5px;white-space:nowrap}
+.shpage .shnote{padding:2px 6px 0;line-height:1.7}
+.shpage .shlink{border:0;background:none;padding:0;font:inherit;color:#8b6fc9;text-decoration:underline;text-underline-offset:2px;cursor:pointer}
+</style>
 <style id="fit-css">
 html,body{overflow-x:hidden;max-width:100%}
 .btn,.chip,.wh,.lbl,.mi>span,.wnow,.row>span{white-space:nowrap}
