@@ -248,7 +248,11 @@ html,body{touch-action:pan-x pan-y}
 .wtop{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;gap:4px}.wtop small{display:block;font-size:11px;color:#a79bb3}.wtop b{font-size:15px;font-weight:600}
 .wsh{display:block!important}.wsh .it1{display:flex;align-items:center}.wsm{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin-top:4px;font-size:12px;color:#8a7d99}.wsm em{font-style:normal;font-size:11px;padding:1px 8px;border-radius:9px}
 .wd{background:#efe8fb;color:#7a62b8}.wc{background:#fdf1d6;color:#b8801c}.wok{background:#e2f5ec;color:#2f8a67}
-.wbt{display:flex;gap:5px;margin-top:6px}.wbt .btn{flex:1;height:30px;min-height:0;font-size:12px;padding:0 6px}
+.wbt{display:flex;gap:5px;margin-top:6px;justify-content:flex-end}
+.wb,.phb{height:26px;padding:0 11px;border-radius:13px;font-size:11.5px;color:#7d6aa8;background:linear-gradient(135deg,#fff,#f8f4fc);border:1px solid #eadff2;white-space:nowrap}
+.phb{height:30px;padding:0 13px;font-size:12.5px;border-radius:15px}
+.wb.pr,.phb.pr{background:linear-gradient(135deg,#c9b6f2,#f4a7c6);color:#fff;border-color:transparent;font-weight:600}
+.phb.on{background:linear-gradient(135deg,#fbe3ee,#f6d6e6);color:#c0507f;border-color:#f3c6da}
 .wask h3 small{font-size:13px;color:#c0507f;font-weight:500}
 .wv{border-radius:14px;padding:10px 12px;margin:6px 0 8px}.wv b{display:block;font-size:15px}.wv span{font-size:12px;color:#7d728c}.wv.ok{background:#e9f7f0}.wv.ok b{color:#2f8a67}.wv.mid{background:#fdf5e2}.wv.mid b{color:#b8801c}.wv.no{background:#fdecf2}.wv.no b{color:#c0507f}
 .wpts>div{display:flex;gap:7px;font-size:12.5px;line-height:1.5;color:#5e5070;padding:3px 0}.wpts i{flex:none;width:8px;height:8px;border-radius:50%;margin-top:6px}.wpts .ok i{background:#7cc9a4}.wpts .mid i{background:#f2c94c}.wpts .no i{background:#ee86b2}.wpts .wait i{background:#b9a2ee}
@@ -746,7 +750,7 @@ BIND.home=()=>{
 /* ========== 자세히 입력 / 수정 ========== */
 
 /* ========== 색 막대: 내역 맨 앞 세로 막대 (색 이름표로 묶기) ========== */
-const CLRS=['#f08f7f','#f5a35c','#7fb8e6','#4fb0ae','#a3b85f','#c49a7c'];
+const CLRS=['#d4ea3f','#3fd9c8','#4cbcf5','#7f95ff','#ff8a6b','#ffad33'];
 const clrTags=()=>R('clrTags',[]);
 const clrRecent=()=>{const o=[];sortD(ledger()).forEach(x=>{if(x.clr&&!o.includes(x.clr))o.push(x.clr)});return o.slice(0,6)};
 const clrName=c=>(clrTags().find(t=>t.c===c)||{}).n||'';
@@ -1360,12 +1364,11 @@ const WCOOL=3;/* 충동구매 방지: 넣고 3일은 고민하는 시간 */
 VIEWS.wish=()=>{const L=wishL(),act=L.filter(w=>!w.st),done=L.filter(w=>w.st),saved=done.filter(w=>w.st==='skip').reduce((a,w)=>a+num(w.price),0),bought=done.filter(w=>w.st==='buy').length;
  const card=w=>{const d=dSince(w.at),cool=d<WCOOL;return `<div class="it wsh${cool?' cool':''}" data-wi="${w.id}"><div class="it1"><span class="nm">${esc(w.name)}</span><i class="ld"></i><b class="c-out">${num(w.price)?won(num(w.price)):''}</b></div>
   <div class="wsm"><em class="wd">${d?`고민한 지 ${d}일째`:'오늘 담았어요'}</em>${cool?`<em class="wc">${WCOOL-d}일 더 생각해 봐요</em>`:'<em class="wok">결정해도 좋아요</em>'}${w.why?`<span>${esc(w.why)}</span>`:''}</div>
-  <div class="wbt"><button class="btn xs pale" data-wask="${w.id}">살까 말까 물어보기</button><button class="btn xs pale" data-wbuy="${w.id}">샀어요</button><button class="btn xs pale" data-wskip="${w.id}">안 살래요</button></div></div>`};
- return `<div class="page">${back('살까 말까')}
+  <div class="wbt"><button class="wb pr" data-wask="${w.id}">물어보기</button><button class="wb" data-wbuy="${w.id}">샀어요</button><button class="wb" data-wskip="${w.id}">안 살래요</button></div></div>`};
+ return `<div class="page">${back('살까 말까').replace('</div>',`<span class="r">${done.length?`<button class="phb${S.wDone?' on':''}" data-wdone>결정한 것 ${done.length}</button>`:''}<button class="phb pr" data-wadd>＋ 담기</button></span></div>`)}
  <div class="card wtop"><div><small>고민 중</small><b>${act.length}개</b></div><div><small>참아서 아낀 돈</small><b class="c-sav">${won(saved)}</b></div><div><small>결국 산 것</small><b>${bought}개</b></div></div>
- <button class="btn" style="width:100%;margin:8px 0" data-wadd>＋ 갖고 싶은 것 담기</button>
  <div class="card">${act.length?act.sort((a,b)=>String(a.at).localeCompare(String(b.at))).map(card).join(''):'<div class="empty">갖고 싶은 게 생기면 바로 사지 말고 여기에 먼저 담아 봐요</div>'}</div>
- ${done.length?`<div class="card mt10"><div class="wh">결정한 것</div>${done.sort((a,b)=>String(b.dec).localeCompare(String(a.dec))).map(w=>`<div class="it" data-wi="${w.id}"><span class="nm">${esc(w.name)}</span><i class="ld"></i><b class="${w.st==='skip'?'c-sav':'c-out'}">${num(w.price)?won(num(w.price)):''}</b><span class="sm">${w.st==='skip'?'안 샀어요 · 아낀 돈':'샀어요'} · ${dSince(w.at)-dSince(w.dec)}일 고민 · ${String(w.dec).slice(5).replace('-','.')}${w.st==='skip'?'':` <button class="btn xs pale" data-wundo="${w.id}">되돌리기</button>`}</span></div>`).join('')}</div>`:''}
+ ${done.length&&S.wDone?`<div class="card mt10"><div class="wh">결정한 것</div>${done.sort((a,b)=>String(b.dec).localeCompare(String(a.dec))).map(w=>`<div class="it" data-wi="${w.id}"><span class="nm">${esc(w.name)}</span><i class="ld"></i><b class="${w.st==='skip'?'c-sav':'c-out'}">${num(w.price)?won(num(w.price)):''}</b><span class="sm">${w.st==='skip'?'안 샀어요 · 아낀 돈':'샀어요'} · ${dSince(w.at)-dSince(w.dec)}일 고민 · ${String(w.dec).slice(5).replace('-','.')}${w.st==='skip'?'':` <button class="btn xs pale" data-wundo="${w.id}">되돌리기</button>`}</span></div>`).join('')}</div>`:''}
  <div class="t" style="text-align:center;margin:10px 0;font-size:11px">담은 날부터 며칠 고민했는지 세어 줘요 · 3일은 꼭 생각해 보기</div></div>`};
 function wishSheet(id){const L=wishL(),o=L.find(x=>x.id===id)||{};const w=document.createElement('div');w.className='sheet center askb';document.body.append(w);
  w.innerHTML=`<div class="box"><h3>${o.id?'고치기':'갖고 싶은 것 담기'}</h3>
@@ -1403,7 +1406,7 @@ function wishDec(id,st){const A=wishL(),x=A.find(y=>y.id===id);if(!x)return;x.st
  if(st==='skip'){toast(`잘 참았어요! ${num(x.price)?won(num(x.price))+' 아꼈어요':''}`);return render()}
  render();entrySheet(null,{kind:'out',amount:x.price||'',item:x.name,main:x.main||'',date:today()})}
 BIND.wish=()=>{bindBack();$('#view').onclick=e=>{const t=e.target;let b;
- if(t.closest('[data-wadd]'))return wishSheet();if(b=t.closest('[data-wask]'))return wishAsk(b.dataset.wask);if(b=t.closest('[data-wbuy]'))return wishDec(b.dataset.wbuy,'buy');if(b=t.closest('[data-wskip]'))return wishDec(b.dataset.wskip,'skip');
+ if(t.closest('[data-wadd]'))return wishSheet();if(t.closest('[data-wdone]')){S.wDone=!S.wDone;return render()}if(b=t.closest('[data-wask]'))return wishAsk(b.dataset.wask);if(b=t.closest('[data-wbuy]'))return wishDec(b.dataset.wbuy,'buy');if(b=t.closest('[data-wskip]'))return wishDec(b.dataset.wskip,'skip');
  if(b=t.closest('[data-wundo]')){const A=wishL(),x=A.find(y=>y.id===b.dataset.wundo);if(x){delete x.st;delete x.dec;W('wish',A);render()}return}
  if(b=t.closest('[data-wi]'))return wishSheet(b.dataset.wi)}};
 VIEWS.events=()=>{const ym=S.month,ev=R('events',[]).filter(e=>inP(e.date,ym)).sort((a,b)=>a.date.localeCompare(b.date));return `<div class="page">${back('이 달의 이벤트')}<div class="mnav"><button data-mv="-1">‹</button><b>${pLabel(ym)}</b><button data-mv="1">›</button></div>
@@ -2169,12 +2172,12 @@ const CAT_VER='2026-12a';
 /* ===== 업데이트 소식: 새 버전을 처음 열 때 한 번 보여 줌 (새로 설치한 사람은 안 보여 줌) =====
    다음 업데이트 때는 ver를 바꾸고 add/fix만 고쳐 쓰면 돼요 */
 /* 업데이트 소식: 새 기능은 groups에 분류별로 짧게 (한 줄 = 한 가지). 같은 분류는 합치고, 지난 건 NEWS_HIST로 옮겨요. */
-const NEWS={ver:'2026-12-15w',d:'2026-12-15',
+const NEWS={ver:'2026-12-15x',d:'2026-12-15',
  groups:[
   ['카드',['카드 목록에 결제일 · 쓰는 중 · 결제 대기 금액 다시 표시','카드 설정 칸 높이를 다른 칸과 같게']],
   ['화면',['흰 칩을 은은한 그라데이션으로 (선택은 분홍 그대로)']],
   ['사용 안내',['홈 화면과 통계를 따로, 작은 달력·주별 지출·연별 그래프를 실제 화면처럼','리포트 한마디·중간 점검, 엑셀·백업·함께 쓰기는 한 장으로']],
-  ['살까 말까',['메뉴 › 관리 › 살까 말까: 갖고 싶은 것 담고 며칠 고민했는지 보기','3일 생각하기 · 남은 돈·평소 씀씀이·전에 산 것으로 살지 말지 조언','안 산 건 ‘참아서 아낀 돈’으로 모여요']],['색 막대',['내역 맨 앞에 색 막대 표시 (＋ 입력 창 › 색 막대)','제목에 딱 붙는 짧은 막대로, 수입·지출·저축과 안 겹치는 색 6가지','색에 이름표 붙이기 · 전에 쓴 색 다시 쓰기']],['리포트',['가끔 나오는 ‘되돌아보기’: 많이 쓴 날·비싼 한 끼·확 늘어난 분류·같은 물건 또 산 것·몇 달째 계속 사는 것 등 한 줄 (12월은 1년 돌아보기)']],['처음 설정',['계좌·카드·분류·고정 항목을 여러 개 켜면 차례로 열려요 (위 막대의 ‘다음 ›’)']],['업데이트 내역',['오늘 바뀐 것만 위에, 하루 지나면 ‘이전 업데이트 내역’으로']]],
+  ['살까 말까',['메뉴 › 관리 › 살까 말까: 갖고 싶은 것 담고 며칠 고민했는지 보기','3일 생각하기 · 남은 돈·평소 씀씀이·전에 산 것으로 살지 말지 조언','안 산 건 ‘참아서 아낀 돈’으로 모여요','담기 버튼은 오른쪽 위로, 버튼은 작게']],['색 막대 색',['형광펜 느낌의 밝은 색 6가지로 바꿨어요 (지출·수입·저축·사람 색과 안 겹치게)']],['색 막대',['내역 맨 앞에 색 막대 표시 (＋ 입력 창 › 색 막대)','제목에 딱 붙는 짧은 막대로, 수입·지출·저축과 안 겹치는 색 6가지','색에 이름표 붙이기 · 전에 쓴 색 다시 쓰기']],['리포트',['가끔 나오는 ‘되돌아보기’: 많이 쓴 날·비싼 한 끼·확 늘어난 분류·같은 물건 또 산 것·몇 달째 계속 사는 것 등 한 줄 (12월은 1년 돌아보기)']],['처음 설정',['계좌·카드·분류·고정 항목을 여러 개 켜면 차례로 열려요 (위 막대의 ‘다음 ›’)']],['업데이트 내역',['오늘 바뀐 것만 위에, 하루 지나면 ‘이전 업데이트 내역’으로']]],
  add:[],
  fix:['오른쪽이 잘려 보이던 화면']};
 
