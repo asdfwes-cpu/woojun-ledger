@@ -226,6 +226,9 @@ html,body{touch-action:pan-x pan-y}
 .grt .gxh{order:3}.grt small{order:2}
 
 .g3c{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.g3c .gcard{display:flex;flex-direction:column;align-items:center;text-align:center;padding:10px 6px;margin:0;gap:3px}.g3c b{font-size:13px;font-weight:600;color:var(--ink);white-space:nowrap}.g3c small{font-size:10.5px;color:#a79bb3;white-space:nowrap}.g3c .chip{height:28px;font-size:11.5px;padding:0 10px;margin-top:4px}
+
+.g3t{margin:16px 2px 8px;font-size:14px;font-weight:600;color:var(--ink)}.g3t small{font-size:11px;font-weight:400;color:#a79bb3;margin-left:4px}
+.sqbar{display:flex;align-items:center;gap:8px;margin:0 0 10px;padding:8px 12px;border-radius:14px;background:linear-gradient(90deg,#fbf3dc,#efe8fb,#fbe8f0);font-size:12.5px;color:#6b5a80}.sqbar span{flex:1}.sqbar b{color:#9a6fe0}.sqbar .btn{height:30px;min-height:0;padding:0 12px;font-size:12px}
 </style>
 <style>
 :root{--ink:#5d4a78;--mute:#a79bb3;--line:#f1e6f4;--grad:linear-gradient(90deg,#f2b84b 0%,#a98bf0 50%,#f08ab8 100%);--lav:linear-gradient(135deg,#ece2f9,#e0d2f5);--pink:linear-gradient(135deg,#fbe9f2,#efc9dd);--pale:linear-gradient(135deg,#f9f5fe,#ece2f9);--blush:linear-gradient(135deg,#fff8fb,#fbe6ef);--butter:linear-gradient(135deg,#fffaf0,#f9eab8);--cin:#8b6fc9;--cout:#d86b9c;--csav:#c4931a;--cvou:#c46b9a}
@@ -537,7 +540,12 @@ function drawBar(){const t=$('#tab');if(!t)return;const w=t.clientWidth,h=t.clie
  sv.setAttribute('viewBox',`0 0 ${w} ${h}`);sv.setAttribute('width',w);sv.setAttribute('height',h);
  sv.querySelector('path').setAttribute('d',`M0 ${r}A${r} ${r} 0 0 1 ${r} 0H${c-dx-14}Q${c-dx-2} 0 ${c-dx} ${y1}A${R} ${R} 0 0 0 ${c+dx} ${y1}Q${c+dx+2} 0 ${c+dx+14} 0H${w-r}A${r} ${r} 0 0 1 ${w} ${r}V${h}H0Z`)}
 addEventListener('resize',drawBar);
-function render(){if(S.view==='entry')return renderTab();autoFixed();renderTab();const f=VIEWS[S.view]||VIEWS.home;$('#view').innerHTML=f();(BIND[S.view]||(()=>{}))()}
+function render(){if(S.view==='entry')return renderTab();autoFixed();renderTab();const f=VIEWS[S.view]||VIEWS.home;$('#view').innerHTML=f();(BIND[S.view]||(()=>{}))();setupBar()}
+/* 처음 설정에서 ‘끝나면 바로’로 고른 화면들을 차례로: 계좌·카드 → 분류 → 고정 항목 */
+const SQN={accounts:'계좌 · 카드',cats:'분류',fixed:'고정 항목'};
+function setupBar(){const Q=S.setupQ||[],i=Q.indexOf(S.view);if(i<0)return;const nx=Q[i+1],pg=$('#view .page')||$('#view');const b=document.createElement('div');b.className='sqbar';
+ b.innerHTML=`<span>처음 설정 <b>${i+1} / ${Q.length}</b> · ${SQN[S.view]}</span><button class="btn xs" data-sqn>${nx?`다음: ${SQN[nx]} ›`:'설정 끝'}</button>`;pg.prepend(b);
+ b.querySelector('[data-sqn]').onclick=e=>{e.stopPropagation();if(nx)go(nx);else{S.setupQ=[];toast('처음 설정을 마쳤어요');go('home')}}}
 
 /* ========== 고정지출 자동 기록 ========== */
 const fixedL=()=>R('fixed',[]);
@@ -1757,8 +1765,9 @@ function guide(start){const s0=R('set',{}),own=(s0.title||'나의 가계부').re
     <div class="quote gq"><span class="mq"><b>${esc(st.quote||'오늘도 차곡차곡, 작은 돈이 모여 큰 돈')}</b></span></div></div>
    <div class="gcard"><label>한 달 시작일 <small>월급날에 맞추면 편해요</small></label><div class="chips">${[1,10,15,20,21,25].map(d=>`<button class="chip${st.sd===d?' on':''}" data-gsd="${d}">${d}일</button>`).join('')}</div>
     <div class="t gtip">${st.sd>1?`예: 12월 = 12월 ${st.sd}일 ~ 1월 ${st.sd-1}일`:'매달 1일 ~ 말일'}</div></div>
+   <div class="g3t">나에게 맞게 설정해요 <small>여러 개 켜면 차례로 열려요</small></div>
    <div class="g3c">${[['ac','계좌 · 카드','잔액·카드값 자동'],['ct','분류','우리 집에 맞게'],['fx','고정 항목','매달 자동 기록']].map(([k,t,d])=>`<div class="gcard"><b>${t}</b><small>${d}</small><button class="chip${st[k]?' on':''}" data-gtg="${k}">${st[k]?'끝나면 바로':'나중에'}</button></div>`).join('')}</div>
-   <div class="gtip" style="text-align:center;font-size:11px;margin-top:-2px">‘끝나면 바로’를 켜면 안내를 닫을 때 그 화면으로 가요</div>`,
+   <div class="gtip" style="text-align:center;font-size:11px;margin-top:8px">‘끝나면 바로’를 켜면 안내를 닫을 때 그 화면으로 가요</div>`,
   ()=>`${H(2,'이렇게 기록해요','아래 ＋ 버튼 하나로 지출·수입·저축·이체를 모두 적어요.')}
    ${ex(`${KIC.pen}＋ 눌러서 적기`,`<div class="gmock"><span class="chip on">${KIC.out}지출</span><span class="chip">식비</span><span class="chip">카드</span><b>12,000원</b></div><small class="gtip">계산기 · 할부도</small>`)}
    ${ex(`${KIC.sms}문자 인식`,`<div class="gmock gsms">[Web발신] 삼성1234승인 18,900원 12/07 쿠팡</div><small class="gtip">여러 건도 한 번에</small>`)}
@@ -1826,7 +1835,7 @@ function guide(start){const s0=R('set',{}),own=(s0.title||'나의 가계부').re
    const pill=document.createElement('span');pill.className='gxh';pill.textContent=sm.textContent;const head=box.querySelector('.gxt,.grt');
    if(head)head.append(pill);else{pill.classList.add('blk');box.append(pill)}sm.remove()});
   const q=w.querySelector('#gQ'),o=w.querySelector('#gOwn');if(q)q.oninput=()=>{w.querySelector('.gq b').textContent=q.value||'오늘도 차곡차곡, 작은 돈이 모여 큰 돈'};if(o)o.oninput=()=>{w.querySelector('.gprev b').textContent=(o.value.trim()||'나의')+' 가계부'}};
- const done=()=>{if(st.p===0||start===0)saveSet();W('guided',1);w.remove();render();const nx=st.ac?'accounts':st.ct?'cats':st.fx?'fixed':'';if(nx)go(nx)};
+ const done=()=>{if(st.p===0||start===0)saveSet();W('guided',1);w.remove();render();S.setupQ=[st.ac&&'accounts',st.ct&&'cats',st.fx&&'fixed'].filter(Boolean);if(S.setupQ.length)go(S.setupQ[0])};
  w.onclick=e=>{const t=e.target;const sd=t.closest('[data-gsd]');if(sd){keep();st.sd=+sd.dataset.gsd;return draw()}
   {const g=t.closest('[data-gtg]');if(g){keep();st[g.dataset.gtg]=!st[g.dataset.gtg];return draw()}}
   if(t.closest('[data-gnext]'))return setP(st.p+1);
@@ -2027,12 +2036,12 @@ const CAT_VER='2026-12a';
 /* ===== 업데이트 소식: 새 버전을 처음 열 때 한 번 보여 줌 (새로 설치한 사람은 안 보여 줌) =====
    다음 업데이트 때는 ver를 바꾸고 add/fix만 고쳐 쓰면 돼요 */
 /* 업데이트 소식: 새 기능은 groups에 분류별로 짧게 (한 줄 = 한 가지). 같은 분류는 합치고, 지난 건 NEWS_HIST로 옮겨요. */
-const NEWS={ver:'2026-12-15o',d:'2026-12-15',
+const NEWS={ver:'2026-12-15p',d:'2026-12-15',
  groups:[
   ['카드',['카드 목록에 결제일 · 쓰는 중 · 결제 대기 금액 다시 표시','카드 설정 칸 높이를 다른 칸과 같게']],
   ['화면',['흰 칩을 은은한 그라데이션으로 (선택은 분홍 그대로)']],
   ['사용 안내',['홈 화면과 통계를 따로, 작은 달력·주별 지출·연별 그래프를 실제 화면처럼','리포트 한마디·중간 점검, 엑셀·백업·함께 쓰기는 한 장으로']],
-  ['업데이트 내역',['오늘 바뀐 것만 위에, 하루 지나면 ‘이전 업데이트 내역’으로']]],
+  ['처음 설정',['계좌·카드·분류·고정 항목을 여러 개 켜면 차례로 열려요 (위 막대의 ‘다음 ›’)']],['업데이트 내역',['오늘 바뀐 것만 위에, 하루 지나면 ‘이전 업데이트 내역’으로']]],
  add:[],
  fix:['오른쪽이 잘려 보이던 화면']};
 
