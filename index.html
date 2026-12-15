@@ -233,7 +233,7 @@ html,body{touch-action:pan-x pan-y}
 
 .rpr{margin-top:8px;padding:9px 12px;border-radius:14px;background:linear-gradient(90deg,#fdf7e6,#f5effd,#fdf0f6);font-size:12.5px;color:#6b5a80;line-height:1.5}.rpr b{display:block;font-size:12px;margin-bottom:2px;background:linear-gradient(90deg,#f3b640,#b896f4 55%,#f48ab8);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
 
-.clrb{display:inline-block;flex:none;width:4px;height:17px;border-radius:3px;margin-right:7px;align-self:center;vertical-align:middle}
+.it1{position:relative}.clrb{position:absolute;left:-7px;top:50%;transform:translateY(-50%);width:3px;height:16px;border-radius:2px}
 .clrp{display:flex;flex-wrap:wrap;align-items:center;gap:7px;margin:2px 0 6px}.clrd{width:30px;height:30px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #eadff2;padding:0;cursor:pointer}.clrd.on{box-shadow:0 0 0 2px #6b5a80}
 .clrc{position:relative;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#fdf3d8,#f4eefb);color:#8a76ad;font-size:15px;overflow:hidden}.clrc input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
 .clrno{height:30px!important;font-size:12px!important;padding:0 10px!important}
@@ -736,11 +736,11 @@ BIND.home=()=>{
 /* ========== 자세히 입력 / 수정 ========== */
 
 /* ========== 색 막대: 내역 맨 앞 세로 막대 (색 이름표로 묶기) ========== */
-const CLRS=['#94c6db','#c4b5ef','#e9a6c4','#f1d98d','#b2d8c8','#a9c3e6','#e8b8a0'];
+const CLRS=['#f08f7f','#f5a35c','#7fb8e6','#4fb0ae','#a3b85f','#c49a7c'];
 const clrTags=()=>R('clrTags',[]);
 const clrRecent=()=>{const o=[];sortD(ledger()).forEach(x=>{if(x.clr&&!o.includes(x.clr))o.push(x.clr)});return o.slice(0,6)};
 const clrName=c=>(clrTags().find(t=>t.c===c)||{}).n||'';
-const clrBar=x=>x.clr?`<i class="clrb" style="background:${esc(x.clr)}" title="${esc(clrName(x.clr))}"></i>`:'<i class="clrb"></i>';
+const clrBar=x=>x.clr?`<i class="clrb" style="background:${esc(x.clr)}" title="${esc(clrName(x.clr))}"></i>`:'';
 function clrHTML(e){const T=clrTags(),rc=clrRecent().filter(c=>!T.some(t=>t.c===c)),c=e.clr||'';
  return `<span class="lbl">색 막대 <small class="vhs">내역 맨 앞에 표시돼요</small></span>
  <div class="clrp">${CLRS.map(k=>`<button type="button" class="clrd${c===k?' on':''}" data-clr="${k}" style="background:${k}"></button>`).join('')}<label class="clrd clrc${c&&!CLRS.includes(c)?' on':''}" style="${c&&!CLRS.includes(c)?'background:'+esc(c):''}">＋<input type="color" id="eClr" value="${esc(c||'#829fb8')}"></label><button type="button" class="chip clrno${c?'':' on'}" data-clr="">없음</button></div>
@@ -2105,12 +2105,12 @@ const CAT_VER='2026-12a';
 /* ===== 업데이트 소식: 새 버전을 처음 열 때 한 번 보여 줌 (새로 설치한 사람은 안 보여 줌) =====
    다음 업데이트 때는 ver를 바꾸고 add/fix만 고쳐 쓰면 돼요 */
 /* 업데이트 소식: 새 기능은 groups에 분류별로 짧게 (한 줄 = 한 가지). 같은 분류는 합치고, 지난 건 NEWS_HIST로 옮겨요. */
-const NEWS={ver:'2026-12-15u',d:'2026-12-15',
+const NEWS={ver:'2026-12-15v',d:'2026-12-15',
  groups:[
   ['카드',['카드 목록에 결제일 · 쓰는 중 · 결제 대기 금액 다시 표시','카드 설정 칸 높이를 다른 칸과 같게']],
   ['화면',['흰 칩을 은은한 그라데이션으로 (선택은 분홍 그대로)']],
   ['사용 안내',['홈 화면과 통계를 따로, 작은 달력·주별 지출·연별 그래프를 실제 화면처럼','리포트 한마디·중간 점검, 엑셀·백업·함께 쓰기는 한 장으로']],
-  ['색 막대',['내역 맨 앞에 색 막대 표시 (＋ 입력 창 › 색 막대)','색에 이름표 붙이기 · 전에 쓴 색 다시 쓰기']],['리포트',['가끔 나오는 ‘되돌아보기’: 많이 쓴 날·비싼 한 끼·확 늘어난 분류·같은 물건 또 산 것·몇 달째 계속 사는 것 등 한 줄 (12월은 1년 돌아보기)']],['처음 설정',['계좌·카드·분류·고정 항목을 여러 개 켜면 차례로 열려요 (위 막대의 ‘다음 ›’)']],['업데이트 내역',['오늘 바뀐 것만 위에, 하루 지나면 ‘이전 업데이트 내역’으로']]],
+  ['색 막대',['내역 맨 앞에 색 막대 표시 (＋ 입력 창 › 색 막대)','제목에 딱 붙는 짧은 막대로, 수입·지출·저축과 안 겹치는 색 6가지','색에 이름표 붙이기 · 전에 쓴 색 다시 쓰기']],['리포트',['가끔 나오는 ‘되돌아보기’: 많이 쓴 날·비싼 한 끼·확 늘어난 분류·같은 물건 또 산 것·몇 달째 계속 사는 것 등 한 줄 (12월은 1년 돌아보기)']],['처음 설정',['계좌·카드·분류·고정 항목을 여러 개 켜면 차례로 열려요 (위 막대의 ‘다음 ›’)']],['업데이트 내역',['오늘 바뀐 것만 위에, 하루 지나면 ‘이전 업데이트 내역’으로']]],
  add:[],
  fix:['오른쪽이 잘려 보이던 화면']};
 
