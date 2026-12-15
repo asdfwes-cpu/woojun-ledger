@@ -239,6 +239,9 @@ html,body{touch-action:pan-x pan-y}
 .clrno{height:30px!important;font-size:12px!important;padding:0 10px!important}
 .clrt{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:6px}.clrtg{height:30px!important;font-size:12px!important;padding:0 10px!important;display:inline-flex;align-items:center;gap:5px}.clrtg i{width:12px;height:12px;border-radius:50%;flex:none}.clrtg b{margin-left:3px;color:#c0507f;font-weight:400}
 .clradd{height:28px!important;font-size:11.5px!important;padding:0 10px!important;border-style:dashed!important;color:#9a6fe0}
+
+.fxr{padding:5px 0;border-bottom:1px dashed #f0e8f6}.fxr:last-of-type{border-bottom:0}.fxr .fxn{display:block;font-size:14px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fxr .fxa{display:flex;align-items:center;justify-content:flex-end;gap:5px;margin-top:1px}.fxr .fxa b{font-size:12px;font-weight:500;white-space:nowrap}.fxr .fxa .tag{font-size:10px;padding:0 6px;line-height:16px}
 </style>
 <style>
 :root{--ink:#5d4a78;--mute:#a79bb3;--line:#f1e6f4;--grad:linear-gradient(90deg,#f2b84b 0%,#a98bf0 50%,#f08ab8 100%);--lav:linear-gradient(135deg,#ece2f9,#e0d2f5);--pink:linear-gradient(135deg,#fbe9f2,#efc9dd);--pale:linear-gradient(135deg,#f9f5fe,#ece2f9);--blush:linear-gradient(135deg,#fff8fb,#fbe6ef);--butter:linear-gradient(135deg,#fffaf0,#f9eab8);--cin:#8b6fc9;--cout:#d86b9c;--csav:#c4931a;--cvou:#c46b9a}
@@ -707,7 +710,7 @@ VIEWS.home=()=>{const t=today(),d=new Date(),ym=curP(),rows=monthRows(ym),T=tota
    <div class="bar bmk"><i style="width:${Math.min(100,pct)}%;${pct>100?'background:linear-gradient(90deg,#f9cde0,#ee86b2)':''}"></i><u style="left:${tp}%"></u></div>`:''}
    ${ci.length?`<div class="bcl">${ci.map(([mm,sp,b,r])=>`<div class="bcr"><span>${esc(mm)}</span><span class="tr"><i style="width:${Math.min(100,r*100)}%;${r>1?'background:#ee86b2':''}"></i></span><em class="${r>1?'c-out':''}">${Math.round(r*100)}%</em><small class="${r>1?'c-out':''}">${r>1?man(sp-b)+' 초과':man(b-sp)+' 남음'}</small></div>`).join('')}</div>`:''}`:'<div class="empty">예산을 정해 보세요</div>'}</div>`})(),
   settle:`<div class="card half" data-go="settle"><div class="wh">정산 대기</div><div class="row">받을 돈<b class="c-in">+${won(rcv)}</b></div><div class="row">줄 돈<b class="c-out">-${won(giv)}</b></div></div>`,
-  fixed:`<div class="card half" data-go="fixed"><div class="wh">${upFx.some(o=>o.f.kind==='in')?'다가오는 고정 내역':'다가오는 고정지출'}</div>${upFx.length?upFx.map(o=>o.f.kind==='in'?`<div class="row"><span class="fxn">${esc(o.f.name)}</span><em class="tag in">${o.n?'D-'+o.n:'오늘'}</em><b class="c-in">${num(o.f.last||o.f.amount)?'+'+won(num(o.f.last||o.f.amount)):'들어올 돈'}</b></div>`:`<div class="row"><span class="fxn">${esc(o.f.name)}</span><em class="tag out">${o.n?'D-'+o.n:'오늘'}</em><b>${won(num(o.f.amount))}</b></div>`).join(''):'<div class="empty">이번 달 남은 고정지출 없음</div>'}${(L=>L.length?`<button class="chip sm2" data-incnow style="margin-top:6px">확인 안 한 수입 ${L.length}건 기록하기</button>`:'')(incomeDue())}</div>`,
+  fixed:`<div class="card half" data-go="fixed"><div class="wh">${upFx.some(o=>o.f.kind==='in')?'다가오는 고정 내역':'다가오는 고정지출'}</div>${upFx.length?upFx.map(o=>o.f.kind==='in'?`<div class="fxr"><span class="fxn">${esc(o.f.name)}</span><span class="fxa"><em class="tag in">${o.n?'D-'+o.n:'오늘'}</em><b class="c-in">${num(o.f.last||o.f.amount)?'+'+won(num(o.f.last||o.f.amount)):'들어올 돈'}</b></span></div>`:`<div class="fxr"><span class="fxn">${esc(o.f.name)}</span><span class="fxa"><em class="tag out">${o.n?'D-'+o.n:'오늘'}</em><b>${won(num(o.f.amount))}</b></span></div>`).join(''):'<div class="empty">이번 달 남은 고정지출 없음</div>'}${(L=>L.length?`<button class="chip sm2" data-incnow style="margin-top:6px">확인 안 한 수입 ${L.length}건 기록하기</button>`:'')(incomeDue())}</div>`,
   vou:(V=>`<div class="card half" data-go="voucher"><div class="wh">바우처</div>${V.length?V.map(v=>{const st=vouStat(v);return `<div class="row"><span class="vnm">${esc(String(v.name||'').replace(/\s*바우처\s*$/,'')||v.name)}</span><b class="c-vou">${won(Math.max(0,st.left))}</b></div>${v.type==='acc'&&st.next&&st.next.d.slice(0,7)<=ymAdd(ymOf(t),1)?`<div class="t vxs">${st.next.d.slice(5).replace('-','.')} ${won(st.next.a)} 소멸</div>`:''}`}).join(''):'<div class="empty">잔액을 등록해 보세요</div>'}</div>`)(vouL().filter(vLive)),
   events:`<div class="card half" data-go="events"><div class="wh">이 달의 이벤트</div>${evs.length?evs.map(e=>`<div class="ev${e.done?' evd':''}"${!e.done&&e.date<today()?` data-evask="${e.id}"`:''}><em>${e.date.slice(5).replace('-','.')}</em><span class="evn">${esc(e.title)}</span>${e.done?`<i class="evc">${evDoneTxt(e.title)}</i>`:e.date<today()?'<i class="evc q">지났어요 ›</i>':''}</div>`).join(''):'<div class="empty">이벤트를 적어 보세요</div>'}</div>`,
   flow:(()=>{const A=accts().map(a=>({a,v:acctBal(a.id)})).filter(o=>o.v!==null),tot=A.reduce((s,o)=>s+o.v,0),FL=flowList(),inS=FL.filter(x=>x.io>0).reduce((s,x)=>s+x.a,0),outS=FL.filter(x=>x.io<0).reduce((s,x)=>s+x.a,0),pend=cardsL().reduce((s,c)=>s+cardPending(c).reduce((q,b)=>q+b.amt,0),0),end=pEnd(curP()),t=today();
@@ -2100,7 +2103,7 @@ const CAT_VER='2026-12a';
 /* ===== 업데이트 소식: 새 버전을 처음 열 때 한 번 보여 줌 (새로 설치한 사람은 안 보여 줌) =====
    다음 업데이트 때는 ver를 바꾸고 add/fix만 고쳐 쓰면 돼요 */
 /* 업데이트 소식: 새 기능은 groups에 분류별로 짧게 (한 줄 = 한 가지). 같은 분류는 합치고, 지난 건 NEWS_HIST로 옮겨요. */
-const NEWS={ver:'2026-12-15t',d:'2026-12-15',
+const NEWS={ver:'2026-12-15u',d:'2026-12-15',
  groups:[
   ['카드',['카드 목록에 결제일 · 쓰는 중 · 결제 대기 금액 다시 표시','카드 설정 칸 높이를 다른 칸과 같게']],
   ['화면',['흰 칩을 은은한 그라데이션으로 (선택은 분홍 그대로)']],
