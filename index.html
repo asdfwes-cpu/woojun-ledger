@@ -224,6 +224,8 @@ html,body{touch-action:pan-x pan-y}
 .gxh.blk{display:block;width:max-content;max-width:100%;margin:8px auto 0}
 .gmid{flex-wrap:wrap}.gmid .gxh.blk{flex-basis:auto;margin:6px 0 0 auto;max-width:100%}.gmid>span{white-space:nowrap}
 .grt .gxh{order:3}.grt small{order:2}
+
+.g3c{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.g3c .gcard{display:flex;flex-direction:column;align-items:center;text-align:center;padding:10px 6px;margin:0;gap:3px}.g3c b{font-size:13px;font-weight:600;color:var(--ink);white-space:nowrap}.g3c small{font-size:10.5px;color:#a79bb3;white-space:nowrap}.g3c .chip{height:28px;font-size:11.5px;padding:0 10px;margin-top:4px}
 </style>
 <style>
 :root{--ink:#5d4a78;--mute:#a79bb3;--line:#f1e6f4;--grad:linear-gradient(90deg,#f2b84b 0%,#a98bf0 50%,#f08ab8 100%);--lav:linear-gradient(135deg,#ece2f9,#e0d2f5);--pink:linear-gradient(135deg,#fbe9f2,#efc9dd);--pale:linear-gradient(135deg,#f9f5fe,#ece2f9);--blush:linear-gradient(135deg,#fff8fb,#fbe6ef);--butter:linear-gradient(135deg,#fffaf0,#f9eab8);--cin:#8b6fc9;--cout:#d86b9c;--csav:#c4931a;--cvou:#c46b9a}
@@ -1755,9 +1757,8 @@ function guide(start){const s0=R('set',{}),own=(s0.title||'나의 가계부').re
     <div class="quote gq"><span class="mq"><b>${esc(st.quote||'오늘도 차곡차곡, 작은 돈이 모여 큰 돈')}</b></span></div></div>
    <div class="gcard"><label>한 달 시작일 <small>월급날에 맞추면 편해요</small></label><div class="chips">${[1,10,15,20,21,25].map(d=>`<button class="chip${st.sd===d?' on':''}" data-gsd="${d}">${d}일</button>`).join('')}</div>
     <div class="t gtip">${st.sd>1?`예: 12월 = 12월 ${st.sd}일 ~ 1월 ${st.sd-1}일`:'매달 1일 ~ 말일'}</div></div>
-   <div class="gcard"><label>계좌 · 카드 <small>통장 잔액·카드 결제일·카드 끝 번호</small></label>${tg('ac',st.ac,'넣어 두면 잔액·카드값이 자동 계산돼요')}</div>
-   <div class="gcard"><label>분류 <small>대분류·소분류를 우리 집에 맞게</small></label>${tg('ct',st.ct,'이름 바꾸기·추가·순서 변경')}</div>
-   <div class="gcard"><label>고정 항목 <small>월세·통신비·월급·적금처럼 매달</small></label>${tg('fx',st.fx,'등록하면 매달 그날 자동 기록돼요')}</div>`,
+   <div class="g3c">${[['ac','계좌 · 카드','잔액·카드값 자동'],['ct','분류','우리 집에 맞게'],['fx','고정 항목','매달 자동 기록']].map(([k,t,d])=>`<div class="gcard"><b>${t}</b><small>${d}</small><button class="chip${st[k]?' on':''}" data-gtg="${k}">${st[k]?'끝나면 바로':'나중에'}</button></div>`).join('')}</div>
+   <div class="gtip" style="text-align:center;font-size:11px;margin-top:-2px">‘끝나면 바로’를 켜면 안내를 닫을 때 그 화면으로 가요</div>`,
   ()=>`${H(2,'이렇게 기록해요','아래 ＋ 버튼 하나로 지출·수입·저축·이체를 모두 적어요.')}
    ${ex(`${KIC.pen}＋ 눌러서 적기`,`<div class="gmock"><span class="chip on">${KIC.out}지출</span><span class="chip">식비</span><span class="chip">카드</span><b>12,000원</b></div><small class="gtip">계산기 · 할부도</small>`)}
    ${ex(`${KIC.sms}문자 인식`,`<div class="gmock gsms">[Web발신] 삼성1234승인 18,900원 12/07 쿠팡</div><small class="gtip">여러 건도 한 번에</small>`)}
