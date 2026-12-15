@@ -801,7 +801,8 @@ function smsParse(text){const msgs=text.split(/(?=\[Web발신\])|\n\s*\n/).map(x
   /* 카드사: '삼성카드' 뿐 아니라 '삼성8901승인'처럼 카드 끝번호가 붙어 와도 알아봄 → 등록한 카드 중 같은 카드사를 골라 둠 */
   const card=(m.match(/(신한|KB국민|국민|삼성|현대|롯데|하나|우리|NH농협|농협|BC|비씨|씨티|IBK기업|기업)\s*(?:카드|체크|\d{3,4}|\(\d{3,4}\)|승인)/)||[])[1]||'';
   const nm=cleanStore(stripCorp(store)),gc=guessCat(nm+' '+store+' '+m);
-  const cid=card?((cardsL().find(c=>String(c.name||'').replace(/\s/g,'').includes(card.replace(/^KB/,'')))||{}).id||''):'';
+  const cno=(m.match(/(?:카드|체크|신한|국민|삼성|현대|롯데|하나|우리|농협|BC|비씨|씨티|기업)\s*\(?\*{0,4}(\d{3,4})\)?/)||m.match(/\(\*{0,4}(\d{4})\)/)||[])[1]||'',byNo=cno&&cardsL().find(c=>c.no&&(c.no.endsWith(cno)||cno.endsWith(c.no)));
+  const cid=byNo?byNo.id:card?((cardsL().find(c=>String(c.name||'').replace(/\s/g,'').includes(card.replace(/^KB/,'')))||{}).id||''):'';
   out.push({amt,date,store:nm||card+'카드',main:gc.main,sub:gc.sub,...(card?{pay:'card',payId:cid}:{}),cancel:/취소/.test(m)})});return out}
 
 /* 우준앱 장보기 → '가계부로 보내기' 문구:  [우준앱 장보기] / 12/08 쿠팡 장보기 45,800원 (카드) */
@@ -869,7 +870,7 @@ function parseCardApp(text){const L=text.split(/\n/).map(x=>x.trim()).filter(Boo
   let store=sl.slice(0,a.i).replace(/[~vV“"]+$/,'').trim().replace(/\s+(0\s*원|[oO0][a-zA-Z]{0,2}!?)$/,'').trim();if(cont)store=(store+(/^[가-힣]{1,3}$/.test(cont)?'':' ')+cont).trim();store=store.replace(/지에스\s*[(\[{]?\s*[^)\]}\s]{1,3}\s*[)\]}]?\s*25/,'GS25').replace(/씨유\s*[(\[{]?\s*[^)\]}\s]{1,3}\s*[)\]}]?/,'CU ').replace(/\s{2,}/g,' ');if(!/[가-힣]/.test(store)&&!/[A-Za-z]{3,}/.test(store))continue;const mo=+dm[2],d=+dm[3];if(mo<1||mo>12||d<1||d>31)continue;const date=`${2000+(+dm[1])}-${pad(mo)}-${pad(d)}`;
   const no=(dm[4].match(/(\d{4})(?!\d)/)||[])[1]||'',inst=(dm[4].match(/(\d{1,2})\s*개월/)||[])[1];
   let disc=0,dl='';const nx=L[i+1]||'';if(!DL.test(nx)){const q=nx.match(/([가-힣A-Za-z<4]+(?:할인|혜택|지원금)[가-힣]*)\s*-\s*([\d,]{3,})/);if(q){disc=num(q[2].replace(/(\d),?(\d{3})[28]$/,'$1$2'));dl=/지원금/.test(q[1])?'지원금':/청구/.test(q[1])?'청구할인':'할인'}}
-  const nm=cleanStore(stripCorp(store))||store||'카드',g=guessCat(nm+' '+store),cd=no&&cardsL().find(c=>String(c.name||'').includes(no));
+  const nm=cleanStore(stripCorp(store))||store||'카드',g=guessCat(nm+' '+store),cd=no&&(cardsL().find(c=>c.no&&(c.no.endsWith(no)||no.endsWith(c.no)))||cardsL().find(c=>String(c.name||'').includes(no)));
   /* 0원 + 정부지원금 = 바우처(국민행복카드 등)로 낸 것 → 지원금만큼 바우처 지출. 어린이집 보육료는 기본으로 끔 */
   if(a.v===0&&dl==='지원금'&&disc){const V=vouL(),v=V.find(x=>/분유|기저귀/.test(x.name||''))||V[0],vc=/어린이집|보육/.test(nm)?g:vouCat(v,g);out.push({cap:1,amt:disc,neg:false,date,store:nm.slice(0,30),main:vc.main,sub:vc.sub,pay:'voucher',payId:v?v.id:'',memo:'정부지원금',...(/어린이집|보육/.test(nm)?{off:true}:{})});continue}
   out.push({cap:1,amt:a.v,neg:a.neg,date,store:nm.slice(0,30),main:g.main,sub:g.sub,pay:'card',payId:cd?cd.id:'',...(disc?{disc,dl}:{}),...(inst?{memo:`${inst}개월 할부`}:{})})}
@@ -1381,14 +1382,15 @@ function cardDel(id){const C=cardsL(),c=C.find(x=>x.id===id);if(!c)return;const 
 /* 카드 설정: 결제 통장 · 결제일 · 이용 기간 */
 function cdSheet(id){const L=cardsL(),c={...(L.find(x=>x.id===id)||{})};if(!c.id)return;c.cut=+c.cut||1;const w=document.createElement('div');w.className='sheet';document.body.append(w);
  const per=()=>{if(c.cut===1)return '전달 1일 ~ 전달 말일 사용분';return `전전달 ${c.cut}일 ~ 전달 ${c.cut-1}일 사용분`};
- const draw=()=>{w.innerHTML=`<div class="box"><h3>${esc(c.name)}</h3><div class="chips" style="justify-content:center;margin-bottom:6px">${[['credit','신용'],['check','체크']].map(([k,n])=>`<button class="chip${c.type===k?' on':''}" data-cty="${k}">${n}</button>`).join('')}</div>
+ const draw=()=>{w.innerHTML=`<div class="box"><h3>카드 설정</h3><div class="two"><div><span class="lbl">카드 이름</span><input class="field" id="cNm" value="${esc(c.name||'')}" maxlength="16"></div><div><span class="lbl">카드 끝 번호 <small class="vhs">인식용</small></span><input class="field" id="cNo" inputmode="numeric" maxlength="4" value="${esc(c.no||'')}" placeholder="예: 1234"></div></div>
+  <div class="t" style="margin:4px 0 8px;font-size:11px">끝 번호는 문자·사진 인식 때 이 카드로 골라 주는 데만 써요. 내역에는 안 보여요.</div><div class="chips" style="justify-content:center;margin-bottom:6px">${[['credit','신용'],['check','체크']].map(([k,n])=>`<button class="chip${c.type===k?' on':''}" data-cty="${k}">${n}</button>`).join('')}</div>
   <span class="lbl">${c.type==='check'?'연결 통장 (쓴 날 바로 빠져나가요)':'결제 통장'}</span><div class="chips">${accts().map(a=>`<button class="chip${c.acct===a.id?' on':''}" data-cac="${a.id}">${esc(a.name)}</button>`).join('')||'<span class="t">계좌를 먼저 추가해 주세요</span>'}</div>
   ${c.type==='check'?'':`<div class="two"><div><span class="lbl">결제일</span><div class="row" style="padding:0">매달 <input class="field" id="cPd" inputmode="numeric" maxlength="2" value="${c.payDay||''}" style="width:60px;text-align:center"> 일</div></div><div><span class="lbl">이용 기간 시작일</span><div class="row" style="padding:0"><input class="field" id="cCut" inputmode="numeric" maxlength="2" value="${c.cut}" style="width:60px;text-align:center"> 일부터</div></div></div>
   <div class="t" style="margin-top:6px">${esc(per())}이 결제일에 빠져나가요. 보통 결제일 14~15일 카드는 시작일 1일(전달 1일~말일)이에요. 카드 명세서의 ‘이용 기간’을 보고 맞춰 주세요.</div>`}
   <div class="acts"><button class="btn pale" data-x>닫기</button><button class="btn" data-ok>저장</button></div></div>`};
- const keep=()=>{const a=w.querySelector('#cPd'),b=w.querySelector('#cCut');if(a)c.payDay=Math.min(31,Math.max(0,parseInt(a.value,10)||0))||'';if(b)c.cut=Math.min(28,Math.max(1,parseInt(b.value,10)||1))};
- draw();w.onclick=e=>{const t=e.target;if(t===w||t.closest('[data-x]'))return w.remove();keep();const ty=t.closest('[data-cty]');if(ty){c.type=ty.dataset.cty;return draw()}const ca=t.closest('[data-cac]');if(ca){c.acct=c.acct===ca.dataset.cac?'':ca.dataset.cac;return draw()}
-  if(t.closest('[data-ok]')){if(c.type!=='check'&&c.acct&&!c.payDay){toast('결제일을 넣어 주세요');return}const b=cardsL(),i=b.findIndex(x=>x.id===c.id);if(i>=0)b[i]=c;W('cards',b);w.remove();toast('저장했어요');render()}}}
+ const keep=()=>{const nm=w.querySelector('#cNm'),no=w.querySelector('#cNo');if(nm)c.name=nm.value.trim();if(no)c.no=no.value.replace(/\D/g,'').slice(-4);const a=w.querySelector('#cPd'),b=w.querySelector('#cCut');if(a)c.payDay=Math.min(31,Math.max(0,parseInt(a.value,10)||0))||'';if(b)c.cut=Math.min(28,Math.max(1,parseInt(b.value,10)||1))};
+ draw();w.oninput=e=>{if(e.target.id==='cNo')e.target.value=e.target.value.replace(/\D/g,'').slice(0,4)};w.onclick=e=>{const t=e.target;if(t===w||t.closest('[data-x]'))return w.remove();keep();const ty=t.closest('[data-cty]');if(ty){c.type=ty.dataset.cty;return draw()}const ca=t.closest('[data-cac]');if(ca){c.acct=c.acct===ca.dataset.cac?'':ca.dataset.cac;return draw()}
+  if(t.closest('[data-ok]')){if(!c.name){toast('카드 이름을 적어 주세요');return}if(c.type!=='check'&&c.acct&&!c.payDay){toast('결제일을 넣어 주세요');return}const b=cardsL(),i=b.findIndex(x=>x.id===c.id);if(i>=0)b[i]=c;W('cards',b);w.remove();toast('저장했어요');render()}}}
 function acSheet(id){const a=accts(),old=id&&a.find(x=>x.id===id),s=old?{...old}:{name:'',bank:'',num:'',holder:'',mine:true,forSettle:!a.length};const w=document.createElement('div');w.className='sheet';document.body.append(w);
  const draw=()=>{w.innerHTML=`<div class="box"><h3>${old?'계좌 수정':'계좌 추가'}</h3><div class="two"><div><span class="lbl">별명</span><input class="field" data-k="name" value="${esc(s.name)}" placeholder="예: 생활비통장"></div><div><span class="lbl">은행</span><input class="field" data-k="bank" value="${esc(s.bank)}" placeholder="예: 카카오뱅크"></div></div><div class="two"><div><span class="lbl">계좌번호</span><input class="field" data-k="num" value="${esc(s.num)}" inputmode="numeric"></div><div><span class="lbl">예금주</span><input class="field" data-k="holder" value="${esc(s.holder)}"></div></div>
   <div class="two"><div><span class="lbl">기준 잔액</span><input class="field" data-k="bal" inputmode="numeric" style="text-align:right" value="${s.bal!==undefined&&s.bal!==''?num(s.bal).toLocaleString('ko-KR'):''}" placeholder="지금 통장 잔액"></div><div><span class="lbl">기준일</span><input class="field" type="date" data-k="balDate" value="${esc(s.balDate||today())}"></div></div>
@@ -1899,13 +1901,13 @@ const CAT_VER='2026-12a';
 /* ===== 업데이트 소식: 새 버전을 처음 열 때 한 번 보여 줌 (새로 설치한 사람은 안 보여 줌) =====
    다음 업데이트 때는 ver를 바꾸고 add/fix만 고쳐 쓰면 돼요 */
 /* 업데이트 소식: 새 기능은 groups에 분류별로 짧게 (한 줄 = 한 가지). 같은 분류는 합치고, 지난 건 NEWS_HIST로 옮겨요. */
-const NEWS={ver:'2026-12-15f',
+const NEWS={ver:'2026-12-15g',
  groups:[
   ['돈의 흐름 (통장·카드·이체)',['구분에 ‘이체’: 내 통장끼리 옮긴 돈은 합계에서 빠져요 (분류도 직접)','통장별 잔액: 기준 잔액을 한 번만 넣으면 지금 잔액 계산','카드값 대기: 결제 통장·결제일·이용 기간으로 결제 대기 금액','홈 위젯 ‘들어올 돈 · 나갈 돈’과 월말 예상 잔액']],
   ['고정 내역',['고정수입(월급처럼 금액이 매번 다른 돈): 그날이 지나면 “들어왔나요?”','고정수입 달별 기록·수정, 같은 이름의 수입은 알아서 연결','‘고정수입’·‘고정저축’ 대분류 → 상세내역 ‘고정 내역’에 함께']],
   ['넘어온 돈',['새 달이 시작되면 지난달 남은 돈을 ‘넘어온 돈’으로 넣을지 물어봐요','이번 달·지난달 한눈에서 직접 넣고 고치기']],
   ['입력·사진 인식',['카드 앱 이용내역 캡처를 한 줄씩 (취소 빼고, 0원+지원금은 바우처)','사진에서 읽은 금액도 눌러서 고치기, 두 줄 가게 이름·지에스(GS)25 바로잡기','쇼핑몰 주문내역 캡처: 상품마다 한 줄, 줄마다 분류 고르기','바우처로 낸 건 바우처 용도대로 분류','문자 인식: 한 건이면 바로 저장, 고치려면 ‘수정하기’','‘삼성8901승인’도 카드로 알아보기, 우아한형제들 → 배달의민족','내역입력: 내역·금액·계산기·메모를 날짜 바로 아래로']],
-  ['바우처',['사용 기간(시작~끝) 고르기, 예전 바우처도 등록','다 썼거나 기간이 끝난 바우처는 입력할 때 안 보이고 ‘지난 바우처’로']],['그 밖에',['카드를 지울 때 그 카드 기록을 다른 카드로 옮기기 (합치기)','상세내역 편집: 여러 개 골라서 한 번에 삭제 (이 달 전체 고르기도)','화면이 두 손가락으로 확대되지 않게, 좌우로 밀리지 않게','다른 엑셀 가계부에서 옮긴 기록 넣기 (백업·불러오기, 되돌리기도 돼요)','엑셀 파일 이름은 ‘나의가계부_2026.12’처럼 받는 기간에 맞춰','지난 이벤트는 “다녀왔나요? 쓴 돈 입력할까요?” 물어보고 ‘다녀왔어요·완료’로 표시','메뉴 › 설정 › 가계부 공략집','처음부터 다시 쓰기: 내역만 지우고 설정은 남겨요 (자동 백업)','홈 박스 금액을 원 단위까지','이전 업데이트 내역은 메뉴 › 설정 › 업데이트 내역에서','앱을 켜 둔 채 새 버전이 나오면 위에 ‘새로 보기’ 안내','글씨를 크게 쓰는 폰에서도 버튼·칩이 줄바꿈되지 않게 크기를 맞춰요','함께 쓰기: 함께 쓰는 사람 명단, 주소·비밀번호는 ‘보기·바꾸기’ 창에서만']]],
+  ['바우처',['사용 기간(시작~끝) 고르기, 예전 바우처도 등록','다 썼거나 기간이 끝난 바우처는 입력할 때 안 보이고 ‘지난 바우처’로']],['그 밖에',['카드 이름 바꾸기, 카드 끝 번호(인식용, 내역엔 안 보임)','카드를 지울 때 그 카드 기록을 다른 카드로 옮기기 (합치기)','상세내역 편집: 여러 개 골라서 한 번에 삭제 (이 달 전체 고르기도)','화면이 두 손가락으로 확대되지 않게, 좌우로 밀리지 않게','다른 엑셀 가계부에서 옮긴 기록 넣기 (백업·불러오기, 되돌리기도 돼요)','엑셀 파일 이름은 ‘나의가계부_2026.12’처럼 받는 기간에 맞춰','지난 이벤트는 “다녀왔나요? 쓴 돈 입력할까요?” 물어보고 ‘다녀왔어요·완료’로 표시','메뉴 › 설정 › 가계부 공략집','처음부터 다시 쓰기: 내역만 지우고 설정은 남겨요 (자동 백업)','홈 박스 금액을 원 단위까지','이전 업데이트 내역은 메뉴 › 설정 › 업데이트 내역에서','앱을 켜 둔 채 새 버전이 나오면 위에 ‘새로 보기’ 안내','글씨를 크게 쓰는 폰에서도 버튼·칩이 줄바꿈되지 않게 크기를 맞춰요','함께 쓰기: 함께 쓰는 사람 명단, 주소·비밀번호는 ‘보기·바꾸기’ 창에서만']]],
  add:[],
  fix:['이 달의 이벤트가 다른 달에 보이던 문제','확인 창을 앱 테마 모양으로','문자 인식 후 저장이 안 되던 문제 · 저장 안 하고 나가면 물어봐요','주문내역 사진에서 한 건만 나오던 문제','사진에서 읽은 글자가 작은 칸에만 보이던 문제']};
 const NEWS_HIST=[
