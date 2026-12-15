@@ -264,6 +264,7 @@ html,body{touch-action:pan-x pan-y}
 .wpin{transform-origin:0 0;pointer-events:none}.wpin .foot{display:none}
 .wpin [data-wk]{pointer-events:auto;position:relative;overflow:visible!important;margin-top:16px!important;transition:box-shadow .15s}.wpin [data-wk] *{pointer-events:none}
 .wpin .wpx,.wpin .wpsw{pointer-events:auto!important;position:absolute;top:-13px;right:14px;z-index:5;height:26px;padding:0 11px;border-radius:13px;font-size:14px;box-shadow:0 2px 6px rgba(150,120,190,.18);background:linear-gradient(135deg,#fff,#f8f4fc);border:1px solid #eadff2;color:var(--mute)}
+.wpin .wpsz{right:auto;left:10px;padding:0 9px;background:linear-gradient(135deg,#fbe3ee,#f6d6e6);border-color:transparent;color:#c0507f}.wpghost .wpsz{display:none}
 .wpin .wpsw{position:static;margin-left:auto;background:var(--pink);border-color:transparent;color:var(--ink)}
 .wpin .wpoff{display:flex;align-items:center;gap:10px;opacity:.65;font-size:17px;color:var(--mute);border-style:dashed}
 .wpin .wgrid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.wpin [data-wk]{min-width:0}
@@ -750,9 +751,10 @@ VIEWS.home=(prev)=>{const t=today(),d=new Date(),ym=curP(),rows=monthRows(ym),T=
   recent:`<div class="card full"><div class="wh">최근 내역<button class="more" data-go="list">더보기 ›</button></div>${sortD(ledger().filter(x=>x.date<=t)).slice(0,5).map(x=>itemRow(x,{date:1})).join('')||'<div class="empty">아직 기록이 없어요</div>'}</div>`};
  /* 반쪽 위젯이 한 줄에 혼자 남으면 한 줄 전체로 넓힘 */
  const loneFix=L=>{let col=0;return L.map((h,i)=>{const half=/^<div class="card half/.test(h);if(!half){col=0;return h}if(col===0){const nx=L[i+1];if(!nx||!/^<div class="card half/.test(nx))return h.replace('class="card half','class="card full lone');col=1;return h}col=0;return h})};
- let order;if(prev){/* 위젯 설정 미리보기: 켜진 것은 실제 모습, 꺼진 것은 얇은 줄 */const on=prev.filter(w=>w.on&&WG[w.k]),H=loneFix(on.map(w=>WG[w.k]));let j=0;
-  order=prev.filter(w=>WG[w.k]).map(w=>{const nm=esc((WLIST.find(x=>x[0]===w.k)||[])[1]||w.k);if(!w.on)return `<div class="card full wpoff" data-wk="${w.k}"><span>${nm}</span><button class="wpsw" data-wtog="${w.k}">보이기</button></div>`;return H[j++].replace('<div class="card','<div data-wk="'+w.k+'"'+(/^<div class="card half/.test(WG[w.k])?' data-half="1"':'')+' class="card').replace(/>/,`><button class="wpx" data-wtog="${w.k}">숨기기</button>`)}).join('')}
- else order=loneFix(widgetOrder().filter(w=>w.on).map(w=>WG[w.k]).filter(Boolean)).join('');
+ const isH=h=>/^<div class="card half/.test(h||''),szd=w=>{const h=WG[w.k];return h&&w.sz==='full'&&isH(h)?h.replace('class="card half','class="card full lone'):h};
+ let order;if(prev){/* 위젯 설정 미리보기: 켜진 것은 실제 모습, 꺼진 것은 얇은 줄 */const on=prev.filter(w=>w.on&&WG[w.k]),H=loneFix(on.map(szd));let j=0;
+  order=prev.filter(w=>WG[w.k]).map(w=>{const nm=esc((WLIST.find(x=>x[0]===w.k)||[])[1]||w.k);if(!w.on)return `<div class="card full wpoff" data-wk="${w.k}"><span>${nm}</span><button class="wpsw" data-wtog="${w.k}">보이기</button></div>`;return H[j++].replace('<div class="card','<div data-wk="'+w.k+'"'+(isH(szd(w))?' data-half="1"':'')+' class="card').replace(/>/,`>${isH(WG[w.k])?`<button class="wpx wpsz" data-wsz="${w.k}">${w.sz==='full'?'반 칸':'한 칸'}</button>`:''}<button class="wpx" data-wtog="${w.k}">숨기기</button>`)}).join('')}
+ else order=loneFix(widgetOrder().filter(w=>w.on).map(szd).filter(Boolean)).join('');
  return `<div class="page"><div class="top"><div class="app">${IC.won}${esc(set.title||'나의 가계부')}</div>${(q=>`<div class="quote"><span class="mq" style="animation-duration:${Math.max(9,q.length*.55)}s"><b>${esc(q)}</b></span></div>`)(set.quote||'오늘도 차곡차곡, 작은 돈이 모여 큰 돈')}<div class="date"><b>${d.getMonth()+1}월 ${d.getDate()}일</b><i></i><b>${WD[d.getDay()]}요일</b></div>${dd?`<div class="dd">${dd}</div>`:''}</div>
  <div class="wgrid">${order}</div>${FOOT}</div>`};
 const WLIST=[['flow','들어올 돈 · 나갈 돈 · 통장 잔액'],['quick','빠른 입력'],['last','지난달 한눈에'],['month','이번 달 한눈에 (달력)'],['budget','예산'],['settle','정산 대기'],['fixed','다가오는 고정지출'],['vou','바우처 잔액'],['events','이 달의 이벤트'],['recent','최근 내역']];
@@ -1765,6 +1767,7 @@ BIND.wset=()=>{$('#view').querySelector('[data-back]').addEventListener('click',
  const redraw=()=>{inn.innerHTML=VIEWS.home(S.wDraft);fit();changed()};
  $('#view').onclick=e=>{const t=e.target;let b;
   if(b=t.closest('[data-wz]')){const i=WPZ.indexOf(wpZoom()),n=WPZ[Math.max(0,Math.min(WPZ.length-1,i+ +b.dataset.wz))];localStorage.setItem(P+'wpZoom',n);zoom();return}
+  if(b=t.closest('[data-wsz]')){const w=S.wDraft.find(x=>x.k===b.dataset.wsz);if(w){if(w.sz==='full')delete w.sz;else w.sz='full';redraw()}return}
   if(b=t.closest('[data-wtog]')){const w=S.wDraft.find(x=>x.k===b.dataset.wtog);if(w){w.on=!w.on;redraw()}return}
   if(t.closest('[data-reset]')){S.wDraft=WLIST.map(([k])=>({k,on:true}));redraw();toast('처음 순서로 놓았어요 · 저장을 눌러야 바뀌어요');return}
   if(t.closest('[data-wcan]')){S.wDraft=widgetOrder().map(w=>({...w}));redraw();toast('저장된 모습으로 되돌렸어요');return}
@@ -1778,7 +1781,7 @@ BIND.wset=()=>{$('#view').querySelector('[data-back]').addEventListener('click',
  let tm=null,drag=null,sx=0,sy=0,raf=0;
  const pt=e=>e.touches?e.touches[0]:e;
  const ghostAt=()=>{if(drag)drag.g.style.transform=`translate(${drag.x-drag.ox}px,${drag.y-drag.oy}px) scale(${K*1.04})`};
- const start=e=>{if(e.target.closest('[data-wtog]'))return;const c=e.target.closest('[data-wk]');if(!c)return;const p=pt(e);sx=p.clientX;sy=p.clientY;clearTimeout(tm);
+ const start=e=>{if(e.target.closest('[data-wtog],[data-wsz]'))return;const c=e.target.closest('[data-wk]');if(!c)return;const p=pt(e);sx=p.clientX;sy=p.clientY;clearTimeout(tm);
   tm=setTimeout(()=>{const r=c.getBoundingClientRect(),g=c.cloneNode(true);g.classList.add('wpghost');g.style.width=(r.width/K)+'px';document.body.append(g);c.classList.add('wpslot');
    drag={el:c,ox:(sx-r.left)*1.04,oy:(sy-r.top)*1.04,x:sx,y:sy,g};try{navigator.vibrate&&navigator.vibrate(15)}catch(_){}document.body.classList.add('wpdragging');ghostAt();loop()},350)};
  const hitTest=()=>{if(!drag)return;let hit=null,r;for(const o of inn.querySelectorAll('.wgrid>[data-wk]')){if(o===drag.el)continue;r=o.getBoundingClientRect();if(drag.y>=r.top&&drag.y<=r.bottom&&drag.x>=r.left&&drag.x<=r.right){hit=o;break}}
@@ -2223,9 +2226,9 @@ const CAT_VER='2026-12a';
 /* ===== 업데이트 소식: 새 버전을 처음 열 때 한 번 보여 줌 (새로 설치한 사람은 안 보여 줌) =====
    다음 업데이트 때는 ver를 바꾸고 add/fix만 고쳐 쓰면 돼요 */
 /* 업데이트 소식: 새 기능은 groups에 분류별로 짧게 (한 줄 = 한 가지). 같은 분류는 합치고, 지난 건 NEWS_HIST로 옮겨요. */
-const NEWS={ver:'2026-12-16b',d:'2026-12-16',
+const NEWS={ver:'2026-12-16c',d:'2026-12-16',
  groups:[
-  ['홈 위젯',['설정 › 홈 위젯 설정: 실제 홈 화면 미리보기에서 위젯을 꾹 눌러 끌어서 옮겨요','미리보기에서 바로 숨기기·보이기, 오른쪽 위 저장으로 적용','미리보기 크기 －/＋ 로 50~100%']]
+  ['홈 위젯',['설정 › 홈 위젯 설정: 실제 홈 화면 미리보기에서 위젯을 꾹 눌러 끌어서 옮겨요','미리보기에서 바로 숨기기·보이기, 오른쪽 위 저장으로 적용','미리보기 크기 －/＋ 로 50~100%','반 칸 위젯(고정 내역·정산·바우처·이벤트 등)은 ‘한 칸으로’ 넓힐 수 있어요']]
  ],
  add:[],
  fix:[]};
