@@ -141,7 +141,8 @@ html,body{touch-action:pan-x pan-y}
 .mt10{margin-top:10px}
 
 .btn.xs.son{background:linear-gradient(135deg,#e58bb4,#c96c9c);color:#fff}
-.editing .it:has(.son){background:#fdf0f6;border-radius:10px}
+.editing .it{position:relative;isolation:isolate}
+.editing .it:has(.son)::before{content:'';position:absolute;inset:5px 0;background:#fdf0f6;border-radius:12px;z-index:-1}
 .selbar{position:fixed;left:12px;right:12px;bottom:calc(96px + env(safe-area-inset-bottom));z-index:30;display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:16px;background:rgba(255,255,255,.96);box-shadow:0 6px 20px rgba(120,90,160,.22);font-size:13px;color:#6b5a80}
 .selbar span{flex:1;min-width:0}.selbar b{color:#c03b66}.selbar .btn[disabled]{opacity:.45}
 </style>
