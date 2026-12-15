@@ -265,7 +265,10 @@ html,body{touch-action:pan-x pan-y}
 .wpin .wpx,.wpin .wpsw{pointer-events:auto!important;position:absolute;top:-13px;right:14px;z-index:5;height:26px;padding:0 11px;border-radius:13px;font-size:14px;box-shadow:0 2px 6px rgba(150,120,190,.18);background:linear-gradient(135deg,#fff,#f8f4fc);border:1px solid #eadff2;color:var(--mute)}
 .wpin .wpsw{position:static;margin-left:auto;background:var(--pink);border-color:transparent;color:var(--ink)}
 .wpin .wpoff{display:flex;align-items:center;gap:10px;opacity:.65;font-size:17px;color:var(--mute);border-style:dashed}
-.wpin .wpdrag{z-index:20;box-shadow:0 14px 34px rgba(140,100,190,.35)!important;outline:3px solid #f4a7c6;transition:none}
+.wpin .wgrid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.wpin [data-wk]{min-width:0}
+.wpin .wpslot{opacity:.35;outline:3px dashed #f4a7c6;outline-offset:-3px;box-shadow:none!important}
+.wpdragging .wpbar{opacity:.25;pointer-events:none}.wpdragging{-webkit-user-select:none;user-select:none}
+.wpghost{position:fixed!important;left:0;top:0;margin:0!important;z-index:9999;pointer-events:none;transform-origin:0 0;box-shadow:0 16px 36px rgba(140,100,190,.35)!important;outline:3px solid #f4a7c6;border-radius:22px;background:#fff;opacity:.95}.wpghost .wpx,.wpghost .wpsw{display:none}
 .wpbar{position:sticky;bottom:calc(84px + env(safe-area-inset-bottom));display:flex;gap:8px;margin:12px 2px 0;padding:8px;border-radius:18px;background:rgba(255,255,255,.85);backdrop-filter:blur(8px);box-shadow:0 2px 10px rgba(150,120,190,.15);z-index:6}.wpbar .btn{flex:1;width:auto}
 </style>
 <style>
@@ -1761,24 +1764,24 @@ BIND.wset=()=>{const back0=()=>{S.wDraft=null};$('#view').querySelector('[data-b
   if(t.closest('[data-reset]')){S.wDraft=WLIST.map(([k])=>({k,on:true}));redraw();toast('처음 순서로 놓았어요 · 저장을 눌러야 바뀌어요');return}
   if(t.closest('[data-wcan]')){S.wDraft=widgetOrder().map(w=>({...w}));redraw();return}
   if(t.closest('[data-wsave]')){W('widgets',S.wDraft.map(w=>({...w})));toast('홈 위젯을 저장했어요');redraw();return}};
- /* 꾹 눌러서 옮기기 */
- let tm=null,drag=null,sx=0,sy=0;
+ /* 꾹 눌러서 옮기기: 손가락을 따라오는 복사본(고스트) + 원래 자리는 흐린 자리표시 */
+ let tm=null,drag=null,sx=0,sy=0,raf=0;
  const pt=e=>e.touches?e.touches[0]:e;
+ const mark=()=>{inn.querySelectorAll('.wpslot').forEach(x=>x.classList.remove('wpslot'));if(drag){const c=inn.querySelector(`[data-wk="${drag.k}"]`);if(c)c.classList.add('wpslot')}};
+ const ghostAt=()=>{if(drag&&drag.g)drag.g.style.transform=`translate(${drag.x-drag.ox}px,${drag.y-drag.oy}px) scale(${K*1.04})`};
  const start=e=>{if(e.target.closest('[data-wtog]'))return;const c=e.target.closest('[data-wk]');if(!c)return;const p=pt(e);sx=p.clientX;sy=p.clientY;clearTimeout(tm);
-  tm=setTimeout(()=>{const r=c.getBoundingClientRect();drag={k:c.dataset.wk,ox:sx-r.left,oy:sy-r.top,x:sx,y:sy};try{navigator.vibrate&&navigator.vibrate(15)}catch(_){}place()},380)};
- const place=()=>{if(!drag)return;inn.querySelectorAll('.wpdrag').forEach(x=>x.classList.remove('wpdrag'));const c=inn.querySelector(`[data-wk="${drag.k}"]`);if(!c)return;c.classList.add('wpdrag');c.style.transform='';
-  const r=c.getBoundingClientRect();c.style.transform=`translate(${(drag.x-drag.ox-r.left)/K}px,${(drag.y-drag.oy-r.top)/K}px) scale(1.03)`};
- const move=e=>{const p=pt(e);if(!drag){if(Math.abs(p.clientX-sx)>8||Math.abs(p.clientY-sy)>8)clearTimeout(tm);return}
-  e.preventDefault();drag.x=p.clientX;drag.y=p.clientY;
-  const others=[...inn.querySelectorAll('[data-wk]')].filter(x=>x.dataset.wk!==drag.k);let hit=null;
-  for(const o of others){const r=o.getBoundingClientRect();if(p.clientY>=r.top&&p.clientY<=r.bottom&&p.clientX>=r.left&&p.clientX<=r.right){hit=o;break}}
-  if(!hit||hit.dataset.wk!==drag.last)drag.last=null;if(hit&&hit.dataset.wk===drag.last)hit=null;
-  if(hit){drag.last=hit.dataset.wk;const D=S.wDraft,a=D.findIndex(w=>w.k===drag.k),b=D.findIndex(w=>w.k===hit.dataset.wk);if(a>=0&&b>=0&&a!==b){const [w]=D.splice(a,1);D.splice(b,0,w);redraw()}}
-  place();
-  if(p.clientY>innerHeight-90)scrollBy(0,12);else if(p.clientY<90)scrollBy(0,-12)};
- const end=()=>{clearTimeout(tm);if(!drag)return;drag=null;inn.querySelectorAll('.wpdrag').forEach(x=>{x.classList.remove('wpdrag');x.style.transform=''})};
+  tm=setTimeout(()=>{const r=c.getBoundingClientRect(),g=c.cloneNode(true);g.className+=' wpghost';g.style.width=(r.width/K)+'px';document.body.append(g);
+   drag={k:c.dataset.wk,ox:(sx-r.left)*1.04,oy:(sy-r.top)*1.04,x:sx,y:sy,g};try{navigator.vibrate&&navigator.vibrate(15)}catch(_){}ghostAt();mark();document.body.classList.add('wpdragging');loop()},350)};
+ const hitTest=()=>{if(!drag)return;let hit=null;for(const o of inn.querySelectorAll('[data-wk]')){if(o.dataset.wk===drag.k)continue;const r=o.getBoundingClientRect();if(drag.y>=r.top&&drag.y<=r.bottom&&drag.x>=r.left&&drag.x<=r.right){hit=o;break}}
+  if(!hit){drag.last=null;return}if(hit.dataset.wk===drag.last)return;drag.last=hit.dataset.wk;
+  const D=S.wDraft,a=D.findIndex(w=>w.k===drag.k),b=D.findIndex(w=>w.k===hit.dataset.wk);if(a<0||b<0||a===b)return;const [w]=D.splice(a,1);D.splice(b,0,w);redraw();mark()};
+ /* 화면 끝에 가면 저절로 스크롤 */
+ const loop=()=>{cancelAnimationFrame(raf);if(!drag)return;const bt=innerHeight-150,v=drag.y>bt?Math.min(14,(drag.y-bt)/5):drag.y<110?-Math.min(14,(110-drag.y)/5):0;if(v){scrollBy(0,v);hitTest()}raf=requestAnimationFrame(loop)};
+ const move=e=>{if(!document.body.contains(pv))return;const p=pt(e);if(!drag){if(Math.abs(p.clientX-sx)>8||Math.abs(p.clientY-sy)>8)clearTimeout(tm);return}
+  if(e.cancelable)e.preventDefault();drag.x=p.clientX;drag.y=p.clientY;ghostAt();hitTest()};
+ const end=()=>{clearTimeout(tm);cancelAnimationFrame(raf);if(!drag)return;drag.g.remove();drag=null;mark();document.body.classList.remove('wpdragging')};
  pv.addEventListener('touchstart',start,{passive:true});pv.addEventListener('touchmove',move,{passive:false});pv.addEventListener('touchend',end);pv.addEventListener('touchcancel',end);
- pv.addEventListener('mousedown',start);addEventListener('mousemove',move);addEventListener('mouseup',end);
+ pv.addEventListener('mousedown',start);if(!window.__wpm){window.__wpm=1;addEventListener('mousemove',e=>window.__wpmv&&window.__wpmv(e));addEventListener('mouseup',e=>window.__wpup&&window.__wpup(e))}window.__wpmv=move;window.__wpup=end;
  pv.addEventListener('contextmenu',e=>e.preventDefault())};
 
 /* ========== 한 달 시작일 ========== */
