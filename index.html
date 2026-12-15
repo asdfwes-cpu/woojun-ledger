@@ -196,6 +196,17 @@ html,body{touch-action:pan-x pan-y}
 .gmwk small{display:block;font-size:8px;color:#a79bb3;margin-bottom:2px}.gmwk div{display:flex;flex-direction:column;margin-bottom:2px}.gmwk span{height:4px;border-radius:3px;background:#f1ecf6;overflow:hidden}.gmwk i{display:block;height:100%;background:linear-gradient(90deg,#f6d98a,#c9b6f2,#f4a7c6)}.gmwk em{font-style:normal;font-size:7.5px;color:#c0507f}
 .gy3{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin-bottom:6px}.gy3 span{border-radius:9px;text-align:center;font-size:12px;padding:4px 0;font-weight:600}.gy3 small{display:block;font-size:9.5px;color:#a79bb3;font-weight:400}.gy3 .a{background:#ece6fb;color:#7a62b8}.gy3 .b{background:#fbe3ee;color:#c0507f}.gy3 .c{background:#fbf1cf;color:#b8901c}
 .gyr2{display:grid;grid-template-columns:repeat(12,1fr);align-items:end;height:84px;margin-bottom:6px}.gyr2>div{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%}.gyr2 span{display:flex;gap:1px;align-items:flex-end}.gyr2 i{width:4px;border-radius:2px}.gyr2 i.a{background:#b9a2ee}.gyr2 i.c{background:#f2c94c}.gyr2 i.b{background:#e58bb4}.gyr2 small{font-size:8.5px;color:#a79bb3;margin-top:2px}
+
+.gpqm{overflow:hidden;white-space:nowrap;background:none!important;-webkit-text-fill-color:initial;color:#c08fc0!important;height:15px}.gpqm span{display:inline-block;padding-left:100%;animation:gpqm 9s linear infinite}@keyframes gpqm{to{transform:translateX(-100%)}}
+.gph{position:relative;overflow:hidden}
+.gpop{position:absolute;left:14%;right:14%;top:38%;background:#fff;border-radius:14px;padding:10px 12px;box-shadow:0 10px 28px rgba(110,80,150,.28);text-align:center;font-size:11px;color:var(--ink);animation:gpop 7s ease-in-out infinite;z-index:3}
+.gpop b{display:block;font-size:13px;font-weight:700;margin-bottom:2px}.gpop small{display:block;color:#a79bb3;font-size:10px}.gpopi{margin:6px 0;border:1px solid #eadff2;border-radius:9px;padding:4px;font-size:12px}
+.gpopb{display:flex;gap:5px}.gpopb em{flex:1;font-style:normal;padding:4px 0;border-radius:9px;background:linear-gradient(135deg,#fff,#f6f1fb);border:1px solid #eadff2}.gpopb em.on{background:linear-gradient(135deg,#efe8fb,#fbe3ee);border-color:transparent}
+@keyframes gpop{0%,8%{opacity:0;transform:translateY(14px) scale(.96)}14%,52%{opacity:1;transform:none}60%,100%{opacity:0;transform:translateX(-40%) scale(.96)}}
+.grc{margin-top:8px;background:#faf6fe;border-radius:10px;padding:7px 9px;font-size:11.5px}.grc b{display:block;font-weight:600;color:var(--ink);margin-bottom:2px;font-size:11.5px}.grc span{color:#7d728c}
+.gmid{display:flex;align-items:center;gap:8px;padding:8px 12px}.gmid div{display:flex;flex-direction:column}.gmid div b{font-size:12.5px;font-weight:600;color:var(--ink)}.gmid small{font-size:10px;color:#a79bb3}.gmid>span{margin-left:auto;font-size:11.5px;color:#7d728c}
+.gtri{display:flex;flex-direction:column;gap:6px}.gtri>div{display:grid;grid-template-columns:28px 1fr;grid-template-rows:auto auto auto;column-gap:8px;align-items:center;background:#faf6fe;border-radius:12px;padding:8px 10px}
+.gtri i{grid-row:1/4;width:28px;height:28px;border-radius:9px;background:#fff;display:flex;align-items:center;justify-content:center}.gtri i svg{width:18px;height:18px}.gtri b{font-size:13px;font-weight:600;color:var(--ink)}.gtri small{font-size:11px;color:#a79bb3}.gtri code{font-family:inherit;font-size:10.5px;color:#8a76ad;background:#fff;border-radius:7px;padding:1px 7px;width:max-content;margin-top:2px}
 </style>
 <style>
 :root{--ink:#5d4a78;--mute:#a79bb3;--line:#f1e6f4;--grad:linear-gradient(90deg,#f2b84b 0%,#a98bf0 50%,#f08ab8 100%);--lav:linear-gradient(135deg,#ece2f9,#e0d2f5);--pink:linear-gradient(135deg,#fbe9f2,#efc9dd);--pale:linear-gradient(135deg,#f9f5fe,#ece2f9);--blush:linear-gradient(135deg,#fff8fb,#fbe6ef);--butter:linear-gradient(135deg,#fffaf0,#f9eab8);--cin:#8b6fc9;--cout:#d86b9c;--csav:#c4931a;--cvou:#c46b9a}
@@ -1717,7 +1728,7 @@ function gDonut(L,t){let off=0;const c=L.map(([n,v,col])=>{const r=`<circle cx="
 function guide(start){const s0=R('set',{}),own=(s0.title||'나의 가계부').replace(/\s*가계부$/,'')||'나의';
  const st={p:start||0,own,quote:s0.quote||'',sd:+(s0.startDay||1),fx:false,ac:false,ct:false};
  const w=document.createElement('div');w.className='gd';document.body.append(w);
- const ex=(t,b)=>`<div class="gx"><div class="gxt">${t}</div>${b}</div>`,N=8,H=(i,t,d)=>`<div class="gh"><span class="gk">${i} / ${N}</span><h3>${t}</h3><p>${d}</p></div>`;
+ const ex=(t,b)=>`<div class="gx"><div class="gxt">${t}</div>${b}</div>`,N=7,H=(i,t,d)=>`<div class="gh"><span class="gk">${i} / ${N}</span><h3>${t}</h3><p>${d}</p></div>`;
  const tg=(k,on,t)=>`<div class="gfx"><span class="gtip">${t}</span><button class="chip${on?' on':''}" data-gtg="${k}">${on?'안내 끝나면 바로':'나중에 할게요'}</button></div>`;
  const P=[
   ()=>`<div class="gh"><span class="gk">1 / ${N}</span><h3>처음 설정</h3><p class="g1l">메뉴 › 설정에서 언제든 바꿀 수 있어요.</p></div>
@@ -1738,14 +1749,15 @@ function guide(start){const s0=R('set',{}),own=(s0.title||'나의 가계부').re
    ${ex(`${IC.split}1/N 정산`,`<div class="gmock"><span>민지 → 나</span><b>23,300원</b></div><small class="gtip">카톡 문구 복사까지</small>`)}`,
   ()=>{const n=k=>`<i class="gnb">${k}</i>`,mc=(()=>{let g='';['일','월','화','수','목','금','토'].forEach((d,i)=>g+=`<b class="${i===0?'su':''}">${d}</b>`);for(let i=0;i<35;i++){const d=i-1;g+=d<1||d>31?'<span></span>':`<span class="${[2,3,8,9,12,16,19].includes(d)?'h':''}${d===15?' s':''}">${d}</span>`}return g})();
    return `${H(3,'홈 화면','상자를 누르면 자세한 화면으로 가요')}
-   <div class="gx gph"><div class="gpt">${IC.won}<b>남택 가계부</b></div><div class="gpq">로또되자</div><div class="gpd"><span>12월 15일</span><i></i><span>화요일</span></div><div class="gpdd">월급 <b>D-10</b></div>
+   <div class="gx gph"><div class="gpt">${IC.won}<b>나의 가계부</b></div><div class="gpq gpqm"><span>흘러가는 한마디 · 홈 맨 위에 흘러가요</span></div><div class="gpd"><span>12월 15일</span><i></i><span>화요일</span></div><div class="gpdd">월급 <b>D-10</b></div>
     <div class="gpc">${n(1)}<div class="gph2">빠른 입력<span><em>사진 인식</em><em>문자 인식</em></span></div><div class="gpr"><em class="on">지출</em><em>수입</em><em>저축</em><em class="r">카드</em></div><div class="gpr"><u>내역</u><u class="m">금액</u><em class="sv">저장</em></div></div>
     <div class="gpc">${n(2)}<div class="gph2">12월 한눈에<span><em>중간 점검 ›</em></span></div><div class="g4"><span class="a">수입<b>520만</b></span><span class="b">지출<b>91만</b></span><span class="c">저축<b>10만</b></span><span class="d">남은 돈<b>419만</b></span></div>
      <div class="gmc"><div class="gmcal">${mc}</div><div class="gmwk"><small>주별 지출</small>${[[40,'21만'],[85,'38만'],[60,'27만'],[25,'9만'],[0,'-']].map(([w,t])=>`<div><span><i style="width:${w}%"></i></span><em>${t}</em></div>`).join('')}</div></div></div>
     <div class="gp2"><div class="gpc">${n(3)}<div class="gph2">예산</div><div class="gpb"><i style="width:62%"></i></div><small>62% 썼어요</small></div><div class="gpc">${n(4)}<div class="gph2">이 달의 이벤트</div><small>12.05 천안여행 <em class="gok">다녀왔어요</em></small><small>12.24 크리스마스</small></div>
-     <div class="gpc">${n(5)}<div class="gph2">다가오는 고정지출</div><small>D-3 통신비 <b>6.5만</b></small><small>D-10 보험료 <b>9.2만</b></small></div><div class="gpc">${n(6)}<div class="gph2">바우처</div><small>기저귀·분유 <b class="c-vou">12.4만</b></small></div></div>
-    <div class="gpc">${n(7)}<div class="gph2">들어올 돈 · 나갈 돈</div><small>12.25 월급 <b class="c-in">+300만</b></small><small>01.13 카드값 <b class="c-out">-84만</b></small></div></div>
-   <div class="gleg">${[['빠른 입력','한 줄로 바로'],['한눈에','달력 · 주별 지출'],['예산','남은 비율'],['이벤트','지나면 쓴 돈 물어봐요'],['고정지출','곧 나갈 순서'],['바우처','남은 잔액'],['들어올·나갈 돈','월말 잔액']].map(([t,d],i)=>`<div>${n(i+1)}<b>${t}</b><span>${d}</span></div>`).join('')}</div>
+     <div class="gpc">${n(5)}<div class="gph2">다가오는 고정지출</div><small>D-3 통신비 <b>65,000</b></small><small>D-10 보험료 <b>92,000</b></small></div><div class="gpc">${n(6)}<div class="gph2">바우처</div><small>기저귀·분유 <b class="c-vou">124,000</b></small></div></div>
+    <div class="gpc">${n(7)}<div class="gph2">들어올 돈 · 나갈 돈</div><small>12.25 월급 <b class="c-in">+3,000,000</b></small><small>01.13 카드값 <b class="c-out">-840,000</b></small></div>
+    <div class="gpop"><b>월급 들어왔나요?</b><small>12월 25일 · 받은 금액을 적어 주세요</small><div class="gpopi">3,000,000원</div><div class="gpopb"><em>나중에</em><em class="on">들어왔어요</em></div></div></div>
+   <div class="gleg">${[['빠른 입력','한 줄로 바로'],['한눈에','달력 · 주별 지출'],['예산','남은 비율'],['이벤트','지나면 쓴 돈 물어봐요'],['고정지출','곧 나갈 순서'],['바우처','남은 잔액'],['들어올·나갈 돈','월말 잔액'],['팝업','월급날 “들어왔나요?”']].map(([t,d],i)=>`<div>${n(i+1)}<b>${t}</b><span>${d}</span></div>`).join('')}</div>
    <div class="gx"><div class="gxt">위젯 켜고 끄기 · 순서</div><div class="gmock"><span>이번 달 한눈에</span><span class="gtag">▲ ▼</span><b><i class="gsw on"></i></b></div><small class="gtip">메뉴 › 설정 › 홈 위젯 순서</small></div>`},
   ()=>{const cal=(()=>{const has=[2,3,5,8,9,12,15,16,19,22],W=['일','월','화','수','목','금','토'];let g=W.map((w,i)=>`<b class="${i===0?'su':''}">${w}</b>`).join('')+'<i></i>'.repeat(1);for(let d=1;d<=31;d++)g+=`<span class="${has.includes(d)?'h':''}${d===19?' s':''}">${d}</span>`;return `<div class="gcal">${g}</div>`})();
    const yr=[[0,0,0],[0,0,0],[62,2,40],[0,0,0],[0,0,0],[0,0,0],[38,4,52],[70,1,56],[50,0,30],[0,0,0],[22,0,2],[14,1,1]];
@@ -1761,22 +1773,20 @@ function guide(start){const s0=R('set',{}),own=(s0.title||'나의 가계부').re
    ${ex(`${IC.ev}이벤트`,`<div class="gmock"><span>천안여행</span><span class="gtag" style="background:#e2f5ec;color:#2f8a67">다녀왔어요</span><b>32만</b></div><small class="gtip">지나면 쓴 돈 물어봐요</small>`)}
    ${ex('바우처',`<div class="gmock"><span>기저귀·분유 바우처</span><span class="gtag">잔액형</span><b class="c-vou">12.4만</b></div><small class="gtip">끝난 바우처는 숨겨요</small>`)}
    ${ex('가계부 공략집',`<div class="gmock"><span>카드는 ‘쓴 날’에 기록</span><span class="gtag">꿀팁</span></div><div class="gmock"><span>한 달 시작일은 월급날로</span><span class="gtag">추천 설정</span></div><small class="gtip">메뉴 › 설정 › 가계부 공략집</small>`)}`,
-  ()=>`${H(6,'월간 리포트','한 달이 끝나면 지난달 리포트가 도착해요.')}
+  ()=>`${H(6,'월간 리포트','한 달이 끝나면 지난달 리포트가 도착해요')}
    <div class="gx grep"><div class="grt">${IC.rep}<b>11월 리포트</b><small>11.25 ~ 12.24</small></div>
     <div class="g3"><div><small>수입</small><b class="c-in">520만</b></div><div><small>지출</small><b class="c-out">312만</b><em class="c-in">▼18만</em></div><div><small>저축</small><b class="c-sav">60만</b></div></div>
     <div class="grh">많이 쓴 분류</div>${[['🥇','식비','98만',82],['🥈','육아','64만',54],['🥉','고정지출','51만',43]].map(([m,n,v,p])=>`<div class="gbud"><span>${m} ${n}</span><div class="bar"><i style="width:${p}%"></i></div><em>${v}</em></div>`).join('')}
-    <div class="grh">가장 큰 지출</div><div class="gmock"><span>이케아 고양점</span><span class="gtag">12/03</span><b>12.9만</b></div>
-    <div class="gtip" style="margin-top:6px">지난달보다 덜 썼어요. 저축률 11.5%</div></div>
-   <small class="gtip">이번 달은 ‘중간 점검’</small>`,
-  ()=>`${H(7,'엑셀로 저장','표로 정리된 파일을 받아 보관하거나 컴퓨터에서 봐요.')}
-   ${ex('기간 고르기',`<div class="gmock"><span class="chip on">12월</span><span class="chip">2026년</span><span class="chip">기간</span></div><small class="gtip">한 달 · 1년 · 기간</small>`)}
-   ${ex('파일 안에 4장',`<div class="gper" style="grid-template-columns:repeat(4,1fr)"><div><b>리포트</b><small>합계·비교</small></div><div><b>분류별</b><small>어디에 썼나</small></div><div><b>날짜별</b><small>1년은 월별</small></div><div><b>상세내역</b><small>한 줄씩</small></div></div>`)}
-   ${ex('파일 이름',`<div class="gmock gsms">나의가계부_2026.12.xlsx</div><small class="gtip">기간에 따라 날짜가 바뀌어요</small>`)}
-   <small class="gtip">메뉴 › 엑셀로 저장, 리포트 창의 엑셀 버튼</small>`,
-  ()=>`${H(8,'백업 · 함께 쓰기','기록을 잃어버리지 않게, 둘이 같이 쓰게.')}
-   ${ex(`${XIC.bk}백업 파일 저장`,`<div class="gmock gsms">가계부백업_2026-12-15.json</div><small class="gtip">카톡 ‘나에게 보내기’에 보관</small>`)}
-   ${ex('불러오기',`<div class="gmock"><span>백업 파일</span><span class="gtag">폰 바꿀 때</span></div><div class="gmock"><span>다른 엑셀 가계부</span><span class="gtag">더하기</span><b>되돌리기 가능</b></div><small class="gtip">메뉴 › 백업·불러오기</small>`)}
-   ${ex('함께 쓰기',`<div class="gmock"><span>남희</span><span class="gtag" style="background:#e2f5ec;color:#2f8a67">연결됨</span><span>경택</span><span class="gtag" style="background:#e2f5ec;color:#2f8a67">연결됨</span></div><small class="gtip">두 폰이 한 가계부로</small>`)}`];
+    <div class="grc"><b>💬 이번 달 한마디</b><span>지난달보다 18만 원 덜 썼어요. 식비 비중이 31%로 줄었어요!</span></div></div>
+   <small class="gtip">앱이 숫자를 보고 한마디 코멘트를 붙여 줘요</small>
+   <div class="gx gmid"><div><b>중간 점검</b><small>이번 달 15일 기준</small></div><span>남은 날 하루 <b class="c-out">32,000원</b>까지</span></div>
+   <small class="gtip">이번 달은 홈 ‘중간 점검 ›’으로 언제든</small>`,
+  ()=>`${H(7,'엑셀 · 백업 · 함께 쓰기','메뉴에서 한 번에')}
+   <div class="gx gtri">
+    <div><i>${XIC.xl||XIC.bk}</i><b>엑셀로 저장</b><small>한 달 · 1년 · 기간</small><code>나의가계부_2026.12.xlsx</code></div>
+    <div><i>${XIC.bk}</i><b>백업 · 불러오기</b><small>폰 바꿀 때, 다른 엑셀 가계부도</small><code>가계부백업.json</code></div>
+    <div><i>${IC.won}</i><b>함께 쓰기</b><small>두 폰이 한 가계부로</small><code>남희 · 경택 연결됨</code></div></div>
+   <small class="gtip">백업 파일은 카톡 ‘나에게 보내기’에 보관해 두면 안심</small>`];
  const keep=()=>{const o=w.querySelector('#gOwn'),q=w.querySelector('#gQ');if(o)st.own=o.value.trim();if(q)st.quote=q.value.trim()};
  const saveSet=()=>{keep();W('set',{...R('set',{}),title:`${st.own||'나의'} 가계부`,quote:st.quote,startDay:st.sd});S.month=curP()};
  const acts=()=>st.p<P.length-1?`<button class="btn pale" data-gskip>건너뛰기</button><button class="btn" data-gnext>다음</button>`:`<button class="btn" data-gclose>닫기</button>`;
@@ -1987,11 +1997,11 @@ const CAT_VER='2026-12a';
 /* ===== 업데이트 소식: 새 버전을 처음 열 때 한 번 보여 줌 (새로 설치한 사람은 안 보여 줌) =====
    다음 업데이트 때는 ver를 바꾸고 add/fix만 고쳐 쓰면 돼요 */
 /* 업데이트 소식: 새 기능은 groups에 분류별로 짧게 (한 줄 = 한 가지). 같은 분류는 합치고, 지난 건 NEWS_HIST로 옮겨요. */
-const NEWS={ver:'2026-12-15l',d:'2026-12-15',
+const NEWS={ver:'2026-12-15m',d:'2026-12-15',
  groups:[
   ['카드',['카드 목록에 결제일 · 쓰는 중 · 결제 대기 금액 다시 표시','카드 설정 칸 높이를 다른 칸과 같게']],
   ['화면',['흰 칩을 은은한 그라데이션으로 (선택은 분홍 그대로)']],
-  ['사용 안내',['홈 화면과 통계를 따로, 작은 달력·주별 지출·연별 그래프를 실제 화면처럼']],
+  ['사용 안내',['홈 화면과 통계를 따로, 작은 달력·주별 지출·연별 그래프를 실제 화면처럼','리포트 한마디·중간 점검, 엑셀·백업·함께 쓰기는 한 장으로']],
   ['업데이트 내역',['오늘 바뀐 것만 위에, 하루 지나면 ‘이전 업데이트 내역’으로']]],
  add:[],
  fix:['오른쪽이 잘려 보이던 화면']};
