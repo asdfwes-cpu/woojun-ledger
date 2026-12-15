@@ -258,7 +258,8 @@ html,body{touch-action:pan-x pan-y}
 .wq{margin-top:8px;background:#faf6fe;border-radius:12px;padding:8px 10px;font-size:12px;color:#7d728c;display:flex;flex-direction:column;gap:2px}.wq b{color:var(--ink);font-size:12.5px}
 .wwhy{margin-top:6px;font-size:11.5px;color:#a79bb3}
 
-.wph{display:flex;align-items:center;gap:8px;margin:0 4px 8px}.wph small{flex:1;font-size:11.5px;line-height:1.5}.wph b{color:#c0507f;font-weight:600}
+.wph{display:flex;align-items:center;gap:6px;margin:0 4px 8px}.phb.sm{height:26px;padding:0 10px;font-size:11.5px}
+.wpz{display:flex;align-items:center;gap:2px;background:linear-gradient(135deg,#fff,#f8f4fc);border:1px solid #eadff2;border-radius:13px;height:26px;padding:0 2px}.wpz button{width:24px;height:22px;border-radius:11px;font-size:13px;color:var(--mute)}.wpz button:active{background:var(--pink)}.wpz em{font-style:normal;font-size:11px;min-width:30px;text-align:center;color:var(--ink)}.wph small{flex:1;font-size:11.5px;line-height:1.5}.wph b{color:#c0507f;font-weight:600}
 .wpv{position:relative;margin:0 auto!important;border-radius:26px;border:1px solid #eadff2;background:linear-gradient(180deg,#fbf7fe,#fdf3f8);overflow:hidden;box-shadow:0 4px 14px rgba(150,120,190,.12);margin:0 2px;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .wpin{transform-origin:0 0;pointer-events:none}.wpin .foot{display:none}
 .wpin [data-wk]{pointer-events:auto;position:relative;overflow:visible!important;margin-top:16px!important;transition:box-shadow .15s}.wpin [data-wk] *{pointer-events:none}
@@ -267,9 +268,8 @@ html,body{touch-action:pan-x pan-y}
 .wpin .wpoff{display:flex;align-items:center;gap:10px;opacity:.65;font-size:17px;color:var(--mute);border-style:dashed}
 .wpin .wgrid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.wpin [data-wk]{min-width:0}
 .wpin .wpslot{opacity:.35;outline:3px dashed #f4a7c6;outline-offset:-3px;box-shadow:none!important}
-.wpdragging .wpbar{opacity:.25;pointer-events:none}.wpdragging{-webkit-user-select:none;user-select:none}
+.wpdragging{-webkit-user-select:none;user-select:none}
 .wpghost{position:fixed!important;left:0;top:0;margin:0!important;z-index:9999;pointer-events:none;transform-origin:0 0;box-shadow:0 16px 36px rgba(140,100,190,.35)!important;outline:3px solid #f4a7c6;border-radius:22px;background:#fff;opacity:.95}.wpghost .wpx,.wpghost .wpsw{display:none}
-.wpbar{position:sticky;bottom:calc(84px + env(safe-area-inset-bottom));display:flex;gap:8px;margin:12px 2px 0;padding:8px;border-radius:18px;background:rgba(255,255,255,.85);backdrop-filter:blur(8px);box-shadow:0 2px 10px rgba(150,120,190,.15);z-index:6}.wpbar .btn{flex:1;width:auto}
 </style>
 <style>
 :root{--ink:#5d4a78;--mute:#a79bb3;--line:#f1e6f4;--grad:linear-gradient(90deg,#f2b84b 0%,#a98bf0 50%,#f08ab8 100%);--lav:linear-gradient(135deg,#ece2f9,#e0d2f5);--pink:linear-gradient(135deg,#fbe9f2,#efc9dd);--pale:linear-gradient(135deg,#f9f5fe,#ece2f9);--blush:linear-gradient(135deg,#fff8fb,#fbe6ef);--butter:linear-gradient(135deg,#fffaf0,#f9eab8);--cin:#8b6fc9;--cout:#d86b9c;--csav:#c4931a;--cvou:#c46b9a}
@@ -751,7 +751,7 @@ VIEWS.home=(prev)=>{const t=today(),d=new Date(),ym=curP(),rows=monthRows(ym),T=
  /* 반쪽 위젯이 한 줄에 혼자 남으면 한 줄 전체로 넓힘 */
  const loneFix=L=>{let col=0;return L.map((h,i)=>{const half=/^<div class="card half/.test(h);if(!half){col=0;return h}if(col===0){const nx=L[i+1];if(!nx||!/^<div class="card half/.test(nx))return h.replace('class="card half','class="card full lone');col=1;return h}col=0;return h})};
  let order;if(prev){/* 위젯 설정 미리보기: 켜진 것은 실제 모습, 꺼진 것은 얇은 줄 */const on=prev.filter(w=>w.on&&WG[w.k]),H=loneFix(on.map(w=>WG[w.k]));let j=0;
-  order=prev.filter(w=>WG[w.k]).map(w=>{const nm=esc((WLIST.find(x=>x[0]===w.k)||[])[1]||w.k);if(!w.on)return `<div class="card full wpoff" data-wk="${w.k}"><span>${nm}</span><button class="wpsw" data-wtog="${w.k}">보이기</button></div>`;return H[j++].replace('<div class="card','<div data-wk="'+w.k+'" class="card').replace(/>/,`><button class="wpx" data-wtog="${w.k}">숨기기</button>`)}).join('')}
+  order=prev.filter(w=>WG[w.k]).map(w=>{const nm=esc((WLIST.find(x=>x[0]===w.k)||[])[1]||w.k);if(!w.on)return `<div class="card full wpoff" data-wk="${w.k}"><span>${nm}</span><button class="wpsw" data-wtog="${w.k}">보이기</button></div>`;return H[j++].replace('<div class="card','<div data-wk="'+w.k+'"'+(/^<div class="card half/.test(WG[w.k])?' data-half="1"':'')+' class="card').replace(/>/,`><button class="wpx" data-wtog="${w.k}">숨기기</button>`)}).join('')}
  else order=loneFix(widgetOrder().filter(w=>w.on).map(w=>WG[w.k]).filter(Boolean)).join('');
  return `<div class="page"><div class="top"><div class="app">${IC.won}${esc(set.title||'나의 가계부')}</div>${(q=>`<div class="quote"><span class="mq" style="animation-duration:${Math.max(9,q.length*.55)}s"><b>${esc(q)}</b></span></div>`)(set.quote||'오늘도 차곡차곡, 작은 돈이 모여 큰 돈')}<div class="date"><b>${d.getMonth()+1}월 ${d.getDate()}일</b><i></i><b>${WD[d.getDay()]}요일</b></div>${dd?`<div class="dd">${dd}</div>`:''}</div>
  <div class="wgrid">${order}</div>${FOOT}</div>`};
@@ -1752,34 +1752,42 @@ BIND.homeset=()=>{bindBack();$('#view').onclick=e=>{const t=e.target;if(t.closes
  const dd=t.closest('[data-dd]');if(dd){const D=R('ddays',[]);D.splice(+dd.dataset.dd,1);W('ddays',D);render()}}};
 
 /* ========== 홈 위젯 순서 ========== */
-VIEWS.wset=()=>{if(!S.wDraft)S.wDraft=widgetOrder().map(w=>({...w}));const ch=JSON.stringify(S.wDraft)!==JSON.stringify(widgetOrder());
- return `<div class="page wsetp">${back('홈 위젯 설정')}<div class="wph"><small class="t"><b>꾹 눌러서</b> 끌어 옮겨요</small><button class="phb" data-reset>처음 순서로</button></div>
- <div class="wpv" id="wpv"><div class="wpin">${VIEWS.home(S.wDraft)}</div></div>
- <div class="wpbar"><button class="btn pale" data-wcan>되돌리기</button><button class="btn${ch?'':' pale'}" data-wsave>저장</button></div></div>`};
-BIND.wset=()=>{const back0=()=>{S.wDraft=null};$('#view').querySelector('[data-back]').addEventListener('click',back0,true);bindBack();
- const pv=$('#wpv'),inn=pv.querySelector('.wpin'),AW=Math.min(innerWidth,480),K=Math.min(.7,(pv.parentNode.clientWidth-8)/AW);inn.style.width=AW+'px';inn.style.transform=`scale(${K})`;pv.style.width=Math.round(AW*K)+'px';const fit=()=>{pv.style.height=Math.ceil(inn.offsetHeight*K)+'px'};fit();
- const redraw=()=>{inn.innerHTML=VIEWS.home(S.wDraft);fit();const ch=JSON.stringify(S.wDraft)!==JSON.stringify(widgetOrder()),sv=$('[data-wsave]');if(sv)sv.classList.toggle('pale',!ch)};
+VIEWS.wset=()=>{if(!S.wDraft)S.wDraft=widgetOrder().map(w=>({...w}));const ch=JSON.stringify(S.wDraft)!==JSON.stringify(widgetOrder()),z=wpZoom();
+ return `<div class="page wsetp">${back('홈 위젯 설정').replace('</div>',`<span class="r"><button class="phb" data-wcan>되돌리기</button><button class="phb${ch?' pr':''}" data-wsave>저장</button></span></div>`)}
+ <div class="wph"><small class="t"><b>꾹 눌러서</b> 끌어 옮겨요</small><span class="wpz"><button data-wz="-1" aria-label="작게">－</button><em id="wpzv">${Math.round(z*100)}%</em><button data-wz="1" aria-label="크게">＋</button></span><button class="phb sm" data-reset>처음 순서로</button></div>
+ <div class="wpv" id="wpv"><div class="wpin">${VIEWS.home(S.wDraft)}</div></div><div style="height:16px"></div></div>`};
+const WPZ=[.5,.6,.7,.8,.9,1],wpZoom=()=>{const v=+localStorage.getItem(P+'wpZoom');return WPZ.includes(v)?v:.8};
+BIND.wset=()=>{$('#view').querySelector('[data-back]').addEventListener('click',()=>{S.wDraft=null},true);bindBack();
+ const pv=$('#wpv'),inn=pv.querySelector('.wpin'),AW=Math.min(innerWidth,480);let K=.8;
+ const fit=()=>{pv.style.height=Math.ceil(inn.offsetHeight*K)+'px'};
+ const zoom=()=>{const z=wpZoom(),cs=getComputedStyle(pv.parentNode),avail=pv.parentNode.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight)-4;K=Math.min(z,avail/AW);inn.style.width=AW+'px';inn.style.transform=`scale(${K})`;pv.style.width=Math.round(AW*K)+'px';const e=$('#wpzv');if(e)e.textContent=Math.round(z*100)+'%';fit()};zoom();
+ const changed=()=>{const sv=$('[data-wsave]');if(sv)sv.classList.toggle('pr',JSON.stringify(S.wDraft)!==JSON.stringify(widgetOrder()))};
+ const redraw=()=>{inn.innerHTML=VIEWS.home(S.wDraft);fit();changed()};
  $('#view').onclick=e=>{const t=e.target;let b;
+  if(b=t.closest('[data-wz]')){const i=WPZ.indexOf(wpZoom()),n=WPZ[Math.max(0,Math.min(WPZ.length-1,i+ +b.dataset.wz))];localStorage.setItem(P+'wpZoom',n);zoom();return}
   if(b=t.closest('[data-wtog]')){const w=S.wDraft.find(x=>x.k===b.dataset.wtog);if(w){w.on=!w.on;redraw()}return}
   if(t.closest('[data-reset]')){S.wDraft=WLIST.map(([k])=>({k,on:true}));redraw();toast('처음 순서로 놓았어요 · 저장을 눌러야 바뀌어요');return}
-  if(t.closest('[data-wcan]')){S.wDraft=widgetOrder().map(w=>({...w}));redraw();return}
-  if(t.closest('[data-wsave]')){W('widgets',S.wDraft.map(w=>({...w})));toast('홈 위젯을 저장했어요');redraw();return}};
- /* 꾹 눌러서 옮기기: 손가락을 따라오는 복사본(고스트) + 원래 자리는 흐린 자리표시 */
+  if(t.closest('[data-wcan]')){S.wDraft=widgetOrder().map(w=>({...w}));redraw();toast('저장된 모습으로 되돌렸어요');return}
+  if(t.closest('[data-wsave]')){W('widgets',S.wDraft.map(w=>({...w})));toast('홈 위젯을 저장했어요');changed();return}};
+ /* 반 칸 위젯: 옆 칸이 비면 한 줄 전체로 (다시 그리지 않고 클래스만) */
+ const relayout=()=>{const N=[...inn.querySelectorAll('.wgrid>[data-wk]')].filter(n=>!n.classList.contains('wpoff'));let col=0;
+  N.forEach((n,i)=>{if(!n.dataset.half){col=0;return}const set=lone=>{n.classList.toggle('half',!lone);n.classList.toggle('full',lone);n.classList.toggle('lone',lone)};
+   if(col===0){const nx=N[i+1];if(!nx||!nx.dataset.half){set(true);return}set(false);col=1;return}set(false);col=0})};
+ const sync=()=>{const O=[...inn.querySelectorAll('.wgrid>[data-wk]')].map(n=>n.dataset.wk);S.wDraft.sort((a,b)=>O.indexOf(a.k)-O.indexOf(b.k));changed()};
+ /* 꾹 눌러서 옮기기: 복사본이 손가락을 따라오고, 원래 자리(점선)만 가볍게 옮김 */
  let tm=null,drag=null,sx=0,sy=0,raf=0;
  const pt=e=>e.touches?e.touches[0]:e;
- const mark=()=>{inn.querySelectorAll('.wpslot').forEach(x=>x.classList.remove('wpslot'));if(drag){const c=inn.querySelector(`[data-wk="${drag.k}"]`);if(c)c.classList.add('wpslot')}};
- const ghostAt=()=>{if(drag&&drag.g)drag.g.style.transform=`translate(${drag.x-drag.ox}px,${drag.y-drag.oy}px) scale(${K*1.04})`};
+ const ghostAt=()=>{if(drag)drag.g.style.transform=`translate(${drag.x-drag.ox}px,${drag.y-drag.oy}px) scale(${K*1.04})`};
  const start=e=>{if(e.target.closest('[data-wtog]'))return;const c=e.target.closest('[data-wk]');if(!c)return;const p=pt(e);sx=p.clientX;sy=p.clientY;clearTimeout(tm);
-  tm=setTimeout(()=>{const r=c.getBoundingClientRect(),g=c.cloneNode(true);g.className+=' wpghost';g.style.width=(r.width/K)+'px';document.body.append(g);
-   drag={k:c.dataset.wk,ox:(sx-r.left)*1.04,oy:(sy-r.top)*1.04,x:sx,y:sy,g};try{navigator.vibrate&&navigator.vibrate(15)}catch(_){}ghostAt();mark();document.body.classList.add('wpdragging');loop()},350)};
- const hitTest=()=>{if(!drag)return;let hit=null;for(const o of inn.querySelectorAll('[data-wk]')){if(o.dataset.wk===drag.k)continue;const r=o.getBoundingClientRect();if(drag.y>=r.top&&drag.y<=r.bottom&&drag.x>=r.left&&drag.x<=r.right){hit=o;break}}
-  if(!hit){drag.last=null;return}if(hit.dataset.wk===drag.last)return;drag.last=hit.dataset.wk;
-  const D=S.wDraft,a=D.findIndex(w=>w.k===drag.k),b=D.findIndex(w=>w.k===hit.dataset.wk);if(a<0||b<0||a===b)return;const [w]=D.splice(a,1);D.splice(b,0,w);redraw();mark()};
- /* 화면 끝에 가면 저절로 스크롤 */
- const loop=()=>{cancelAnimationFrame(raf);if(!drag)return;const bt=innerHeight-150,v=drag.y>bt?Math.min(14,(drag.y-bt)/5):drag.y<110?-Math.min(14,(110-drag.y)/5):0;if(v){scrollBy(0,v);hitTest()}raf=requestAnimationFrame(loop)};
+  tm=setTimeout(()=>{const r=c.getBoundingClientRect(),g=c.cloneNode(true);g.classList.add('wpghost');g.style.width=(r.width/K)+'px';document.body.append(g);c.classList.add('wpslot');
+   drag={el:c,ox:(sx-r.left)*1.04,oy:(sy-r.top)*1.04,x:sx,y:sy,g};try{navigator.vibrate&&navigator.vibrate(15)}catch(_){}document.body.classList.add('wpdragging');ghostAt();loop()},350)};
+ const hitTest=()=>{if(!drag)return;let hit=null,r;for(const o of inn.querySelectorAll('.wgrid>[data-wk]')){if(o===drag.el)continue;r=o.getBoundingClientRect();if(drag.y>=r.top&&drag.y<=r.bottom&&drag.x>=r.left&&drag.x<=r.right){hit=o;break}}
+  if(!hit)return;const side=hit.classList.contains('half')?drag.x<r.left+r.width/2:drag.y<r.top+r.height/2,el=drag.el;
+  if(side){if(hit.previousElementSibling===el)return;hit.before(el)}else{if(hit.nextElementSibling===el)return;hit.after(el)}relayout();sync()};
+ const loop=()=>{cancelAnimationFrame(raf);if(!drag)return;const bt=innerHeight-110,v=drag.y>bt?Math.min(14,(drag.y-bt)/4):drag.y<110?-Math.min(14,(110-drag.y)/4):0;if(v){scrollBy(0,v);hitTest()}raf=requestAnimationFrame(loop)};
  const move=e=>{if(!document.body.contains(pv))return;const p=pt(e);if(!drag){if(Math.abs(p.clientX-sx)>8||Math.abs(p.clientY-sy)>8)clearTimeout(tm);return}
   if(e.cancelable)e.preventDefault();drag.x=p.clientX;drag.y=p.clientY;ghostAt();hitTest()};
- const end=()=>{clearTimeout(tm);cancelAnimationFrame(raf);if(!drag)return;drag.g.remove();drag=null;mark();document.body.classList.remove('wpdragging')};
+ const end=()=>{clearTimeout(tm);cancelAnimationFrame(raf);if(!drag)return;drag.g.remove();drag=null;document.body.classList.remove('wpdragging');sync();redraw()};
  pv.addEventListener('touchstart',start,{passive:true});pv.addEventListener('touchmove',move,{passive:false});pv.addEventListener('touchend',end);pv.addEventListener('touchcancel',end);
  pv.addEventListener('mousedown',start);if(!window.__wpm){window.__wpm=1;addEventListener('mousemove',e=>window.__wpmv&&window.__wpmv(e));addEventListener('mouseup',e=>window.__wpup&&window.__wpup(e))}window.__wpmv=move;window.__wpup=end;
  pv.addEventListener('contextmenu',e=>e.preventDefault())};
@@ -2215,9 +2223,9 @@ const CAT_VER='2026-12a';
 /* ===== 업데이트 소식: 새 버전을 처음 열 때 한 번 보여 줌 (새로 설치한 사람은 안 보여 줌) =====
    다음 업데이트 때는 ver를 바꾸고 add/fix만 고쳐 쓰면 돼요 */
 /* 업데이트 소식: 새 기능은 groups에 분류별로 짧게 (한 줄 = 한 가지). 같은 분류는 합치고, 지난 건 NEWS_HIST로 옮겨요. */
-const NEWS={ver:'2026-12-16a',d:'2026-12-16',
+const NEWS={ver:'2026-12-16b',d:'2026-12-16',
  groups:[
-  ['홈 위젯',['설정 › 홈 위젯 설정: 실제 홈 화면 미리보기에서 위젯을 꾹 눌러 끌어서 옮겨요','미리보기에서 바로 숨기기·보이기, 아래 저장 버튼으로 적용']]
+  ['홈 위젯',['설정 › 홈 위젯 설정: 실제 홈 화면 미리보기에서 위젯을 꾹 눌러 끌어서 옮겨요','미리보기에서 바로 숨기기·보이기, 오른쪽 위 저장으로 적용','미리보기 크기 －/＋ 로 50~100%']]
  ],
  add:[],
  fix:[]};
