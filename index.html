@@ -230,6 +230,8 @@ html,body{touch-action:pan-x pan-y}
 
 .g3t{margin:16px 2px 8px;font-size:14px;font-weight:600;color:var(--ink)}.g3t small{font-size:11px;font-weight:400;color:#a79bb3;margin-left:4px}
 .sqbar{display:flex;align-items:center;gap:8px;margin:0 0 10px;padding:8px 12px;border-radius:14px;background:linear-gradient(90deg,#fbf3dc,#efe8fb,#fbe8f0);font-size:12.5px;color:#6b5a80}.sqbar span{flex:1}.sqbar b{color:#9a6fe0}.sqbar .btn{height:30px;min-height:0;padding:0 12px;font-size:12px}
+
+.rpr{margin-top:8px;padding:9px 12px;border-radius:14px;background:linear-gradient(90deg,#fdf7e6,#f5effd,#fdf0f6);font-size:12.5px;color:#6b5a80;line-height:1.5}.rpr b{display:block;font-size:12px;margin-bottom:2px;background:linear-gradient(90deg,#f3b640,#b896f4 55%,#f48ab8);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
 </style>
 <style>
 :root{--ink:#5d4a78;--mute:#a79bb3;--line:#f1e6f4;--grad:linear-gradient(90deg,#f2b84b 0%,#a98bf0 50%,#f08ab8 100%);--lav:linear-gradient(135deg,#ece2f9,#e0d2f5);--pink:linear-gradient(135deg,#fbe9f2,#efc9dd);--pale:linear-gradient(135deg,#f9f5fe,#ece2f9);--blush:linear-gradient(135deg,#fff8fb,#fbe6ef);--butter:linear-gradient(135deg,#fffaf0,#f9eab8);--cin:#8b6fc9;--cout:#d86b9c;--csav:#c4931a;--cvou:#c46b9a}
@@ -1708,6 +1710,30 @@ function midSheet(ym){const t=today(),ds=pDays(ym),passed=ds.filter(x=>x<=t).len
  <div class="rpc"><div class="rpc-h">💬 중간 한마디</div><div class="rpc-t">${esc(msg+taxLine())}</div></div>${taxHint()}${budBox(ym)}
  <div class="acts"><button class="btn" data-x>닫기</button></div></div>`;
  w.onclick=e=>{if(e.target===w||e.target.closest('[data-x]'))w.remove()}}
+
+/* 가끔 나오는 ‘되돌아보기’: 꼭 필요한 소비였는지 한두 개 골라 부드럽게 (12월은 1년 돌아보기) */
+function rpReflect(ym){const rows=monthRows(ym),outs=rows.filter(x=>x.kind==='out'&&x.pay!=='voucher'&&x.main!=='고정지출');if(outs.length<5)return '';
+ let h=0;for(const c of ym+'rf')h=(h*31+c.charCodeAt(0))>>>0;const rnd=k=>((h^(k*2654435761))>>>0)%1000/1000;
+ const dec=ym.slice(5)==='12',C=[],amt=x=>num(x.amount),nm=x=>x.item||x.sub||x.main,md=d=>`${+d.slice(5,7)}월 ${+d.slice(8)}일`;
+ /* 하루에 많이 쓴 날 */
+ const byD={};outs.forEach(x=>byD[x.date]=(byD[x.date]||0)+amt(x));const days=Object.entries(byD).sort((a,b)=>b[1]-a[1]),avg=Object.values(byD).reduce((a,b)=>a+b,0)/Math.max(1,Object.keys(byD).length);
+ if(days[0]&&days[0][1]>=Math.max(200000,avg*3)){const d=days[0][0],its=outs.filter(x=>x.date===d).sort((a,b)=>amt(b)-amt(a));C.push(`${md(d)}엔 하루에 ${won(days[0][1])}을 썼어요 (${esc(nm(its[0]))}${its.length>1?` 외 ${its.length-1}건`:''}). 그날 산 것들, 지금도 잘 쓰고 있나요?`)}
+ /* 비싼 한 끼 */
+ const food=outs.filter(x=>x.main==='식비'&&!/장보기/.test(x.sub||'')).sort((a,b)=>amt(b)-amt(a));
+ if(food[0]&&amt(food[0])>=100000)C.push(`‘${esc(nm(food[0]))}’ 한 번에 ${won(amt(food[0]))}. 특별한 날이었다면 좋은 추억이에요. 아니었다면 다음엔 한 번쯤 가볍게 가도 좋겠어요.`);
+ /* 지난달보다 확 늘어난 분류 */
+ const P=monthRows(ymAdd(ym,-1)).filter(x=>x.kind==='out'&&x.pay!=='voucher'&&x.main!=='고정지출'),sm=(L,k)=>L.filter(x=>x.main===k).reduce((a,x)=>a+amt(x),0);
+ [...new Set(outs.map(x=>x.main))].forEach(k=>{const a=sm(outs,k),b=sm(P,k);if(b>0&&a>=b*1.8&&a-b>=100000)C.push(`${esc(k)} 지출이 지난달의 ${(a/b).toFixed(1)}배예요. 미리 사 둔 거라면 다음 달은 가벼워지겠죠?`)});
+ /* 자잘한 지출이 잦을 때 */
+ const cafe=outs.filter(x=>/카페|간식|편의점|커피/.test((x.sub||'')+(x.item||'')));if(cafe.length>=12){const t=cafe.reduce((a,x)=>a+amt(x),0);C.push(`카페·간식·편의점을 ${cafe.length}번, 모두 ${won(t)}. 하나하나는 작아도 모이면 꽤 커요.`)}
+ const dl=outs.filter(x=>/배달/.test((x.sub||'')+(x.item||''))||/배달의민족|요기요|쿠팡이츠/.test(x.item||''));if(dl.length>=8)C.push(`배달을 ${dl.length}번 시켰어요. 바쁜 달이었나 봐요. 주 1번만 집밥으로 바꿔도 달라져요.`);
+ /* 같은 곳에 여러 번 */
+ const shop={};outs.forEach(x=>{const k=(x.item||'').replace(/\s*\(.*$/,'').trim();if(k.length>1)(shop[k]=shop[k]||[]).push(x)});const rep=Object.entries(shop).filter(([k,a])=>a.length>=6).sort((a,b)=>b[1].length-a[1].length)[0];
+ if(rep)C.push(`‘${esc(rep[0])}’에서 ${rep[1].length}번 결제했어요. 그때그때 필요했던 건지, 한 번에 모아 살 수 있었는지 떠올려 봐요.`);
+ /* 12월: 1년 돌아보기 */
+ if(dec){const y=ym.slice(0,4),Y=ledger().filter(x=>x.kind==='out'&&x.pay!=='voucher'&&x.main!=='고정지출'&&String(x.date).startsWith(y)),cs={};Y.forEach(x=>cs[x.main]=(cs[x.main]||0)+amt(x));const top=Object.entries(cs).sort((a,b)=>b[1]-a[1])[0];
+  if(top)return `올 한 해 가장 많이 쓴 곳은 ‘${esc(top[0])}’(${man(top[1])})이었어요. 내년엔 여기서 딱 하나만 줄여 볼까요?`}
+ if(!C.length||rnd(1)>.6)return '';return C[Math.floor(rnd(2)*C.length)]}
 function rpComment(ym){const rows=monthRows(ym),T=totals(rows),P=totals(monthRows(ymAdd(ym,-1))),outs=rows.filter(x=>x.kind==='out');
  if(!outs.length&&!T.in)return '이번 달은 아직 기록이 거의 없어요. 하루에 하나씩만 적어도 다음 달엔 흐름이 보여요.';
   const tips=[],food=outs.filter(x=>x.main==='식비').reduce((a,x)=>a+num(x.amount),0),out=T.out||1,fr=Math.round(food/out*100),dl=outs.filter(x=>x.main==='식비'&&/배달|외식/.test(x.sub||'')).reduce((a,x)=>a+num(x.amount),0);
@@ -1739,7 +1765,7 @@ function reportSheet(ym){if(!pEnded(ym))return midSheet(ym);const rows=monthRows
  <div class="row">수입<b class="c-in">${won(T.in)} ${diff(T.in,P.in)}</b></div><div class="row">지출<b class="c-out">${won(T.out)} ${diff(T.out,P.out)}</b></div><div class="row">저축<b class="c-sav">${won(T.sav)}</b></div>${T.vou?`<div class="row">바우처<b class="c-vou">${won(T.vou)}</b></div>`:''}<div class="row" style="border-top:1px solid #f1e6f4;margin-top:4px;padding-top:8px">남은 돈<b>${won(T.in-T.out-T.sav)}</b></div>
  <!-- 순서: 어디에(분류) → 어떻게(결제수단) → 언제(주 → 날) → 무엇에(가장 큰 지출) → 한마디 -->
  ${rk('가장 많이 쓴 분류',cl.map(([n,v])=>[n,v,T.out?Math.round(v/T.out*100)+'%':'']))}${rk('가장 많이 쓴 결제수단',payR.map(([n,v])=>[n,v,T.out?Math.round(v/T.out*100)+'%':'']))}${rk('가장 많이 쓴 주',wkR)}${rk('가장 많이 쓴 날',dayR)}${rk('가장 큰 지출',big.map(x=>[x.item||x.main,num(x.amount),`${+x.date.slice(5,7)}.${+x.date.slice(8)} · ${x.main}`]))}
- <div class="rpc"><div class="rpc-h">💬 이번 달 한마디</div><div class="rpc-t">${esc(comment+taxLine())}</div></div>${taxHint()}${budBox(ym)}
+ <div class="rpc"><div class="rpc-h">💬 이번 달 한마디</div><div class="rpc-t">${esc(comment+taxLine())}</div></div>${(()=>{const r=rpReflect(ym);return r?`<div class="rpr"><b>✦ 되돌아보기</b><span>${r}</span></div>`:''})()}${taxHint()}${budBox(ym)}
  <div class="acts rpa"><button class="btn blush" data-xl>${XIC.xl}엑셀 보내기</button><button class="btn blush" data-bkp>${XIC.bk}백업하기</button></div><div class="acts"><button class="btn" data-x>닫기</button></div></div>`;
  w.onclick=e=>{if(e.target===w||e.target.closest('[data-x]'))return w.remove();if(e.target.closest('[data-xl]'))return exportXlsx(ym);if(e.target.closest('[data-bkp]'))return saveBackup()}}
 
@@ -2037,12 +2063,12 @@ const CAT_VER='2026-12a';
 /* ===== 업데이트 소식: 새 버전을 처음 열 때 한 번 보여 줌 (새로 설치한 사람은 안 보여 줌) =====
    다음 업데이트 때는 ver를 바꾸고 add/fix만 고쳐 쓰면 돼요 */
 /* 업데이트 소식: 새 기능은 groups에 분류별로 짧게 (한 줄 = 한 가지). 같은 분류는 합치고, 지난 건 NEWS_HIST로 옮겨요. */
-const NEWS={ver:'2026-12-15p',d:'2026-12-15',
+const NEWS={ver:'2026-12-15q',d:'2026-12-15',
  groups:[
   ['카드',['카드 목록에 결제일 · 쓰는 중 · 결제 대기 금액 다시 표시','카드 설정 칸 높이를 다른 칸과 같게']],
   ['화면',['흰 칩을 은은한 그라데이션으로 (선택은 분홍 그대로)']],
   ['사용 안내',['홈 화면과 통계를 따로, 작은 달력·주별 지출·연별 그래프를 실제 화면처럼','리포트 한마디·중간 점검, 엑셀·백업·함께 쓰기는 한 장으로']],
-  ['처음 설정',['계좌·카드·분류·고정 항목을 여러 개 켜면 차례로 열려요 (위 막대의 ‘다음 ›’)']],['업데이트 내역',['오늘 바뀐 것만 위에, 하루 지나면 ‘이전 업데이트 내역’으로']]],
+  ['리포트',['가끔 나오는 ‘되돌아보기’: 많이 쓴 날·비싼 한 끼·확 늘어난 분류 등 한 줄 (12월은 1년 돌아보기)']],['처음 설정',['계좌·카드·분류·고정 항목을 여러 개 켜면 차례로 열려요 (위 막대의 ‘다음 ›’)']],['업데이트 내역',['오늘 바뀐 것만 위에, 하루 지나면 ‘이전 업데이트 내역’으로']]],
  add:[],
  fix:['오른쪽이 잘려 보이던 화면']};
 
