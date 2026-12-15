@@ -207,6 +207,12 @@ html,body{touch-action:pan-x pan-y}
 .gmid{display:flex;align-items:center;gap:8px;padding:8px 12px}.gmid div{display:flex;flex-direction:column}.gmid div b{font-size:12.5px;font-weight:600;color:var(--ink)}.gmid small{font-size:10px;color:#a79bb3}.gmid>span{margin-left:auto;font-size:11.5px;color:#7d728c}
 .gtri{display:flex;flex-direction:column;gap:6px}.gtri>div{display:grid;grid-template-columns:28px 1fr;grid-template-rows:auto auto auto;column-gap:8px;align-items:center;background:#faf6fe;border-radius:12px;padding:8px 10px}
 .gtri i{grid-row:1/4;width:28px;height:28px;border-radius:9px;background:#fff;display:flex;align-items:center;justify-content:center}.gtri i svg{width:18px;height:18px}.gtri b{font-size:13px;font-weight:600;color:var(--ink)}.gtri small{font-size:11px;color:#a79bb3}.gtri code{font-family:inherit;font-size:10.5px;color:#8a76ad;background:#fff;border-radius:7px;padding:1px 7px;width:max-content;margin-top:2px}
+
+.gtri>div{grid-template-rows:auto}.gtx{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:4px;margin:6px 0 0}.gtx em{font-style:normal;font-size:10.5px;padding:3px 9px;border-radius:9px;background:linear-gradient(135deg,#fff,#f8f4fc);border:1px solid #eadff2;color:#7d728c}.gtx em.on{background:#fbe3ee;border-color:#fbe3ee;color:#c0507f}
+.gmem{flex-direction:column;gap:4px}.gmem span{display:flex;align-items:center;gap:6px;background:#fff;border-radius:9px;padding:5px 9px;font-size:11.5px}.gmem span b{font-weight:600;color:var(--ink)}.gmem span small{color:#a79bb3;font-size:10px}.gmem em.ok{margin-left:auto;background:#e2f5ec;border-color:#e2f5ec;color:#2f8a67}
+.gtri{gap:9px!important}.gtri>div{padding:14px 12px}.gtri .gtx{margin-top:9px}
+
+.gbkask{text-align:center;padding:12px}.gbkask b{display:block;font-size:13.5px;font-weight:700;color:var(--ink)}.gbkask small{display:block;font-size:10.5px;color:#a79bb3;margin:2px 0 8px}.gbkask .gpopb{max-width:220px;margin:0 auto;font-size:11.5px}
 </style>
 <style>
 :root{--ink:#5d4a78;--mute:#a79bb3;--line:#f1e6f4;--grad:linear-gradient(90deg,#f2b84b 0%,#a98bf0 50%,#f08ab8 100%);--lav:linear-gradient(135deg,#ece2f9,#e0d2f5);--pink:linear-gradient(135deg,#fbe9f2,#efc9dd);--pale:linear-gradient(135deg,#f9f5fe,#ece2f9);--blush:linear-gradient(135deg,#fff8fb,#fbe6ef);--butter:linear-gradient(135deg,#fffaf0,#f9eab8);--cin:#8b6fc9;--cout:#d86b9c;--csav:#c4931a;--cvou:#c46b9a}
@@ -1777,15 +1783,22 @@ function guide(start){const s0=R('set',{}),own=(s0.title||'나의 가계부').re
    <div class="gx grep"><div class="grt">${IC.rep}<b>11월 리포트</b><small>11.25 ~ 12.24</small></div>
     <div class="g3"><div><small>수입</small><b class="c-in">520만</b></div><div><small>지출</small><b class="c-out">312만</b><em class="c-in">▼18만</em></div><div><small>저축</small><b class="c-sav">60만</b></div></div>
     <div class="grh">많이 쓴 분류</div>${[['🥇','식비','98만',82],['🥈','육아','64만',54],['🥉','고정지출','51만',43]].map(([m,n,v,p])=>`<div class="gbud"><span>${m} ${n}</span><div class="bar"><i style="width:${p}%"></i></div><em>${v}</em></div>`).join('')}
+    <div class="grh">가장 많이 쓴 결제수단</div><div class="gmock"><span>삼성</span><span class="gtag">카드</span><b>184만 <small class="gsm">59%</small></b></div>
+    <div class="grh">가장 많이 쓴 주</div><div class="gmock"><span>2주차</span><span class="gtag">12.01 ~ 12.07</span><b>38만</b></div>
+    <div class="grh">가장 큰 지출</div><div class="gmock"><span>이케아 고양점</span><span class="gtag">12.03 · 생활용품</span><b>129,800</b></div>
     <div class="grc"><b>💬 이번 달 한마디</b><span>지난달보다 18만 원 덜 썼어요. 식비 비중이 31%로 줄었어요!</span></div></div>
    <small class="gtip">앱이 숫자를 보고 한마디 코멘트를 붙여 줘요</small>
    <div class="gx gmid"><div><b>중간 점검</b><small>이번 달 15일 기준</small></div><span>남은 날 하루 <b class="c-out">32,000원</b>까지</span></div>
    <small class="gtip">이번 달은 홈 ‘중간 점검 ›’으로 언제든</small>`,
   ()=>`${H(7,'엑셀 · 백업 · 함께 쓰기','메뉴에서 한 번에')}
    <div class="gx gtri">
-    <div><i>${XIC.xl||XIC.bk}</i><b>엑셀로 저장</b><small>한 달 · 1년 · 기간</small><code>나의가계부_2026.12.xlsx</code></div>
-    <div><i>${XIC.bk}</i><b>백업 · 불러오기</b><small>폰 바꿀 때, 다른 엑셀 가계부도</small><code>가계부백업.json</code></div>
-    <div><i>${IC.won}</i><b>함께 쓰기</b><small>두 폰이 한 가계부로</small><code>남희 · 경택 연결됨</code></div></div>
+    <div><i>${XIC.xl||XIC.bk}</i><b>엑셀로 저장</b><small>한 달 · 1년 · 기간을 골라요</small><code>나의가계부_2026.12.xlsx</code>
+     <p class="gtx">${['리포트','분류별','날짜별','상세내역'].map((t,i)=>`<em class="${i?'':'on'}">${t}</em>`).join('')}</p></div>
+    <div><i>${XIC.bk}</i><b>백업 · 불러오기</b><small>폰 바꿀 때, 다른 엑셀 가계부도</small><code>가계부백업_2026-12-15.json</code>
+     <p class="gtx"><em class="on">백업 파일 저장</em><em>불러오기</em><em>가져온 기록 되돌리기</em></p></div>
+    <div><i>${IC.won}</i><b>함께 쓰기</b><small>서버 주소 · 비밀번호를 같이 넣어요</small><code>두 폰이 한 가계부로</code>
+     <p class="gtx gmem">${[['남희','오늘',128],['경택','오늘',64]].map(([n,d,c])=>`<span><b>${n}</b><small>${d} 접속 · ${c}건</small><em class="ok">연결됨</em></span>`).join('')}</p></div></div>
+   <div class="gx gbkask"><b>백업할까요?</b><small>한 달에 한 번 먼저 물어봐요</small><div class="gpopb"><em>다음에</em><em class="on">지금 백업</em></div></div>
    <small class="gtip">백업 파일은 카톡 ‘나에게 보내기’에 보관해 두면 안심</small>`];
  const keep=()=>{const o=w.querySelector('#gOwn'),q=w.querySelector('#gQ');if(o)st.own=o.value.trim();if(q)st.quote=q.value.trim()};
  const saveSet=()=>{keep();W('set',{...R('set',{}),title:`${st.own||'나의'} 가계부`,quote:st.quote,startDay:st.sd});S.month=curP()};
