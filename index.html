@@ -249,9 +249,9 @@ html,body{touch-action:pan-x pan-y}
 .wsh{display:block!important}.wsh .it1{display:flex;align-items:center}.wsm{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin-top:4px;font-size:12px;color:#8a7d99}.wsm em{font-style:normal;font-size:11px;padding:1px 8px;border-radius:9px}
 .wd{background:#efe8fb;color:#7a62b8}.wc{background:#fdf1d6;color:#b8801c}.wok{background:#e2f5ec;color:#2f8a67}
 .wbt{display:flex;gap:5px;margin-top:6px;justify-content:flex-end}
-.wb,.phb{height:26px;padding:0 11px;border-radius:13px;font-size:11.5px;color:#7d6aa8;background:linear-gradient(135deg,#fff,#f8f4fc);border:1px solid #eadff2;white-space:nowrap}
+.wsb,.phb{height:26px;padding:0 11px;border-radius:13px;font-size:11.5px;color:#7d6aa8;background:linear-gradient(135deg,#fff,#f8f4fc);border:1px solid #eadff2;white-space:nowrap}
 .phb{height:30px;padding:0 13px;font-size:12.5px;border-radius:15px}
-.wb,.phb{color:var(--ink)}.wb.pr,.phb.pr,.phb.on{background:var(--pink);border-color:transparent;color:var(--ink);box-shadow:0 1px 3px rgba(200,120,160,.14)}
+.wsb,.phb{color:var(--ink)}.wsb.pr,.phb.pr,.phb.on{background:var(--pink);border-color:transparent;color:var(--ink);box-shadow:0 1px 3px rgba(200,120,160,.14)}
 .wask h3 small{font-size:13px;color:#c0507f;font-weight:500}
 .wv{border-radius:14px;padding:10px 12px;margin:6px 0 8px}.wv b{display:block;font-size:15px}.wv span{font-size:12px;color:#7d728c}.wv.ok{background:#e9f7f0}.wv.ok b{color:#2f8a67}.wv.mid{background:#fdf5e2}.wv.mid b{color:#b8801c}.wv.no{background:#fdecf2}.wv.no b{color:#c0507f}
 .wpts>div{display:flex;gap:7px;font-size:12.5px;line-height:1.5;color:#5e5070;padding:3px 0}.wpts i{flex:none;width:8px;height:8px;border-radius:50%;margin-top:6px}.wpts .ok i{background:#7cc9a4}.wpts .mid i{background:#f2c94c}.wpts .no i{background:#ee86b2}.wpts .wait i{background:#b9a2ee}
@@ -1382,7 +1382,7 @@ const WCOOL=3;/* 충동구매 방지: 넣고 3일은 고민하는 시간 */
 VIEWS.wish=()=>{const L=wishL(),act=L.filter(w=>!w.st),done=L.filter(w=>w.st),saved=done.filter(w=>w.st==='skip').reduce((a,w)=>a+num(w.price),0),bought=done.filter(w=>w.st==='buy').length;
  const card=w=>{const d=dSince(w.at),cool=d<WCOOL;return `<div class="it wsh${cool?' cool':''}" data-wi="${w.id}"><div class="it1"><span class="nm">${esc(w.name)}</span><i class="ld"></i><b class="c-out">${num(w.price)?won(num(w.price)):''}</b></div>
   <div class="wsm"><em class="wd">${d?`고민한 지 ${d}일째`:'오늘 담았어요'}</em>${cool?`<em class="wc">${WCOOL-d}일 더 생각해 봐요</em>`:'<em class="wok">결정해도 좋아요</em>'}${w.why?`<span>${esc(w.why)}</span>`:''}</div>
-  <div class="wbt"><button class="wb pr" data-wask="${w.id}">물어보기</button><button class="wb" data-wbuy="${w.id}">샀어요</button><button class="wb" data-wskip="${w.id}">안 살래요</button></div></div>`};
+  <div class="wbt"><button class="wsb pr" data-wask="${w.id}">물어보기</button><button class="wsb" data-wbuy="${w.id}">샀어요</button><button class="wsb" data-wskip="${w.id}">안 살래요</button></div></div>`};
  return `<div class="page">${back('살까 말까').replace('</div>',`<span class="r">${done.length?`<button class="phb${S.wDone?' on':''}" data-wdone>결정한 것 ${done.length}</button>`:''}<button class="phb pr" data-wadd>＋ 담기</button></span></div>`)}
  <div class="card wtop"><div><small>고민 중</small><b>${act.length}개</b></div><div><small>참아서 아낀 돈</small><b class="c-sav">${won(saved)}</b></div><div><small>결국 산 것</small><b>${bought}개</b></div></div>
  <div class="card">${act.length?act.sort((a,b)=>String(a.at).localeCompare(String(b.at))).map(card).join(''):'<div class="empty">갖고 싶은 게 생기면 바로 사지 말고 여기에 먼저 담아 봐요</div>'}</div>
@@ -2227,12 +2227,12 @@ const CAT_VER='2026-12a';
 /* ===== 업데이트 소식: 새 버전을 처음 열 때 한 번 보여 줌 (새로 설치한 사람은 안 보여 줌) =====
    다음 업데이트 때는 ver를 바꾸고 add/fix만 고쳐 쓰면 돼요 */
 /* 업데이트 소식: 새 기능은 groups에 분류별로 짧게 (한 줄 = 한 가지). 같은 분류는 합치고, 지난 건 NEWS_HIST로 옮겨요. */
-const NEWS={ver:'2026-12-16d',d:'2026-12-16',
+const NEWS={ver:'2026-12-16e',d:'2026-12-16',
  groups:[
   ['홈 위젯',['설정 › 홈 위젯 설정: 실제 홈 화면 미리보기에서 위젯을 꾹 눌러 끌어서 옮겨요','미리보기에서 바로 숨기기·보이기, 오른쪽 위 저장으로 적용','미리보기 크기 －/＋ 로 50~100%','반 칸 위젯(고정 내역·정산·바우처·이벤트 등)은 ‘한 칸으로’ 넓힐 수 있어요','예산 위젯 ‘중 … 사용’ 줄을 그라데이션 글씨로']],['메뉴',['‘알뜰 도구’에 1/N 정산하기 · 살까 말까','메뉴 이름의 괄호 설명 정리']]
  ],
  add:[],
- fix:[]};
+ fix:['홈 주별 지출 칸에 흰 테두리 막대가 생기던 것']};
 
 const NEWS_HIST=[
  {d:'12월 15일',t:'카드·사용 안내·살까 말까·색 막대',f:['오른쪽이 잘려 보이던 화면'],g:[
