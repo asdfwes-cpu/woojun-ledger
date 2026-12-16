@@ -366,7 +366,7 @@ textarea.field{height:64px;padding:10px 12px;resize:none}
 .it>b{flex:0 0 auto;font-weight:400;font-size:14px;white-space:nowrap}
 .it .sm{flex:0 0 100%;font-size:12px;color:#968ca5;display:flex;align-items:center;gap:5px}
 .it .ea{display:none;margin-left:auto;gap:4px;flex:0 0 auto}.editing .it .ea{display:flex}.it .ea .btn{height:24px;min-width:0;font-size:11px;padding:0 8px;border-radius:9px}.it .sm{min-width:0}.it .itd{flex:0 0 auto;font-size:12px;color:#968ca5;min-width:2.6em}.it .it1{flex:0 0 100%;display:flex;align-items:center;gap:8px;min-width:0}.it1>b{flex:0 0 auto;margin-left:auto;white-space:nowrap;font-weight:400;font-size:14px}.it .ld{flex:1 1 8px;min-width:8px}.it .ea .btn.xs{flex:0 0 auto}
-.iesub2{padding:4px 0 0 10px;border-left:2px solid #e6dbf5;margin:2px 0 0 6px}.iesub2 .chip{height:28px;font-size:12px}.fxq .chip{height:28px;font-size:12px;background:#fdf7ee;border-color:#f2e3c4}.subh .pin{align-self:center;margin-right:-1px}
+.iesub2{padding:4px 0 0 10px;border-left:2px solid #e6dbf5;margin:2px 0 0 6px}.iesub2 .chip{height:28px;font-size:12px}.fxq .chip{height:28px;font-size:12px;background:#fdf7ee;border-color:#f2e3c4}.subh .pin{align-self:flex-start;margin:3px -1px 0 0}.subh small .shr{display:block;line-height:1.55}.subh small .shi{white-space:nowrap}
 .secdiv{display:flex;align-items:center;gap:8px;margin:18px 6px 4px;color:#c9b6ea;font-size:11px}.secdiv i{flex:1;height:0;border-top:2px dashed #e3d6f5}
 .subh{display:flex;align-items:baseline;gap:6px;margin:16px 0 2px 10px;padding:3px 0 3px 9px;border-left:3px solid #cdb8f2;font-size:13px;font-weight:700;color:#6d5a8c}.subh small{font-weight:400;font-size:11.5px;color:#968ca5}
 .inst{font-style:normal;font-size:10.5px;padding:0 6px;border-radius:8px;line-height:17px;color:#b0841a;background:linear-gradient(135deg,#fff7d6,#f7e7a8);margin-left:4px}
@@ -1129,9 +1129,11 @@ VIEWS.list=()=>{const ym=S.month,lv=S.lv||'all';let rows=monthRows(ym);if(S.fk)r
  <div class="sum4 mb10"><div class="bx-in"><small>수입</small><b class="c-in">${man(T.in)}</b></div><div class="bx-out"><small>지출</small><b class="c-out">${man(T.out)}</b></div><div class="bx-sav"><small>저축</small><b class="c-sav">${man(T.sav)}</b></div><div class="bx-left"><small>바우처</small><b class="c-vou">${man(T.vou)}</b></div></div>
  <div class="chips mb10"><button class="chip${!S.fk?' on':''}" data-fk="">전체</button>${Object.entries(KINDS).map(([k,n])=>`<button class="chip${S.fk===k?' on':''}" data-fk="${k}">${KIC[k]}${n}</button>`).join('')}${S.fd?`<button class="chip on" data-fdx>${+S.fd.slice(8)}일만 보기 ✕</button>`:''}</div>
  <div class="chips mb10"><button class="chip${lv==='all'?' on':''}" data-lv="all">전체 내역</button><button class="chip${lv==='fix'?' on':''}" data-lv="fix">고정 내역</button><button class="chip${lv==='etc'?' on':''}" data-lv="etc">그 외 내역</button></div>
- <div class="card${S.ledit?' editing':''}">${lv!=='etc'?`<div class="fixsec"><div class="subh"><svg class="pin" viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="M8 8.6v5.8" stroke="#b9a7c9" stroke-width="1.4" stroke-linecap="round"/><circle cx="8" cy="5.4" r="3.9" fill="#ef7f8f"/><circle cx="6.7" cy="4.2" r="1.15" fill="#fff" opacity=".75"/></svg>고정 내역<small>${[FI?'<span class="c-in">수입 '+won(FI)+'</span>':'',FO?'지출 '+won(FO):'',FS?'<span class="c-sav">저축 '+won(FS)+'</span>':''].filter(Boolean).join(' · ')}</small></div>${F.length?dayGroups(F):'<div class="empty">이번 달 고정 내역이 없어요</div>'}</div>`:''}${lv==='all'?'<div class="secdiv"><i></i><span>✦</span><i></i></div>':''}${lv!=='fix'?`<div class="subh">그 외 내역<small>${O.filter(x=>x.kind==='out').length?'지출 '+won(O.filter(x=>x.kind==='out').reduce((a,x)=>a+num(x.amount),0)):''}</small></div>${O.length?dayGroups(O):'<div class="empty">기록이 없어요</div>'}`:''}</div>
+ <div class="card${S.ledit?' editing':''}">${lv!=='etc'?`<div class="fixsec"><div class="subh"><svg class="pin" viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="M8 8.6v5.8" stroke="#b9a7c9" stroke-width="1.4" stroke-linecap="round"/><circle cx="8" cy="5.4" r="3.9" fill="#ef7f8f"/><circle cx="6.7" cy="4.2" r="1.15" fill="#fff" opacity=".75"/></svg>고정 내역<small>${shRows([FI?'<span class="c-in">수입 '+won(FI)+'</span>':'',FO?'지출 '+won(FO):'',FS?'<span class="c-sav">저축 '+won(FS)+'</span>':''])}</small></div>${F.length?dayGroups(F):'<div class="empty">이번 달 고정 내역이 없어요</div>'}</div>`:''}${lv==='all'?'<div class="secdiv"><i></i><span>✦</span><i></i></div>':''}${lv!=='fix'?`<div class="subh">그 외 내역<small>${shRows([O.filter(x=>x.kind==='out').length?'지출 '+won(O.filter(x=>x.kind==='out').reduce((a,x)=>a+num(x.amount),0)):'',O.filter(x=>x.kind==='in').length?'<span class="c-in">수입 '+won(O.filter(x=>x.kind==='in').reduce((a,x)=>a+num(x.amount),0))+'</span>':'',O.filter(x=>x.kind==='sav').length?'<span class="c-sav">저축 '+won(O.filter(x=>x.kind==='sav').reduce((a,x)=>a+num(x.amount),0))+'</span>':''])}</small></div>${O.length?dayGroups(O):'<div class="empty">기록이 없어요</div>'}`:''}</div>
  <div class="t" style="text-align:center;margin:10px 0${S.ledit?';padding-bottom:64px':''}">${S.ledit?'삭제를 눌러 여러 개 고른 뒤 아래에서 한 번에 지워요 · 수정은 그 자리에서':'줄을 누르면 수정할 수 있어요 · 오른쪽 위 편집으로 한 번에 삭제'}</div>
  ${S.ledit?`<div class="selbar"><span>${SEL.size?`<b>${SEL.size}건</b> 골랐어요`:'지울 기록을 골라요'}</span><button class="btn xs pale" data-selall>${rows.length&&rows.every(x=>SEL.has(x.id))?'선택 풀기':'이 달 전체'}</button><button class="btn xs pink" data-seldel${SEL.size?'':' disabled'}>선택 삭제</button></div>`:''}</div>`};
+/* 상세내역 제목 옆 합계: 항목이 중간에서 잘리지 않게 두 개씩 한 줄 */
+const shRows=a=>{a=a.filter(Boolean);const o=[];for(let i=0;i<a.length;i+=2)o.push(`<span class="shr">${a.slice(i,i+2).map(x=>`<span class="shi">${x}</span>`).join(' · ')}</span>`);return o.join('')};
 BIND.list=()=>{$('#view').onclick=e=>{const t=e.target;const mv=t.closest('[data-mv]');if(mv){S.month=ymAdd(S.month,+mv.dataset.mv);S.fd='';SEL.clear();return render()}
  const fk=t.closest('[data-fk]');if(fk){S.fk=fk.dataset.fk;return render()}const lv=t.closest('[data-lv]');if(lv){S.lv=lv.dataset.lv;return render()}if(t.closest('[data-ledit]')){S.ledit=!S.ledit;IE=null;SEL.clear();return render()}if(t.closest('[data-fdx]')){S.fd='';return render()}if(t.closest('[data-xl]'))return exportXlsx(S.month);if(t.closest('[data-srch]'))return go('search');
  const dl=t.closest('[data-dl]');if(dl){const id=dl.closest('.it').dataset.id;if(SEL.has(id))SEL.delete(id);else SEL.add(id);const y=scrollY;render();scrollTo(0,y);return}
@@ -2227,9 +2229,9 @@ const CAT_VER='2026-12a';
 /* ===== 업데이트 소식: 새 버전을 처음 열 때 한 번 보여 줌 (새로 설치한 사람은 안 보여 줌) =====
    다음 업데이트 때는 ver를 바꾸고 add/fix만 고쳐 쓰면 돼요 */
 /* 업데이트 소식: 새 기능은 groups에 분류별로 짧게 (한 줄 = 한 가지). 같은 분류는 합치고, 지난 건 NEWS_HIST로 옮겨요. */
-const NEWS={ver:'2026-12-16e',d:'2026-12-16',
+const NEWS={ver:'2026-12-16f',d:'2026-12-16',
  groups:[
-  ['홈 위젯',['설정 › 홈 위젯 설정: 실제 홈 화면 미리보기에서 위젯을 꾹 눌러 끌어서 옮겨요','미리보기에서 바로 숨기기·보이기, 오른쪽 위 저장으로 적용','미리보기 크기 －/＋ 로 50~100%','반 칸 위젯(고정 내역·정산·바우처·이벤트 등)은 ‘한 칸으로’ 넓힐 수 있어요','예산 위젯 ‘중 … 사용’ 줄을 그라데이션 글씨로']],['메뉴',['‘알뜰 도구’에 1/N 정산하기 · 살까 말까','메뉴 이름의 괄호 설명 정리']]
+  ['홈 위젯',['설정 › 홈 위젯 설정: 실제 홈 화면 미리보기에서 위젯을 꾹 눌러 끌어서 옮겨요','미리보기에서 바로 숨기기·보이기, 오른쪽 위 저장으로 적용','미리보기 크기 －/＋ 로 50~100%','반 칸 위젯(고정 내역·정산·바우처·이벤트 등)은 ‘한 칸으로’ 넓힐 수 있어요','예산 위젯 ‘중 … 사용’ 줄을 그라데이션 글씨로']],['메뉴',['‘알뜰 도구’에 1/N 정산하기 · 살까 말까 (결제수단 아래)','메뉴 이름의 괄호 설명 정리']],['화면',['색 고르기 창을 우리 테마로 (지금 색에서 시작해서 색·선명하게·밝기로 조절)','상세내역 고정 내역·그 외 내역 합계를 두 개씩 한 줄로, 핀 높이 맞춤']]
  ],
  add:[],
  fix:['홈 주별 지출 칸에 흰 테두리 막대가 생기던 것']};
@@ -2360,5 +2362,66 @@ html,body{overflow-x:hidden;max-width:100%}
  const kick=()=>{clearTimeout(t);t=setTimeout(run,60)};
  const boot=()=>{new MutationObserver(kick).observe(document.body,{childList:true,subtree:true});addEventListener('resize',kick);run()};
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();window.famFitText=run})();
+</script>
+<style id="cpk-css">
+.cpk-ov{position:fixed;inset:0;z-index:100000;background:rgba(70,50,90,.28);display:flex;align-items:flex-end;justify-content:center;animation:cpkf .18s ease}
+@keyframes cpkf{from{opacity:0}to{opacity:1}}
+.cpk{width:100%;max-width:480px;box-sizing:border-box;background:linear-gradient(180deg,#fffdfe,#faf5fd);border-radius:26px 26px 0 0;padding:18px 20px calc(18px + env(safe-area-inset-bottom));box-shadow:0 -6px 24px rgba(140,110,180,.18);font-family:inherit;color:#4a3d5c;animation:cpku .22s ease}
+@keyframes cpku{from{transform:translateY(40px)}to{transform:none}}
+.cpk h4{margin:0 0 12px;font-size:16px;font-weight:600;display:flex;align-items:center;gap:10px}
+.cpk-top{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.cpk-sw{width:54px;height:54px;border-radius:16px;border:3px solid #fff;box-shadow:0 2px 10px rgba(120,90,160,.22);flex:none}
+.cpk-hex{flex:1;height:40px;border-radius:14px;border:1px solid #eadff2;background:#fff;padding:0 12px;font-size:15px;color:#4a3d5c;font-family:inherit;letter-spacing:.5px;min-width:0;box-sizing:border-box}
+.cpk-r{margin:6px 0 12px}.cpk-r span{display:flex;justify-content:space-between;font-size:12px;color:#9a8fab;margin:0 2px 5px}
+.cpk input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:22px;border-radius:11px;margin:0;outline:none;border:1px solid rgba(0,0,0,.05)}
+.cpk input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;border-radius:50%;background:#fff;border:3px solid #fff;box-shadow:0 1px 6px rgba(90,60,130,.35),inset 0 0 0 2px var(--cpkc,#ccc)}
+.cpk input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:#fff;border:3px solid #fff;box-shadow:0 1px 6px rgba(90,60,130,.35)}
+.cpk-rec{font-size:12px;color:#9a8fab;margin:4px 2px 6px}
+.cpk-sws{display:grid;grid-template-columns:repeat(8,1fr);gap:8px;margin-bottom:16px}
+.cpk-sws button{aspect-ratio:1;border-radius:50%;border:2px solid #fff;box-shadow:0 1px 4px rgba(120,90,160,.2);padding:0;cursor:pointer}
+.cpk-sws button.on{box-shadow:0 0 0 2px #c9a8e8,0 1px 4px rgba(120,90,160,.2)}
+.cpk-b{display:flex;gap:8px}.cpk-b button{flex:1;height:44px;border-radius:15px;border:0;font-size:15px;font-family:inherit;color:#4a3d5c;cursor:pointer}
+.cpk-b .x{background:linear-gradient(135deg,#f6f1fc,#efe6f9)}.cpk-b .ok{background:linear-gradient(135deg,#e6dcfa,#f6d6e6);font-weight:600}
+</style>
+<script id="cpk-js">
+/* 우리 테마 색 고르기: 기본(시스템) 색상 선택 창 대신 */
+(()=>{
+ const REC=['#F2A7B8','#F5B8A0','#F3D27A','#C8DE8C','#9FD8C2','#8FCDE0','#A7C4EE','#C3B2F0','#E59AC0','#F08F7F','#F5A35C','#E3C25A','#8FBF73','#4FB0AE','#7F95FF','#A989D8'];
+ const h2r=h=>{h=h.replace('#','');return[0,2,4].map(i=>parseInt(h.substr(i,2),16))};
+ const r2h=(r,g,b)=>'#'+[r,g,b].map(v=>Math.round(v).toString(16).padStart(2,'0')).join('').toUpperCase();
+ const r2hsl=(r,g,b)=>{r/=255;g/=255;b/=255;const M=Math.max(r,g,b),m=Math.min(r,g,b),l=(M+m)/2;let h=0,s=0;if(M!==m){const d=M-m;s=l>.5?d/(2-M-m):d/(M+m);h=M===r?(g-b)/d+(g<b?6:0):M===g?(b-r)/d+2:(r-g)/d+4;h*=60}return[h,s*100,l*100]};
+ const hsl2h=(h,s,l)=>{s/=100;l/=100;const k=n=>(n+h/30)%12,a=s*Math.min(l,1-l),f=n=>l-a*Math.max(-1,Math.min(k(n)-3,Math.min(9-k(n),1)));return r2h(f(0)*255,f(8)*255,f(4)*255)};
+ const ok=v=>/^#[0-9a-fA-F]{6}$/.test(v);
+ function open(inp){
+  let v=(inp.value||'#829FB8').toUpperCase();if(!ok(v))v='#829FB8';let [H,S,L]=r2hsl(...h2r(v));
+  const ov=document.createElement('div');ov.className='cpk-ov';
+  ov.innerHTML=`<div class="cpk" role="dialog" aria-label="색 고르기"><h4>색 고르기</h4>
+   <div class="cpk-top"><div class="cpk-sw"></div><input class="cpk-hex" maxlength="7" inputmode="text" spellcheck="false"></div>
+   <div class="cpk-r"><span>색</span><input type="range" min="0" max="360" step="1" data-k="h"></div>
+   <div class="cpk-r"><span>선명하게</span><input type="range" min="0" max="100" step="1" data-k="s"></div>
+   <div class="cpk-r"><span>밝기</span><input type="range" min="5" max="97" step="1" data-k="l"></div>
+   <div class="cpk-rec">추천 색 · 누르면 그 색에서 다시 조절해요</div>
+   <div class="cpk-sws">${REC.map(c=>`<button type="button" data-c="${c}" style="background:${c}" aria-label="${c}"></button>`).join('')}</div>
+   <div class="cpk-b"><button type="button" class="x">취소</button><button type="button" class="ok">설정</button></div></div>`;
+  document.body.appendChild(ov);
+  const q=s=>ov.querySelector(s),sw=q('.cpk-sw'),hx=q('.cpk-hex'),rh=q('[data-k=h]'),rs=q('[data-k=s]'),rl=q('[data-k=l]');
+  const paint=(fromHex)=>{const c=fromHex||hsl2h(H,S,L);v=c;sw.style.background=c;if(document.activeElement!==hx)hx.value=c;
+   rh.value=H;rs.value=S;rl.value=L;
+   rh.style.background='linear-gradient(90deg,'+[0,60,120,180,240,300,360].map(x=>hsl2h(x,Math.max(S,45),Math.min(Math.max(L,45),75))).join(',')+')';
+   rs.style.background=`linear-gradient(90deg,${hsl2h(H,0,L)},${hsl2h(H,100,L)})`;
+   rl.style.background=`linear-gradient(90deg,${hsl2h(H,S,8)},${hsl2h(H,S,50)},${hsl2h(H,S,96)})`;
+   ov.style.setProperty('--cpkc',c);ov.querySelectorAll('.cpk-sws button').forEach(b=>b.classList.toggle('on',b.dataset.c===c))};
+  const setHex=c=>{c=c.toUpperCase();[H,S,L]=r2hsl(...h2r(c));paint(c)};
+  paint(v);
+  [rh,rs,rl].forEach(r=>r.addEventListener('input',()=>{H=+rh.value;S=+rs.value;L=+rl.value;paint()}));
+  hx.addEventListener('input',()=>{let t=hx.value.trim();if(t&&t[0]!=='#')t='#'+t;if(ok(t))setHex(t)});
+  sw.onclick=()=>setHex(v);
+  const close=()=>ov.remove();
+  ov.addEventListener('click',e=>{const t=e.target;if(t===ov||t.closest('.x'))return close();const b=t.closest('[data-c]');if(b)return setHex(b.dataset.c);
+   if(t.closest('.ok')){inp.value=v.toLowerCase();inp.dispatchEvent(new Event('input',{bubbles:true}));inp.dispatchEvent(new Event('change',{bubbles:true}));close()}});
+ }
+ window.famPickColor=open;
+ document.addEventListener('click',e=>{const i=e.target&&e.target.closest&&e.target.closest('input[type=color]');if(!i||i.closest('.cpk'))return;e.preventDefault();e.stopPropagation();open(i)},true);
+})();
 </script>
 </body></html>
