@@ -919,11 +919,11 @@ function readReceipt(done,status){const f=document.createElement('input');f.type
   /* 사진 준비 × 읽는 방식(6 한 덩어리 · 4 줄 단위 · 3 자동)을 차례로 써 보고 명세서 줄이 가장 많이 나온 걸 씀 */
   for(const [pm,m] of [['dark','6'],['bin','6'],['dark','4'],['old','3']]){try{await wk.setParameters({tessedit_pageseg_mode:m});const r=await wk.recognize(prep(pm)),t=r.data.text||'',s1=parseStatement(t),s2=parseBank(t),s3=parseGeneric(t),s4=[...parseOrders(t),...parseCardApp(t)];{const seen={};s4.forEach(o=>{const b=o.amt+'|'+o.date,n=seen[b]=(seen[b]||0)+1,k=b+'|'+n,h=ordM.get(k);if(!h||(o.store.match(/[가-힣]/g)||[]).length>(h.store.match(/[가-힣]/g)||[]).length)ordM.set(k,o)})}const st=[s1,s2,s3,s4].reduce((a,b)=>b.length>a.length?b:a);LAST_OCR.push({m:pm+'/'+m,t});if(!tx)tx=t;if(st.length>best.length){best=st;tx=t}if(best.length>=2&&!ordM.size)break;/* 주문내역은 읽는 방식마다 잡히는 상품이 달라서 모두 읽고 합침 *//* 처음 방식으로 2건 이상 찾으면 그대로 씀 (다른 방식은 칸별로 읽혀 엉뚱한 값이 나올 수 있음) */if(N===1)status('다시 읽어 보는 중이에요…')}catch(_){}}
   if(ordM.size&&([...ordM.values()].some(x=>x.cap)||ordM.size>=best.filter(x=>!x.ord).length))best=[...ordM.values()];/* 카드 앱 이용내역 형식이면 그 결과를 씀 */
-  if(best.length>=2||(best.length&&(N>1||best[0].ord)))all.push(...best);else{const r=parseReceipt(tx);if(N===1)one=r;else if(r&&r.amt)all.push({amt:r.amt,date:r.date||today(),store:r.store||'영수증',main:r.main||'',sub:r.sub||''})}}
+  best.forEach((x,k)=>{x.fi=fi;if(x.ix==null)x.ix=k});if(best.length>=2||(best.length&&(N>1||best[0].ord)))all.push(...best);else{const r=parseReceipt(tx);if(N===1)one=r;else if(r&&r.amt)all.push({amt:r.amt,date:r.date||today(),store:r.store||'영수증',main:r.main||'',sub:r.sub||''})}}
   wk.terminate();
   if(N===1&&all.length<2&&one)return done(one);
   if(!all.length){status('내역을 찾지 못했어요. 직접 입력해 주세요.');return}
-  all.sort((a,b)=>(b.date||'').localeCompare(a.date||''));status(`${N>1?N+'장에서 ':''}${all.length}건을 찾았어요`);return smsSheet(all,{imgs:files.map(x=>URL.createObjectURL(x))})}catch(er){status('읽지 못했어요. 인터넷 연결을 확인하거나 직접 입력해 주세요.')}};f.click()}
+  /* 사진에 나온 순서 그대로 (사진 순서 → 사진 안의 줄 순서) */all.sort((a,b)=>((a.fi||0)-(b.fi||0))||((a.ix??0)-(b.ix??0)));status(`${N>1?N+'장에서 ':''}${all.length}건을 찾았어요`);return smsSheet(all,{imgs:files.map(x=>URL.createObjectURL(x))})}catch(er){status('읽지 못했어요. 인터넷 연결을 확인하거나 직접 입력해 주세요.')}};f.click()}
 function parseReceipt(text){
  /* 글자 인식 오류 보정: 숫자 사이 O→0, l·I→1, 콤마 대신 찍힌 점·공백 */
  const fix=x=>x.replace(/(?<=[\d,.])[Oo]+(?=[\d,.원\s]|$)/g,m=>'0'.repeat(m.length)).replace(/(?<=\d)[Oo](?=\d)/g,'0').replace(/(?<=\d)[lI|](?=\d)/g,'1').replace(/₩|W(?=\s*\d)/g,'').replace(/(\d)\s*[,.]\s*(\d{3})(?!\d)/g,'$1,$2').replace(/(\d{1,3})\s(\d{3})(?=\s*원)/g,'$1,$2');
@@ -1068,7 +1068,9 @@ function moneyKeep(el,ev){const old=el.dataset.pv||'',pos=el.selectionStart==nul
 function vouCat(v,fb){const n=String((v&&v.name)||''),C=cats().out,has=(m,s)=>C.main.includes(m)&&(!s||(C.sub[m]||[]).includes(s));
  const R2=[[/기저귀/,'육아','기저귀'],[/분유|우유/,'육아','우유/분유'],[/육아|아이/,'육아',''],[/보육|어린이집/,'고정지출','어린이집'],[/문화누리|문화/,'취미/문화생활',''],[/스포츠|체육/,'건강','운동비']];
  for(const[re,m,s]of R2)if(re.test(n)&&has(m))return{main:m,sub:has(m,s)?s:''};return fb||{main:'',sub:''}}
-function parseCardApp(text){const L=text.split(/\n/).map(x=>x.trim()).filter(Boolean),out=[],Y=+today().slice(0,4);
+function parseCardApp(text){const L=text.split(/\n/).map(x=>x.trim().replace(/(\d)[Oo](?=[Oo\d])/g,'$10').replace(/(\d)0[Oo](?=\d)/g,'$100').replace(/(\d)[lI|](?=\d)/g,'$11')).filter(Boolean),out=[],Y=+today().slice(0,4);
+ /* 카드사 이름(주소창·화면 글씨)으로 카드 찾기: 끝 번호가 안 맞을 때만 */const BR=[['삼성',/삼성\s*카드|samsung/i],['롯데',/롯데\s*카드|lotte/i],['현대',/현대\s*카드|hyundai/i],['신한',/신한\s*카드|shinhan/i],['국민',/KB|국민\s*카드|kbcard/i],['하나',/하나\s*카드|hanacard/i],['우리',/우리\s*카드|wooricard/i],['농협',/NH|농협/i],['비씨',/BC\s*카드|bccard|비씨/i]].find(([,r])=>r.test(text));
+ const near=(a,b)=>a.length===4&&b.length===4&&[...a].filter((x,k)=>x!==b[k]).length===1;
  const DL=/(?:^|\s)(\d{2})\s*\.\s*(\d{1,2})\s*\.\s*(\d{1,2})(?!\d)(.*)$/;
  const amtOf=l=>{l=l.replace(/\s+[~vV“"—\-ㅇ그]*\s*$/,'');let m=[...l.matchAll(/(-?)\s?(\d{1,3}(?:[,.]\s?\d{3})+)/g)].pop();if(m)return{v:+m[2].replace(/[,.\s]/g,''),neg:!!m[1],i:m.index};
   m=[...l.matchAll(/(-?)(\d{3,8})(?=\s*(?:원|2!|21|\S{0,2})\s*\S{0,3}\s*$)/g)].pop();if(!m)return null;let d=m[2];if(d.length>=5&&/[28]$/.test(d))d=d.slice(0,-1);return{v:+d,neg:!!m[1],i:m.index}};
@@ -1079,10 +1081,10 @@ function parseCardApp(text){const L=text.split(/\n/).map(x=>x.trim()).filter(Boo
   let store=sl.slice(0,a.i).replace(/[~vV“"]+$/,'').trim().replace(/\s+(0\s*원|[oO0][a-zA-Z]{0,2}!?)$/,'').trim();if(cont)store=(store+(/^[가-힣]{1,3}$/.test(cont)?'':' ')+cont).trim();store=store.replace(/지에스\s*[(\[{]?\s*[^)\]}\s]{1,3}\s*[)\]}]?\s*25/,'GS25').replace(/씨유\s*[(\[{]?\s*[^)\]}\s]{1,3}\s*[)\]}]?/,'CU ').replace(/\s{2,}/g,' ');if(!/[가-힣]/.test(store)&&!/[A-Za-z]{3,}/.test(store))continue;const mo=+dm[2],d=+dm[3];if(mo<1||mo>12||d<1||d>31)continue;const date=`${2000+(+dm[1])}-${pad(mo)}-${pad(d)}`;
   const no=(dm[4].match(/(\d{4})(?!\d)/)||[])[1]||'',inst=(dm[4].match(/(\d{1,2})\s*개월/)||[])[1];
   let disc=0,dl='';const nx=L[i+1]||'';if(!DL.test(nx)){const q=nx.match(/([가-힣A-Za-z<4]+(?:할인|혜택|지원금)[가-힣]*)\s*-\s*([\d,]{3,})/);if(q){disc=num(q[2].replace(/(\d),?(\d{3})[28]$/,'$1$2'));dl=/지원금/.test(q[1])?'지원금':/청구/.test(q[1])?'청구할인':'할인'}}
-  const nm=cleanStore(stripCorp(store))||store||'카드',g=guessCat(nm+' '+store),cd=no&&(cardsL().find(c=>c.no&&(c.no.endsWith(no)||no.endsWith(c.no)))||cardsL().find(c=>String(c.name||'').includes(no)));
+  const nm=cleanStore(stripCorp(store))||store||'카드',g=guessCat(nm+' '+store),cd=(no&&(cardsL().find(c=>c.no&&(c.no.endsWith(no)||no.endsWith(c.no)))||cardsL().find(c=>String(c.name||'').includes(no))))||(no&&(L2=>L2.length===1?L2[0]:null)(cardsL().filter(c=>c.no&&near(c.no,no))))||(BR&&(L2=>L2.length===1?L2[0]:null)(cardsL().filter(c=>String(c.name||'').includes(BR[0])&&!(c.no&&no&&c.no!==no))));
   /* 0원 + 정부지원금 = 바우처(국민행복카드 등)로 낸 것 → 지원금만큼 바우처 지출. 어린이집 보육료는 기본으로 끔 */
   if(a.v===0&&dl==='지원금'&&disc){const V=vouL(),v=V.find(x=>/분유|기저귀/.test(x.name||''))||V[0],vc=/어린이집|보육/.test(nm)?g:vouCat(v,g);out.push({cap:1,amt:disc,neg:false,date,store:nm.slice(0,30),main:vc.main,sub:vc.sub,pay:'voucher',payId:v?v.id:'',memo:'정부지원금',...(/어린이집|보육/.test(nm)?{off:true}:{})});continue}
-  out.push({cap:1,amt:a.v,neg:a.neg,date,store:nm.slice(0,30),main:g.main,sub:g.sub,pay:'card',payId:cd?cd.id:'',...(disc?{disc,dl}:{}),...(inst?{memo:`${inst}개월 할부`}:{})})}
+  out.push({cap:1,ix:i,amt:a.v,neg:a.neg,date,store:nm.slice(0,30),main:g.main,sub:g.sub,pay:'card',payId:cd?cd.id:'',...(disc?{disc,dl}:{}),...(inst?{memo:`${inst}개월 할부`}:{})})}
  /* 취소(-금액)는 같은 날 같은 금액 결제와 함께 빼고, 0원(전액 지원·할인)은 뺌 */
  const res=[];out.forEach(x=>{if(x.neg){const k=res.findIndex(y=>!y.neg&&y.amt===x.amt&&y.date===x.date);if(k>=0)res.splice(k,1);return}if(x.amt>0)res.push(x)});return res}
 function parseOrders(text){if(!/(주문\s*내역|배송\s*완료|도착|로켓|주문\s*상세|구매\s*확정)/.test(text))return [];
@@ -2340,8 +2342,9 @@ const CAT_VER='2026-12a';
 /* ===== 업데이트 소식: 새 버전을 처음 열 때 한 번 보여 줌 (새로 설치한 사람은 안 보여 줌) =====
    다음 업데이트 때는 ver를 바꾸고 add/fix만 고쳐 쓰면 돼요 */
 /* 업데이트 소식: 새 기능은 groups에 분류별로 짧게 (한 줄 = 한 가지). 같은 분류는 합치고, 지난 건 NEWS_HIST로 옮겨요. */
-const NEWS={ver:'2026-12-16l',d:'2026-12-16',
+const NEWS={ver:'2026-12-16m',d:'2026-12-16',
  groups:[
+  ['사진 인식',['카드 앱 이용내역 사진: 찾은 내역이 사진에 나온 순서 그대로 보여요','끝 번호가 한 글자 잘못 읽혀도(4O66 등) 카드를 찾아요 · 끝 번호를 안 적은 카드는 카드사 이름으로 찾아요']],
   ['함께 쓰기',['함께 쓰기 화면 오른쪽 위 ‘만드는 법 보기’ · 서버 만드는 법을 6장으로 넘겨 봐요 (서버 코드 복사·연결하기 버튼도 안에)']],
   ['홈 위젯',['설정 › 홈 위젯 설정: 실제 홈 화면 미리보기에서 위젯을 꾹 눌러 끌어서 옮겨요','미리보기에서 바로 숨기기·보이기, 오른쪽 위 저장으로 적용','미리보기 크기 －/＋ 로 50~100%','반 칸 위젯(고정 내역·정산·바우처·이벤트 등)은 ‘한 칸으로’ 넓힐 수 있어요','예산 위젯 ‘중 … 사용’ 줄을 그라데이션 글씨로']],['메뉴',['‘알뜰 도구’에 1/N 정산하기 · 살까 말까 (결제수단 아래)','메뉴 이름의 괄호 설명 정리']],['홈',['다가오는 고정 내역: 이름 옆에 D-day, 금액은 오른쪽 (구분선 없이 깔끔하게) · 한 칸일 땐 왼쪽에 날짜','반 칸 위젯 글씨를 조금 작게, 이벤트 이름은 두 줄까지','이 달의 이벤트: 오른쪽 체크박스로 완료 표시']],['상세내역',['분류 · 결제(카드) · 작성자 · 할부만 칩으로 골라 보기 (▶ 펼치기 · ◀ 접기)','분류를 고르면 소분류별로 얼마 썼는지 한눈에','할부로 산 물건이 ‘고정 내역’(상세내역·홈 위젯)에 들어가던 것 고침','분류 칩에는 지출 분류만 (수입·저축은 위 칩으로)','분류가 길어도 한 줄로 (작성자 칩이 두 줄로 안 갈라져요)']],['화면',['색 고르기 창을 우리 테마로 (지금 색에서 시작해서 색·선명하게·밝기로 조절)','상세내역 고정 내역·그 외 내역 합계를 두 개씩 한 줄로, 핀 높이 맞춤']]
  ],
