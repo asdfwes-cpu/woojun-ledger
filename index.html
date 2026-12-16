@@ -326,6 +326,8 @@ html,body{touch-action:pan-x pan-y}
 .dsc{align-items:center}.dsk{display:flex;gap:3px;min-width:0;align-items:center;height:100%}.dsk::-webkit-scrollbar{display:none}.dsk .chip{flex:1 1 auto;height:30px;min-height:0;padding:0 4px;font-size:11px;white-space:nowrap}
 .dsi{text-align:right}
 .dsr{font-size:12px;color:#968ca5;text-align:right;margin-top:4px;min-height:0}.dsr b{color:#c0507f;font-weight:600}
+.dsk .chip{display:flex;align-items:center;justify-content:center;text-align:center}
+.entrypage .lbl{color:#8a7c9c}
 </style>
 <style>
 :root{--ink:#5d4a78;--mute:#a79bb3;--line:#f1e6f4;--grad:linear-gradient(90deg,#f2b84b 0%,#a98bf0 50%,#f08ab8 100%);--lav:linear-gradient(135deg,#ece2f9,#e0d2f5);--pink:linear-gradient(135deg,#fbe9f2,#efc9dd);--pale:linear-gradient(135deg,#f9f5fe,#ece2f9);--blush:linear-gradient(135deg,#fff8fb,#fbe6ef);--butter:linear-gradient(135deg,#fffaf0,#f9eab8);--cin:#8b6fc9;--cout:#d86b9c;--csav:#c4931a;--cvou:#c46b9a}
@@ -1083,10 +1085,10 @@ function parseCardApp(text){const L=text.split(/\n/).map(x=>x.trim().replace(/(\
   /* 가게 이름이 두 줄이면(‘KT 통신요금 … 10월’ / ‘- 890621’, ‘지에스25 덕양도래울 4,500원’ / ‘점’) 윗줄에서 금액을 찾고, 아랫줄 이름은 이어 붙임 */let sl=L[i-1],cont='';if(i>=2&&!amtOf(sl)&&amtOf(L[i-2])&&!DL.test(L[i-2])){{const c0=sl.split(/\s{2,}/)[0].trim();if(/^[가-힣A-Za-z0-9()\s]{1,14}$/.test(c0)&&/[가-힣]/.test(c0)&&!/보너스|포인트|할인|지원금|본\s*인/.test(c0))cont=c0}sl=L[i-2]}else if(!/[가-힣A-Za-z]{2,}/.test(sl)&&i>=2)sl=L[i-2];
   const sup=/(지원금|포인트\s*사용)\s*-\s*[\d,]{3,}/.test(L[i+1]||'');let a=amtOf(sl);
   if(!a){/* ‘0원’이 of!·oz로 읽혀도 다음 줄에 지원금·포인트가 있으면 0원 */if(!sup||!/[가-힣]{2,}/.test(sl))continue;const k=sl.search(/\s{2,}\S{1,4}(\s+\S)?\s*$/);a={v:0,neg:false,i:k>0?k:sl.length}}
-  let store=sl.slice(0,a.i).replace(/[~vV“"]+$/,'').trim().replace(/\s+(0\s*원|[oO0][a-zA-Z]{0,2}!?)$/,'').trim();if(cont)store=(store+(/^[가-힣]{1,3}$/.test(cont)?'':' ')+cont).trim();store=store.replace(/지에스\s*[(\[{]?\s*[^)\]}\s]{1,3}\s*[)\]}]?\s*25/,'GS25').replace(/씨유\s*[(\[{]?\s*[^)\]}\s]{1,3}\s*[)\]}]?/,'CU ').replace(/\s{2,}/g,' ');if(!/[가-힣]/.test(store)&&!/[A-Za-z]{3,}/.test(store))continue;const mo=+dm[2],d=+dm[3];if(mo<1||mo>12||d<1||d>31)continue;const date=`${2000+(+dm[1])}-${pad(mo)}-${pad(d)}`;
+  let store=sl.slice(0,a.i).replace(/[~vV“"]+$/,'').trim().replace(/\s+(0\s*원|[oO0][a-zA-Z]{0,2}!?)$/,'').trim();if(cont)store=(store+(/^[가-힣]{1,3}\)?$/.test(cont)||(store.split('(').length>store.split(')').length)?'':' ')+cont).trim();/* ‘(대하마’+‘트)’ → ‘(대하마트)’ */store=store.replace(/지에스\s*[(\[{]?\s*[^)\]}\s]{1,3}\s*[)\]}]?\s*25/,'GS25').replace(/씨유\s*[(\[{]?\s*[^)\]}\s]{1,3}\s*[)\]}]?/,'CU ').replace(/\s{2,}/g,' ');if(!/[가-힣]/.test(store)&&!/[A-Za-z]{3,}/.test(store))continue;const mo=+dm[2],d=+dm[3];if(mo<1||mo>12||d<1||d>31)continue;const date=`${2000+(+dm[1])}-${pad(mo)}-${pad(d)}`;
   const no=(dm[4].match(/(\d{4})(?!\d)/)||[])[1]||'',inst=(dm[4].match(/(\d{1,2})\s*개월/)||[])[1];
   let disc=0,dl='';const nx=L[i+1]||'';if(!DL.test(nx)){const q=nx.match(/([가-힣A-Za-z<4]+(?:할인|혜택|지원금)[가-힣]*)\s*-\s*([\d,]{3,})/);if(q){disc=num(q[2].replace(/(\d),?(\d{3})[28]$/,'$1$2'));dl=/지원금/.test(q[1])?'지원금':/청구/.test(q[1])?'청구할인':'할인'}}
-  const nm=cleanStore(stripCorp(store))||store||'카드',g=guessCat(nm+' '+store),cd=(no&&(cardsL().find(c=>c.no&&(c.no.endsWith(no)||no.endsWith(c.no)))||cardsL().find(c=>String(c.name||'').includes(no))))||(no&&(L2=>L2.length===1?L2[0]:null)(cardsL().filter(c=>c.no&&near(c.no,no))))||(BR&&(L2=>L2.length===1?L2[0]:null)(cardsL().filter(c=>String(c.name||'').includes(BR[0])&&!(c.no&&no&&c.no!==no))));
+  /* ‘(주)아이덴스토아(대하마트)’처럼 괄호 안에 가게 이름이 있으면 그 이름으로 (지점 이름은 빼고) */let nm=cleanStore(stripCorp(store))||store||'카드';{const pm=nm.match(/^(.+?)\s*\(([^()]{2,})\)$/);if(pm&&/[가-힣]{2,}/.test(pm[2])&&!/(점|역|지점|본점|센터)$/.test(pm[2]))nm=pm[2].trim()}const g=guessCat(nm+' '+store),cd=(no&&(cardsL().find(c=>c.no&&(c.no.endsWith(no)||no.endsWith(c.no)))||cardsL().find(c=>String(c.name||'').includes(no))))||(no&&(L2=>L2.length===1?L2[0]:null)(cardsL().filter(c=>c.no&&near(c.no,no))))||(BR&&(L2=>L2.length===1?L2[0]:null)(cardsL().filter(c=>String(c.name||'').includes(BR[0])&&!(c.no&&no&&c.no!==no))));
   /* 0원 + 정부지원금 = 바우처(국민행복카드 등)로 낸 것 → 지원금만큼 바우처 지출. 어린이집 보육료는 기본으로 끔 */
   if(a.v===0&&dl==='지원금'&&disc){const V=vouL(),v=V.find(x=>/분유|기저귀/.test(x.name||''))||V[0],vc=/어린이집|보육/.test(nm)?g:vouCat(v,g);out.push({cap:1,amt:disc,neg:false,date,store:nm.slice(0,30),main:vc.main,sub:vc.sub,pay:'voucher',payId:v?v.id:'',memo:'정부지원금',...(/어린이집|보육/.test(nm)?{off:true}:{})});continue}
   out.push({cap:1,ix:i,amt:a.v,neg:a.neg,date,store:nm.slice(0,30),main:g.main,sub:g.sub,pay:'card',payId:cd?cd.id:'',...(disc?{disc,dl}:{}),...(inst?{memo:`${inst}개월 할부`}:{})})}
@@ -2347,10 +2349,10 @@ const CAT_VER='2026-12a';
 /* ===== 업데이트 소식: 새 버전을 처음 열 때 한 번 보여 줌 (새로 설치한 사람은 안 보여 줌) =====
    다음 업데이트 때는 ver를 바꾸고 add/fix만 고쳐 쓰면 돼요 */
 /* 업데이트 소식: 새 기능은 groups에 분류별로 짧게 (한 줄 = 한 가지). 같은 분류는 합치고, 지난 건 NEWS_HIST로 옮겨요. */
-const NEWS={ver:'2026-12-16n',d:'2026-12-16',
+const NEWS={ver:'2026-12-16o',d:'2026-12-16',
  groups:[
   ['기록',['＋ 지출 입력: 금액 아래 ‘할인·포인트’ 칸 (청구할인·포인트·지원금)','적으면 실제 지출이 계산돼서 지출에 들어가요']],
-  ['사진 인식',['카드 앱 이용내역 사진: 찾은 내역이 사진에 나온 순서 그대로 보여요','끝 번호가 한 글자 잘못 읽혀도(4O66 등) 카드를 찾아요 · 끝 번호를 안 적은 카드는 카드사 이름으로 찾아요']],
+  ['사진 인식',['두 줄로 나뉜 가게 이름을 붙여서 읽어요 · ‘(주)아이덴스토아(대하마트)’는 ‘대하마트’로','카드 앱 이용내역 사진: 찾은 내역이 사진에 나온 순서 그대로 보여요','끝 번호가 한 글자 잘못 읽혀도(4O66 등) 카드를 찾아요 · 끝 번호를 안 적은 카드는 카드사 이름으로 찾아요']],
   ['함께 쓰기',['함께 쓰기 화면 오른쪽 위 ‘만드는 법 보기’ · 서버 만드는 법을 6장으로 넘겨 봐요 (서버 코드 복사·연결하기 버튼도 안에)']],
   ['홈 위젯',['설정 › 홈 위젯 설정: 실제 홈 화면 미리보기에서 위젯을 꾹 눌러 끌어서 옮겨요','미리보기에서 바로 숨기기·보이기, 오른쪽 위 저장으로 적용','미리보기 크기 －/＋ 로 50~100%','반 칸 위젯(고정 내역·정산·바우처·이벤트 등)은 ‘한 칸으로’ 넓힐 수 있어요','예산 위젯 ‘중 … 사용’ 줄을 그라데이션 글씨로']],['메뉴',['‘알뜰 도구’에 1/N 정산하기 · 살까 말까 (결제수단 아래)','메뉴 이름의 괄호 설명 정리']],['홈',['다가오는 고정 내역: 이름 옆에 D-day, 금액은 오른쪽 (구분선 없이 깔끔하게) · 한 칸일 땐 왼쪽에 날짜','반 칸 위젯 글씨를 조금 작게, 이벤트 이름은 두 줄까지','이 달의 이벤트: 오른쪽 체크박스로 완료 표시']],['상세내역',['분류 · 결제(카드) · 작성자 · 할부만 칩으로 골라 보기 (▶ 펼치기 · ◀ 접기)','분류를 고르면 소분류별로 얼마 썼는지 한눈에','할부로 산 물건이 ‘고정 내역’(상세내역·홈 위젯)에 들어가던 것 고침','분류 칩에는 지출 분류만 (수입·저축은 위 칩으로)','분류가 길어도 한 줄로 (작성자 칩이 두 줄로 안 갈라져요)']],['화면',['색 고르기 창을 우리 테마로 (지금 색에서 시작해서 색·선명하게·밝기로 조절)','상세내역 고정 내역·그 외 내역 합계를 두 개씩 한 줄로, 핀 높이 맞춤']]
  ],
