@@ -333,7 +333,7 @@ html,body{touch-action:pan-x pan-y}
 .bpk{font-style:normal;font-size:11.5px;color:#c0507f;flex:none;margin-right:2px}.bps{font-size:11.5px;color:#968ca5;white-space:nowrap}.bps b{color:#7a62b8;font-weight:600}
 .smpy{font-style:normal;font-size:10px;color:#6f8fb8;background:#e8f0fa;border-radius:7px;padding:0 5px;margin-right:3px;white-space:nowrap;flex:none}.smpy.q{color:#b0507a;background:#fdecf2}
 .fxlr{position:relative;display:flex;align-items:center;justify-content:flex-end;margin:-4px 0 4px;min-height:24px}.fxl{height:24px;padding:0 9px;font-size:11px}
-.lsf{font-style:normal;margin-left:4px;padding:1px 7px;border-radius:9px;background:linear-gradient(135deg,#fde4ef,#ecdcff);color:#c0629a;font-size:11px}.fxsec+.fxsec{margin-top:14px}.fxtr{color:#3a9e96}.fxst{margin-left:auto;margin-right:12px;font-size:13px;font-weight:600}.fxsm .fxdy{font-weight:600;color:#6f5f86}.lsort{height:24px;padding:0 4px;border:0;background:none;font-size:11.5px;color:#8b6fc9;margin-right:auto}
+.lsf{font-style:normal;margin-left:4px;padding:1px 7px;border-radius:9px;background:linear-gradient(135deg,#fde4ef,#ecdcff);color:#c0629a;font-size:11px}.fxsec+.fxsec{margin-top:14px}.fxtr{color:#3a9e96}.fxst{margin-left:auto;margin-right:12px;font-size:13px;font-weight:600}.fxsm .fxdy{font-weight:500;color:#7d7588}.lsort{height:24px;padding:0 4px;border:0;background:none;font-size:11.5px;color:#8b6fc9;margin-right:auto}
 .lsmenu{position:absolute;left:0;top:28px;z-index:5;background:#fff;border:1px solid #eadff2;border-radius:12px;box-shadow:0 4px 14px rgba(140,110,180,.18);padding:4px;display:flex;flex-direction:column;min-width:96px}.lsmenu button{border:0;background:none;text-align:left;padding:6px 10px;font-size:12px;color:var(--ink);border-radius:8px}.lsmenu button.on{background:var(--pink);font-weight:600}
 .pmck{display:inline-flex;align-items:center;gap:6px;margin-top:6px;border:0;background:none;padding:2px 0;font-size:12.5px;color:#6d5a8c}.pmck small{color:#a79bb3;font-size:11px}
 .sumk>button{border-radius:12px;padding:7px 2px;border:0;font:inherit;text-align:center;cursor:pointer;transition:transform .12s,box-shadow .12s}.sumk>button.on{box-shadow:0 0 0 2px #e9a6c6 inset,0 3px 10px rgba(200,120,160,.2);transform:translateY(-1px)}.sumk.pick>button:not(.on){opacity:.55}
@@ -2410,7 +2410,7 @@ const CAT_VER='2026-12a';
 /* ===== 업데이트 소식: 새 버전을 처음 열 때 한 번 보여 줌 (새로 설치한 사람은 안 보여 줌) =====
    다음 업데이트 때는 ver를 바꾸고 add/fix만 고쳐 쓰면 돼요 */
 /* 업데이트 소식: 새 기능은 groups에 분류별로 짧게 (한 줄 = 한 가지). 같은 분류는 합치고, 지난 건 NEWS_HIST로 옮겨요. */
-const NEWS={ver:'2026-12-17a',d:'2026-12-16',
+const NEWS={ver:'2026-12-17b',d:'2026-12-16',
  groups:[
   ['기록',['달 시작일 며칠 전 날짜면 ‘다음 달로 치기’ 체크 (휴일이라 월급이 일찍 들어온 경우)','＋ 지출 입력: 금액 아래 ‘할인·포인트’ 칸 (청구할인·포인트·지원금)','적으면 실제 지출이 계산돼서 지출에 들어가요']],
   ['사진 인식',['찾은 내역 위 ‘결제수단 ▶’: 카드·현금·계좌·바우처 골라 한꺼번에 바꾸기','줄마다 알아본 카드 이름이 보여요 (못 알아보면 ‘카드 ?’)','0원(바우처)·보너스 포인트 줄을 앞 가게 이름에 붙여 읽던 것 고침 (지마켓 / 어린이집 따로)','두 줄로 나뉜 가게 이름을 붙여서 읽어요 · ‘(주)아이덴스토아(대하마트)’는 ‘대하마트’로','카드 앱 이용내역 사진: 찾은 내역이 사진에 나온 순서 그대로 보여요','끝 번호가 한 글자 잘못 읽혀도(4O66 등) 카드를 찾아요 · 끝 번호를 안 적은 카드는 카드사 이름으로 찾아요']],
