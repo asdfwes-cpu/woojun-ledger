@@ -299,6 +299,7 @@ html,body{touch-action:pan-x pan-y}
 .card.half .fxr{display:flex;align-items:center;gap:4px}.card.half .fx1{flex:1 1 auto;min-width:0}.card.half .fx2{flex:none;margin:0}.card.half .fx2 .ld{display:none}.card.half .fxd{display:none!important}
 .card.half .fxw{display:none}.card.half .fxm{display:inline}
 .card.half .fx1 .fxn.l5{font-size:11.5px}.card.half .fx1 .fxn.l7{font-size:10.5px;letter-spacing:-.3px}
+.btn.g4,.btn.gdel{display:inline-flex!important;align-items:center;justify-content:center;grid-template-columns:none}
 </style>
 <style>
 :root{--ink:#5d4a78;--mute:#a79bb3;--line:#f1e6f4;--grad:linear-gradient(90deg,#f2b84b 0%,#a98bf0 50%,#f08ab8 100%);--lav:linear-gradient(135deg,#ece2f9,#e0d2f5);--pink:linear-gradient(135deg,#fbe9f2,#efc9dd);--pale:linear-gradient(135deg,#f9f5fe,#ece2f9);--blush:linear-gradient(135deg,#fff8fb,#fbe6ef);--butter:linear-gradient(135deg,#fffaf0,#f9eab8);--cin:#8b6fc9;--cout:#d86b9c;--csav:#c4931a;--cvou:#c46b9a}
@@ -431,7 +432,7 @@ textarea.field{height:64px;padding:10px 12px;resize:none}
 .tg{display:flex;align-items:center;gap:8px;margin:8px 0;padding:9px 11px;border-radius:12px;background:#fbf7fe;font-size:12.5px;color:#8a76ad}.tg .sw{margin-left:auto}
 /* 메뉴 */
 .mtop{display:flex;justify-content:space-between;align-items:center;padding:22px 20px 12px;font-size:19px}
-.ctool .btn.g1,.btn.g1{background:linear-gradient(135deg,#fbf8ff,#f1eafb)}.ctool .btn.g2,.btn.g2{background:linear-gradient(135deg,#f3ecfc,#e7dcf8)}.ctool .btn.g3,.btn.g3{background:linear-gradient(135deg,#ebe1fa,#dccdf4)}.ctool .btn.g4,.btn.g4{background:linear-gradient(135deg,#e2d4f7,#cfbcf0)}.ctool .btn.on{background:var(--pink)}
+.ctool .btn.g1,.btn.g1{background:linear-gradient(135deg,#fbf8ff,#f1eafb)}.ctool .btn.g2,.btn.g2{background:linear-gradient(135deg,#f3ecfc,#e7dcf8)}.ctool .btn.g3,.btn.g3{background:linear-gradient(135deg,#ebe1fa,#dccdf4)}.ctool .btn.g4,.btn.g4,.btn.gdel{background:linear-gradient(135deg,#e2d4f7,#cfbcf0)}.ctool .btn.on{background:var(--pink)}
 .cadd{background:#fbf8fe;border-radius:16px;padding:10px 12px 12px;margin:2px 0 10px}.cadd .lbl:first-of-type{margin-top:10px}
 .cseg{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:#f1eaf9;border-radius:13px;padding:3px}.cseg button{height:34px;border-radius:10px;font-size:13.5px;color:#8a7aa3}.cseg button.on{background:#fff;color:var(--ink);box-shadow:0 1px 4px rgba(120,90,170,.12)}
 .sheet.center.askb{align-items:flex-start;padding-top:max(18px,10vh)}.askb .box{max-width:316px!important;padding:16px 16px 14px!important;border-radius:20px!important}
@@ -749,7 +750,7 @@ VIEWS.home=(prev)=>{const t=today(),d=new Date(),ym=curP(),rows=monthRows(ym),T=
  /* 정산 대기 */
  let rcv=0,giv=0;settles().filter(s=>!s.closed).forEach(s=>calcSettle(s).tf.forEach(f=>{if(f.done)return;if(f.to===0)rcv+=f.amt;if(f.from===0)giv+=f.amt}));
  /* 고정지출 · 이벤트 */
- const upFx=fixedL().map(f=>{let cm=ymOf(t);const due=k=>{const mm=ymAdd(cm,k),dim=new Date(+mm.slice(0,4),+mm.slice(5),0).getDate();return `${mm}-${pad(Math.min(f.day,dim))}`};let dt=due(0);if(dt<t)dt=due(1);const e=fxEnd(f);if((e&&ymOf(dt)>e)||ymOf(dt)<f.start)return null;return{f,dt,n:Math.round((new Date(dt+'T12:00')-new Date(t+'T12:00'))/864e5)}}).filter(o=>o&&o.n<=31).sort((a,b)=>a.n-b.n).slice(0,3);
+ const upFx=fixedL().filter(f=>!f.inst).map(f=>{let cm=ymOf(t);const due=k=>{const mm=ymAdd(cm,k),dim=new Date(+mm.slice(0,4),+mm.slice(5),0).getDate();return `${mm}-${pad(Math.min(f.day,dim))}`};let dt=due(0);if(dt<t)dt=due(1);const e=fxEnd(f);if((e&&ymOf(dt)>e)||ymOf(dt)<f.start)return null;return{f,dt,n:Math.round((new Date(dt+'T12:00')-new Date(t+'T12:00'))/864e5)}}).filter(o=>o&&o.n<=31).sort((a,b)=>a.n-b.n).slice(0,3);
  const evs=R('events',[]).filter(e=>inP(e.date,ym)).sort((a,b)=>a.date.localeCompare(b.date)).slice(0,4);
  const C=cats(),qk=S.qkind||'out',qc=C[qk];
  /* 지난달: 세로 막대 + 작은 도넛 */
@@ -1158,7 +1159,7 @@ VIEWS.list=()=>{const ym=S.month,lv='all';let rows=monthRows(ym);if(S.fk)rows=ro
  const pk=x=>x.pay==='card'||x.pay==='transfer'||x.pay==='voucher'?(x.payId?x.pay+':'+x.payId:x.pay):(x.pay||''),FM=S.fm||'',FP=S.fp||'',FW=S.fw||'',FIn=!!S.fi;
  rows=rows.filter(x=>(!FM||x.main===FM)&&(!FP||pk(x)===FP)&&(!FW||x.by===FW)&&(!FIn||isInst(x)));rows=sortD(rows);
  const sumBy=(L,k)=>{const m={};L.forEach(x=>{const v=k(x);if(v)m[v]=(m[v]||0)+num(x.amount)});return Object.entries(m).sort((a,b)=>b[1]-a[1])};
- const mains=sumBy(base.filter(x=>x.kind!=='tr'),x=>x.main),pays=sumBy(base.filter(x=>x.kind==='out'),pk),whos=R('sync',{}).url?sumBy(base,x=>x.by):[],hasInst=base.some(isInst);
+ const mains=sumBy(base.filter(x=>x.kind==='out'),x=>x.main),pays=sumBy(base.filter(x=>x.kind==='out'),pk),whos=R('sync',{}).url?sumBy(base,x=>x.by):[],hasInst=base.some(isInst);
  const pName=k=>{if(!k)return '';const [p,id]=k.split(':');const n=id&&(payList(p).find(a=>a.id===id)||{}).name;return n||PAYS[p]||p};
  const fc=(a,v,lab,on)=>`<button class="chip fch${on?' on':''}" ${a}="${esc(v)}">${lab}</button>`,FX=S.fx||{};
  /* 줄마다 접기/펼치기: 접으면 고른 칩만, 펼치면 전부 */
@@ -1694,7 +1695,7 @@ BIND.cats=()=>{bindBack();const keepY=()=>{const v=$('#view'),y=v.scrollTop;rend
  const ds=t.closest('[data-ds]');if(ds){const v=ds.dataset.ds,q=v.lastIndexOf('|'),m=v.slice(0,q),x=v.slice(q+1);return askBox({title:`'${x}' 소분류를 지울까요?`,ok:'지우기',danger:1,skip:'askDelSub',hint:'소분류를 지우면 이 소분류로 적은 기존 기록의 소분류 칸이 빈칸이 돼요.'},()=>{const C2=cats(),c2=C2[k];c2.sub[m]=(c2.sub[m]||[]).filter(y=>y!==x);W('cats',C2);const L=ledger();let n=0;L.forEach(r=>{if(r.kind===k&&r.main===m&&r.sub===x){r.sub='';n++}});if(n)setLedger(L);toast(`'${x}' 지웠어요`);keepY()})}}};
 /* 브라우저 기본 확인 창(woojun-ledger.web.app 내용:) 대신 우리 테마 확인 창 */
 function askOk(msg){return new Promise(res=>{msg=String(msg);const del=/삭제|지울|지워|끊을/.test(msg),[h,...rest]=msg.split('\n');const w=document.createElement('div');w.className='sheet center askb';document.body.append(w);
- w.innerHTML=`<div class="box"><h3>${esc(h)}</h3>${rest.length?`<div class="abh" style="white-space:pre-line">${esc(rest.join('\n'))}</div>`:''}<div class="acts"><button class="btn pale" data-x>취소</button><button class="btn ${del?'g4':''}" data-ok>${del?(/끊을/.test(msg)?'끊기':/지울|지워/.test(msg)?'지우기':'삭제'):'확인'}</button></div></div>`;
+ w.innerHTML=`<div class="box"><h3>${esc(h)}</h3>${rest.length?`<div class="abh" style="white-space:pre-line">${esc(rest.join('\n'))}</div>`:''}<div class="acts"><button class="btn pale" data-x>취소</button><button class="btn ${del?'gdel':''}" data-ok>${del?(/끊을/.test(msg)?'끊기':/지울|지워/.test(msg)?'지우기':'삭제'):'확인'}</button></div></div>`;
  const end=v=>{w.remove();res(v)};w.onclick=e=>{if(e.target===w||e.target.closest('[data-x]'))return end(false);if(e.target.closest('[data-ok]'))end(true)}})}
 /* 누르는 곳마다 confirm()을 쓰던 자리: 처음엔 테마 창을 띄우고 멈췄다가, ‘확인’을 누르면 같은 곳을 한 번 더 눌러 그대로 이어서 실행 */
 (()=>{let ok=null,tg=null;document.addEventListener('click',e=>{if(!ok)tg=e.target},true);
@@ -1703,7 +1704,7 @@ function askOk(msg){return new Promise(res=>{msg=String(msg);const del=/삭제|�
 function askBox(o,cb){const sk=o.skip&&R('set',{})['noAsk_'+o.skip];if(sk){cb();return}
  const w=document.createElement('div');w.className='sheet center askb';document.body.append(w);
  w.innerHTML=`<div class="box"><h3>${esc(o.title)}</h3>${o.input!=null?`<input class="field" id="abI" maxlength="${o.max||12}" value="${esc(o.input)}"${o.num?' inputmode="numeric" placeholder="금액 (원)" style="text-align:center"':''}>`:''}${o.hint?`<div class="abh">${esc(o.hint)}</div>`:''}
-  ${o.skip?`<label class="abk"><input type="checkbox" id="abS"><i></i>다시 보지 않기</label>`:''}<div class="acts"><button class="btn pale" data-x>취소</button><button class="btn ${o.danger?'g4':''}" data-ok>${esc(o.ok||'확인')}</button></div></div>`;
+  ${o.skip?`<label class="abk"><input type="checkbox" id="abS"><i></i>다시 보지 않기</label>`:''}<div class="acts"><button class="btn pale" data-x>취소</button><button class="btn ${o.danger?'gdel':''}" data-ok>${esc(o.ok||'확인')}</button></div></div>`;
  const inp=w.querySelector('#abI');if(inp)setTimeout(()=>{inp.focus();inp.select()},60);
  {const vv=window.visualViewport;if(vv){const fit=()=>{w.style.height=vv.height+'px';w.style.top=vv.offsetTop+'px';w.style.bottom='auto'};fit();vv.addEventListener('resize',fit);vv.addEventListener('scroll',fit);const rm=w.remove.bind(w);w.remove=()=>{vv.removeEventListener('resize',fit);vv.removeEventListener('scroll',fit);rm()}}}
  const ok=()=>{if(o.skip&&w.querySelector('#abS').checked)W('set',{...R('set',{}),['noAsk_'+o.skip]:1});const v=inp?inp.value:null;w.remove();cb(v)};
@@ -2272,9 +2273,9 @@ const CAT_VER='2026-12a';
 /* ===== 업데이트 소식: 새 버전을 처음 열 때 한 번 보여 줌 (새로 설치한 사람은 안 보여 줌) =====
    다음 업데이트 때는 ver를 바꾸고 add/fix만 고쳐 쓰면 돼요 */
 /* 업데이트 소식: 새 기능은 groups에 분류별로 짧게 (한 줄 = 한 가지). 같은 분류는 합치고, 지난 건 NEWS_HIST로 옮겨요. */
-const NEWS={ver:'2026-12-16i',d:'2026-12-16',
+const NEWS={ver:'2026-12-16j',d:'2026-12-16',
  groups:[
-  ['홈 위젯',['설정 › 홈 위젯 설정: 실제 홈 화면 미리보기에서 위젯을 꾹 눌러 끌어서 옮겨요','미리보기에서 바로 숨기기·보이기, 오른쪽 위 저장으로 적용','미리보기 크기 －/＋ 로 50~100%','반 칸 위젯(고정 내역·정산·바우처·이벤트 등)은 ‘한 칸으로’ 넓힐 수 있어요','예산 위젯 ‘중 … 사용’ 줄을 그라데이션 글씨로']],['메뉴',['‘알뜰 도구’에 1/N 정산하기 · 살까 말까 (결제수단 아래)','메뉴 이름의 괄호 설명 정리']],['홈',['다가오는 고정 내역: 이름 옆에 D-day, 금액은 오른쪽 (구분선 없이 깔끔하게) · 한 칸일 땐 왼쪽에 날짜','반 칸 위젯 글씨를 조금 작게, 이벤트 이름은 두 줄까지','이 달의 이벤트: 오른쪽 체크박스로 완료 표시']],['상세내역',['분류 · 결제(카드) · 작성자 · 할부만 칩으로 골라 보기 (▶ 펼치기 · ◀ 접기)','분류를 고르면 소분류별로 얼마 썼는지 한눈에','할부로 산 물건이 ‘고정 내역’에 들어가던 것 고침','분류가 길어도 한 줄로 (작성자 칩이 두 줄로 안 갈라져요)']],['화면',['색 고르기 창을 우리 테마로 (지금 색에서 시작해서 색·선명하게·밝기로 조절)','상세내역 고정 내역·그 외 내역 합계를 두 개씩 한 줄로, 핀 높이 맞춤']]
+  ['홈 위젯',['설정 › 홈 위젯 설정: 실제 홈 화면 미리보기에서 위젯을 꾹 눌러 끌어서 옮겨요','미리보기에서 바로 숨기기·보이기, 오른쪽 위 저장으로 적용','미리보기 크기 －/＋ 로 50~100%','반 칸 위젯(고정 내역·정산·바우처·이벤트 등)은 ‘한 칸으로’ 넓힐 수 있어요','예산 위젯 ‘중 … 사용’ 줄을 그라데이션 글씨로']],['메뉴',['‘알뜰 도구’에 1/N 정산하기 · 살까 말까 (결제수단 아래)','메뉴 이름의 괄호 설명 정리']],['홈',['다가오는 고정 내역: 이름 옆에 D-day, 금액은 오른쪽 (구분선 없이 깔끔하게) · 한 칸일 땐 왼쪽에 날짜','반 칸 위젯 글씨를 조금 작게, 이벤트 이름은 두 줄까지','이 달의 이벤트: 오른쪽 체크박스로 완료 표시']],['상세내역',['분류 · 결제(카드) · 작성자 · 할부만 칩으로 골라 보기 (▶ 펼치기 · ◀ 접기)','분류를 고르면 소분류별로 얼마 썼는지 한눈에','할부로 산 물건이 ‘고정 내역’(상세내역·홈 위젯)에 들어가던 것 고침','분류 칩에는 지출 분류만 (수입·저축은 위 칩으로)','분류가 길어도 한 줄로 (작성자 칩이 두 줄로 안 갈라져요)']],['화면',['색 고르기 창을 우리 테마로 (지금 색에서 시작해서 색·선명하게·밝기로 조절)','상세내역 고정 내역·그 외 내역 합계를 두 개씩 한 줄로, 핀 높이 맞춤']]
  ],
  add:[],
  fix:['홈 주별 지출 칸에 흰 테두리 막대가 생기던 것']};
