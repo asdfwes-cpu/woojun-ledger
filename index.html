@@ -664,15 +664,17 @@ const fixedL=()=>R('fixed',[]);
 const fxEnd=f=>f.inst?ymAdd(f.start,f.inst-1):(f.end||'');
 const fxTag=(f,ym)=>{if(!f)return '';if(f.inst){const n=ymDiff(f.start,ym)+1;return n>=1&&n<=f.inst?`할부 ${n}/${f.inst}`:''}return f.end?`~${f.end.replace('-','.')}`:''};
 /* 상세내역에서 보고 있는 달에 고정 내역(고정지출·저축·수입) 한꺼번에 넣기. 이미 있는 건 건너뜀 */
-async function fixLoad(ym){const fx=fixedL(),a=ledger(),ps=pStart(ym),pe=pEnd(ym),add=[];
+async function fixLoad(ym){const fx=fixedL(),a=ledger(),ps=pStart(ym),pe=pEnd(ym),add=[],link=[];
  fx.forEach(f=>{const cands=[ym,ymAdd(ym,1),ymAdd(ym,-1)];for(const cy of cands){const dim=new Date(+cy.slice(0,4),+cy.slice(5),0).getDate(),date=`${cy}-${pad(Math.min(+f.day||1,dim))}`;if(date<ps||date>pe)continue;
   const end=fxEnd(f);if((f.inst&&(cy<f.start||cy>end))||(end&&cy>end))continue;
   if(a.some(x=>x.fixed===f.id&&x.date>=ps&&x.date<=pe)||a.some(x=>x.id==='fx_'+f.id+'_'+cy))continue;
   const k=f.kind==='sav'?'sav':f.kind==='in'?'in':f.kind==='tr'?'tr':'out',amt=k==='in'?fxInAmt(f):num(f.amount);if(!amt&&k!=='in')continue;
+  /* 직접 적어 둔 같은 내역(이름이 같거나, 금액이 같고 날짜가 5일 안)이면 새로 넣지 않고 고정 내역으로 이어 줌 */{const nm=String(f.name||'').replace(/\s/g,''),dd=x=>Math.abs((new Date(x.date+'T12:00')-new Date(date+'T12:00'))/864e5);const m=a.find(x=>!x.fixed&&x.kind===k&&x.date>=ps&&x.date<=pe&&!link.some(l=>l.x===x)&&((nm&&String(x.item||'').replace(/\s/g,'')===nm)||(amt&&num(x.amount)===amt&&dd(x)<=5)));if(m){link.push({x:m,f,cy});break}}
   add.push({f,cy,row:{id:'fx_'+f.id+'_'+cy,date,kind:k,main:k==='sav'?(f.main||cats().sav.main[0]||'저축'):k==='in'?(f.main||cats().in.main[0]||'수입'):(f.main||'고정지출'),sub:f.sub||'',pay:k==='out'?(f.pay||''):'',payId:k==='out'?(f.payId||''):'',item:f.name,amount:String(amt||''),fixed:f.id,...(k!=='out'&&k!=='tr'&&f.acct?{acct:f.acct}:{}),...(k==='tr'?{from:f.from||'',to:f.to||'',main:f.main||''}:{})}});break}});
- if(!add.length)return toast('불러올 고정 내역이 없어요 · 이미 다 들어 있어요');
- if(!await askOk(`${+ym.slice(5)}월에 고정 내역 ${add.length}건을 넣을까요?\n${add.slice(0,4).map(x=>x.f.name).join(', ')}${add.length>4?' 외':''}`))return;
- add.forEach(x=>{a.push(x.row);x.f.done=x.f.done||[];if(!x.f.done.includes(x.cy))x.f.done.push(x.cy)});setLedger(a);W('fixed',fx);toast(`고정 내역 ${add.length}건을 넣었어요`);render()}
+ const lk=()=>link.forEach(l=>{l.x.fixed=l.f.id;l.f.done=l.f.done||[];if(!l.f.done.includes(l.cy))l.f.done.push(l.cy)});
+ if(!add.length){if(link.length){lk();setLedger(a);W('fixed',fx);render();return toast(`이미 적어 둔 ${link.length}건을 고정 내역으로 이어 줬어요`)}return toast('불러올 고정 내역이 없어요 · 이미 다 들어 있어요')}
+ if(!await askOk(`${+ym.slice(5)}월에 고정 내역 ${add.length}건을 넣을까요?\n${add.slice(0,4).map(x=>x.f.name).join(', ')}${add.length>4?' 외':''}${link.length?`\n(이미 적어 둔 ${link.map(l=>l.x.item||l.f.name).slice(0,3).join(', ')}${link.length>3?' 외':''}는 빼고 고정 내역으로 이어 줄게요)`:''}`))return;
+ lk();add.forEach(x=>{a.push(x.row);x.f.done=x.f.done||[];if(!x.f.done.includes(x.cy))x.f.done.push(x.cy)});setLedger(a);W('fixed',fx);toast(`고정 내역 ${add.length}건을 넣었어요`);render()}
 document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('[data-fxload]')){e.stopPropagation();fixLoad(S.month)}},true);
 function autoFixed(){const fx=fixedL();if(!fx.length)return;const t=today(),tym=ymOf(t),a=ledger();let ch=0,chf=0;
  fx.forEach(f=>{if(f.kind==='in')return;/* 고정수입은 금액이 매번 달라서 자동 기록 대신 그날 물어봄 (incomeAsk) */f.done=f.done||[];const end=fxEnd(f);for(let ym=f.start,g=0;g<120&&ym<=tym&&(!end||ym<=end);g++,ym=ymAdd(ym,1)){if(f.done.includes(ym))continue;const dim=new Date(+ym.slice(0,4),+ym.slice(5),0).getDate(),date=`${ym}-${pad(Math.min(f.day,dim))}`;if(date>t)continue;
@@ -2423,8 +2425,9 @@ const CAT_VER='2026-12a';
 /* ===== 업데이트 소식: 새 버전을 처음 열 때 한 번 보여 줌 (새로 설치한 사람은 안 보여 줌) =====
    다음 업데이트 때는 ver를 바꾸고 add/fix만 고쳐 쓰면 돼요 */
 /* 업데이트 소식: 새 기능은 groups에 분류별로 짧게 (한 줄 = 한 가지). 같은 분류는 합치고, 지난 건 NEWS_HIST로 옮겨요. */
-const NEWS={ver:'2026-12-20a',d:'2026-12-20',
+const NEWS={ver:'2026-12-20b',d:'2026-12-20',
  groups:[
+  ['고정 내역 불러오기',['직접 적어 둔 같은 내역(이름이 같거나 금액이 같고 날짜가 5일 안)은 빼고, 고정 내역으로 이어 줘요']],
   ['바우처',['상세내역 위 지출 칸은 바우처를 빼고 보여줘요 (바우처는 아래에 따로)','내역 줄도 ‘바우처’ 칩과 회색 금액으로 구분 · 날짜·묶음 합계도 따로']]
  ],
  add:[],
