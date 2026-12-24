@@ -535,6 +535,7 @@ document.addEventListener('gesturestart',e=>e.preventDefault(),{passive:false});
 
 'use strict';
 /* ========== 저장 ========== */
+window.__PANE=/[?&]pane=1/.test(location.search);window.__PAD=!window.__PANE&&innerWidth>=1000&&innerHeight>=600;
 const P='lg_',R=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(P+k));return v==null?d:v}catch(e){return d}},W=(k,v)=>{localStorage.setItem(P+k,JSON.stringify(v));try{window.__lgKick&&__lgKick(k)}catch(e){}};
 const $=s=>document.querySelector(s),esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pad=n=>String(n).padStart(2,'0'),ymd=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`,today=()=>ymd(new Date()),ymOf=d=>d.slice(0,7);
@@ -618,7 +619,7 @@ const TABI={home:'<path d="M4 11 12 4l8 7v8.5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1Z" fi
 const fkOk=x=>S.fk==='vou'?(x.kind==='out'&&x.pay==='voucher'):S.fk==='out'?(x.kind==='out'&&x.pay!=='voucher'):x.kind===S.fk;
 const fdOk=d=>{const f=S.fd||'';if(!f)return true;if(f.includes('~')){const [a,b]=f.split('~');return d>=a&&d<=b}return d===f};
 const S={view:'home',month:curP(),hist:[],statMode:'month',fk:'',fd:'',menuSec:0,edit:false};
-function go(v,opt,nopush){const from=S.view,vw=$('#view');if(v==='entry'&&from!=='entry')S._scr={v:from,y:vw.scrollTop,w:window.scrollY};if(!nopush&&v!==S.view){S.hist.push(S.view==='entry'?(S.prevView||'home'):S.view);history.pushState({lg:1},'')}Object.assign(S,{view:v},opt||{});render();const back=from==='entry'&&S._scr&&S._scr.v===v;vw.scrollTop=back?S._scr.y:0;if(back){const w=S._scr.w;requestAnimationFrame(()=>{vw.scrollTop=S._scr.y;window.scrollTo(0,w)})}}
+function go(v,opt,nopush){if(window.__PAD&&v!=='home'&&v!=='entry'){const f=document.getElementById('padR');if(f&&f.contentWindow){f.contentWindow.postMessage({lgGo:v,opt:opt?JSON.parse(JSON.stringify(opt)):null},'*');f.classList.add('flash');setTimeout(()=>f.classList.remove('flash'),350)}return}if(window.__PANE&&v==='home')v='list';const from=S.view,vw=$('#view');if(v==='entry'&&from!=='entry')S._scr={v:from,y:vw.scrollTop,w:window.scrollY};if(!nopush&&v!==S.view){S.hist.push(S.view==='entry'?(S.prevView||'home'):S.view);history.pushState({lg:1},'')}Object.assign(S,{view:v},opt||{});render();const back=from==='entry'&&S._scr&&S._scr.v===v;vw.scrollTop=back?S._scr.y:0;if(back){const w=S._scr.w;requestAnimationFrame(()=>{vw.scrollTop=S._scr.y;window.scrollTo(0,w)})}}
 /* 뒤로가기: 어느 화면에서 왔든 바로 전 화면으로 (폰의 뒤로 버튼도 같음) */
 function goBack(){history.back()}
 addEventListener('popstate',()=>{const sh=document.querySelector('.sheet');if(sh){sh.remove();history.pushState({lg:1},'');return}if(S.view==='entry'&&window.__entryGuard&&window.__entryGuard()){history.pushState({lg:1},'');const bk=document.querySelector('.entrypage [data-x]');if(bk)bk.click();return}window.__entryGuard=null;go(S.hist.pop()||'home',null,true)});
@@ -1817,7 +1818,7 @@ function meMark(){const c=R('sync',{});if(!c.url||!c.who)return false;const m=R(
 const syncH=o=>{const c={...o};delete c.u;delete c.by;return JSON.stringify(c)};
 let syncBusy=false,syncAgain=false,syncT=0,syncApplying=false,syncErr='';
 window.__lgKick=k=>{if(syncApplying)return;const c=R('sync',{});if(!c.url)return;if(k!=='ledger'&&!SYNC_DOCS.includes(k))return;clearTimeout(syncT);syncT=setTimeout(()=>syncNow(),1200)};
-async function syncNow(manual){const c=R('sync',{});if(!c.url||!c.key)return false;if(syncBusy){syncAgain=true;return false}syncBusy=true;
+async function syncNow(manual){if(window.__PANE)return false;const c=R('sync',{});if(!c.url||!c.key)return false;if(syncBusy){syncAgain=true;return false}syncBusy=true;
  try{meMark();const base=R('syncBase',{rows:{},docs:{}}),first=!c.done,now=Date.now();
   let L=ledger(),fix=0;L.forEach(x=>{if(!x.id){x.id=uid();fix=1}});if(fix)localStorage.setItem(P+'ledger',JSON.stringify(L));
   const ids=new Set(L.map(x=>x.id)),rows=[],sent={},sentD={};
@@ -1858,23 +1859,29 @@ VIEWS.share=()=>{const c=R('sync',{}),on=!!c.url,t=c.last?new Date(c.last):null;
  ${on?`<div class="shrow"><span>서버 주소</span><b>${esc(host(c.url))}</b><button class="btn sm pale" data-shbox="url">보기·바꾸기</button></div>
  <div class="shrow"><span>비밀번호</span><b>●●●●●●</b><button class="btn sm pale" data-shbox="key">보기·바꾸기</button></div>
  <div class="shrow"><span>내 이름</span><b>${esc(c.who||'없음')}</b><button class="btn sm pale" data-shbox="who">바꾸기</button></div>
- <div class="acts"><button class="btn pale" data-off>연결 끊기</button><button class="btn" data-now>지금 맞추기</button></div>`
+ <div class="acts"><button class="btn pale" data-off>연결 끊기</button><button class="btn" data-now>지금 맞추기</button></div>
+ <button class="btn pale" style="width:100%;margin-top:8px" data-shcode>다른 기기(패드·폰) 연결 코드 복사</button><div class="t" style="margin-top:4px">복사한 코드를 카톡 ‘나와의 채팅’ 등으로 보내고, 다른 기기의 함께 쓰기 › 서버 연결하기 › 연결 코드 붙여넣기를 누르면 돼요.</div>`
  :`<button class="btn" style="width:100%;margin-top:4px" data-shbox="new">서버 연결하기</button>`}</div>
  ${on?`<div class="card mb10"><div class="wh">함께 쓰는 사람 <small class="t">${ml.length}명</small></div>${ml.length?ml.map(([n,o])=>`<div class="shmem"><em class="byt" style="${byCol(n)}">${esc(n)}</em><span>${n===c.who?'이 폰 · ':''}${o.d?'마지막 접속 '+md(o.d):'앱 업데이트 전'}${o.c?` · 기록 ${o.c}건`:''}</span>${n!==c.who?`<button class="btn xs pale" data-mdel="${esc(n)}">빼기</button>`:''}</div>`).join(''):'<div class="empty">아직 없어요</div>'}<div class="t" style="margin-top:6px">각 폰에서 정한 ‘내 이름’이 보여요. 이름을 바꾸면 예전 이름은 ‘빼기’로 정리하세요.</div></div>`:''}
  ${on?'':`<div class="card mb10 shnew"><div class="wh">서버 처음 만드는 사람</div><div class="t">가족 중 한 사람만 처음 한 번 만들면 돼요(Cloudflare 무료). 서버 코드를 복사해서 Cloudflare Worker 코드 편집 화면에 붙여 넣으세요.</div><div class="shnb"><button class="btn pale" data-shhelp>모르겠어요 · 만드는 법 보기</button><button class="btn pale" data-wcopy>서버 코드 복사</button></div></div>`}
  <div class="t shnote">· 이 폰에 있던 기록은 서버 기록과 합쳐져요(지워지지 않아요).<br>· 연결 끊기를 해도 이 폰의 기록은 그대로 남아요.${on?'<br>· 서버를 새로 만들 땐 <button class="shlink" data-wcopy>서버 코드 복사</button>':''}</div></div>`};
 
 /* 함께 쓰기: 주소·비밀번호·이름은 창에서만 바꿔요 (실수로 지우지 않게) */
+/* 다른 기기(폰·패드) 연결 코드: 주소+비밀번호를 한 줄로 */
+const shCode=c=>'가계부연결:'+btoa(unescape(encodeURIComponent(JSON.stringify({u:c.url,k:c.key})))),shParse=t=>{const m=String(t||'').match(/가계부연결:([A-Za-z0-9+/=]+)/);if(!m)return null;try{const o=JSON.parse(decodeURIComponent(escape(atob(m[1]))));return o&&o.u&&o.k?o:null}catch(e){return null}};
 function shBox(mode){const c=R('sync',{}),w=document.createElement('div');w.className='sheet center askb shb';document.body.append(w);
  const T={new:'서버 연결하기',url:'서버 주소',key:'비밀번호',who:'내 이름'}[mode];
  const fU=`<span class="lbl">서버 주소</span><input class="field" id="sbU" value="${esc(c.url||'')}" placeholder="https://ledger.○○○.workers.dev" autocapitalize="off" autocorrect="off" spellcheck="false">`;
  const fK=`<span class="lbl">비밀번호</span><div class="sbk"><input class="field" id="sbK" type="password" value="${esc(c.key||'')}" placeholder="서버에 정한 비밀번호" autocapitalize="off" autocorrect="off" spellcheck="false"><button type="button" class="btn sm pale" data-eye>보기</button></div>`;
  const fW=`<span class="lbl">내 이름 <small class="t">기록 옆에 누가 적었는지 보여요</small></span><input class="field" id="sbW" maxlength="6" value="${esc(c.who||'')}" placeholder="예: 엄마">`;
- w.innerHTML=`<div class="box"><h3>${T}</h3>${mode==='new'?fU+fK+fW:mode==='url'?fU:mode==='key'?fK:fW}
+ w.innerHTML=`<div class="box"><h3>${T}</h3>${mode==='new'?`<button type="button" class="btn pale" data-cpaste style="width:100%;margin-bottom:8px">다른 기기에서 복사한 연결 코드 붙여넣기</button>`:''}${mode==='new'?fU+fK+fW:mode==='url'?fU:mode==='key'?fK:fW}
   ${mode==='url'||mode==='key'?`<div class="abh">바꾸면 이 폰만 바뀌어요. ${mode==='key'?'서버(Cloudflare)의 KEY와 똑같아야 연결돼요.':'같이 쓰는 폰과 같은 주소여야 해요.'}</div><button type="button" class="btn sm pale sbcp" data-cp>복사</button>`:''}
   <div class="acts"><button class="btn pale" data-x>닫기</button><button class="btn" data-ok>${mode==='new'?'연결하기':'저장'}</button></div></div>`;
  const q=id=>w.querySelector('#'+id);
+ const fill=o=>{if(!o)return false;if(q('sbU'))q('sbU').value=o.u;if(q('sbK'))q('sbK').value=o.k;toast('연결 코드를 넣었어요. 내 이름만 적고 연결하기를 눌러요');return true};
+ if(q('sbU'))q('sbU').addEventListener('input',()=>{const o=shParse(q('sbU').value);if(o)fill(o)});
  w.onclick=async e=>{const t=e.target;if(t===w||t.closest('[data-x]'))return w.remove();
+  if(t.closest('[data-cpaste]')){let x='';try{x=await navigator.clipboard.readText()}catch(er){}if(!fill(shParse(x))){toast('복사한 연결 코드가 없어요. 서버 주소 칸에 길게 눌러 붙여 넣어도 돼요')}return}
   if(t.closest('[data-eye]')){const k=q('sbK');k.type=k.type==='password'?'text':'password';t.closest('[data-eye]').textContent=k.type==='password'?'보기':'가리기';return}
   if(t.closest('[data-cp]')){const v=(q('sbU')||q('sbK')).value;try{await navigator.clipboard.writeText(v);toast('복사했어요')}catch(x){toast('복사하지 못했어요')}return}
   if(!t.closest('[data-ok]'))return;
@@ -1928,6 +1935,7 @@ function shHelp(start){const N=SHG.length;let i=start||0;const w=document.create
 document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('[data-shhelp]')){e.stopPropagation();shHelp(0)}},true);
 BIND.share=()=>{bindBack();$('#view').onclick=async e=>{const t=e.target;
  {const b=t.closest('[data-shbox]');if(b)return shBox(b.dataset.shbox)}
+ if(t.closest('[data-shcode]')){const code=shCode(R('sync',{}));try{await navigator.clipboard.writeText(code);toast('연결 코드를 복사했어요')}catch(er){const w=document.createElement('div');w.className='sheet center askb';w.innerHTML=`<div class="box"><h3>연결 코드</h3><div class="t">아래 글자를 길게 눌러 전부 복사해 주세요.</div><textarea class="field" readonly style="height:110px;margin-top:8px">${code}</textarea><div class="acts"><button class="btn" data-x>닫기</button></div></div>`;document.body.append(w);w.onclick=e=>{if(e.target===w||e.target.closest('[data-x]'))w.remove()};const ta=w.querySelector('textarea');ta.focus();ta.select()}return}
  {const b=t.closest('[data-mdel]');if(b){const n=b.dataset.mdel;if(!(await askOk(`‘${n}’을(를) 명단에서 뺄까요?\n그 사람이 적은 기록은 그대로 남아요.`)))return;const m=R('members',{})||{};delete m[n];W('members',m);pushSync&&pushSync();render();return}}
  if(t.closest('[data-wcopy]')){const code=WORKER_CODE;try{await navigator.clipboard.writeText(code);toast('서버 코드를 복사했어요')}catch(x){const ta=document.createElement('textarea');ta.value=code;document.body.append(ta);ta.select();try{document.execCommand('copy');toast('서버 코드를 복사했어요')}catch(y){toast('복사하지 못했어요')}ta.remove()}return}
  if(t.closest('[data-now]')){await syncNow(true);return render()}
@@ -2426,14 +2434,18 @@ const CAT_VER='2026-12a';
 /* ===== 업데이트 소식: 새 버전을 처음 열 때 한 번 보여 줌 (새로 설치한 사람은 안 보여 줌) =====
    다음 업데이트 때는 ver를 바꾸고 add/fix만 고쳐 쓰면 돼요 */
 /* 업데이트 소식: 새 기능은 groups에 분류별로 짧게 (한 줄 = 한 가지). 같은 분류는 합치고, 지난 건 NEWS_HIST로 옮겨요. */
-const NEWS={ver:'2026-12-21a',d:'2026-12-21',
+const NEWS={ver:'2026-12-25a',d:'2026-12-25',
  groups:[
-  ['상세내역',['바우처 칸을 맨 끝으로','위 칸 금액 글씨는 작게, 대신 진하게 해서 잘 보여요']]
+  ['패드 두 페이지 보기',['패드에서는 왼쪽에 홈, 오른쪽에 내역·통계·메뉴가 함께 보여요','아래 탭이나 메뉴를 누르면 오른쪽 페이지가 바뀌고, 한쪽에서 고치면 다른 쪽도 바로 바뀌어요']],
+  ['폰·패드 같이 쓰기',['함께 쓰기에 ‘다른 기기 연결 코드 복사’ 버튼이 생겼어요','다른 기기에서 서버 연결하기 › 연결 코드 붙여넣기만 누르면 주소·비밀번호가 채워져요']]
  ],
  add:[],
  fix:[]};
 
 const NEWS_HIST=[
+ {d:'12월 21일',t:'상세내역 바우처 칸',f:[],g:[
+  ['상세내역',['바우처 칸을 맨 끝으로','위 칸 금액 글씨는 작게, 대신 진하게 해서 잘 보여요']]
+ ]},
  {d:'12월 20일',t:'바우처 구분·고정 내역 불러오기',f:[],g:[
   ['고정 내역 불러오기',['직접 적어 둔 같은 내역(이름이 같거나 금액이 같고 날짜가 5일 안)은 빼고, 고정 내역으로 이어 줘요']],
   ['바우처',['상세내역 위에 바우처 칸을 따로 (지출 칸은 바우처 빼고) · 누르면 바우처만 모아 보기','내역 줄도 ‘바우처’ 칩과 회색 금액으로 구분 · 날짜·묶음 합계도 따로']]
@@ -2473,7 +2485,7 @@ const nwOld=()=>NEWS.d&&NEWS.d<today(),nwHist=()=>`<button type="button" class="
 const nwBody=()=>(nwOld()?'<div class="t" style="text-align:center;margin:6px 0 10px">오늘 새로 바뀐 건 없어요</div>':nwGroups(NEWS.groups)+nwFix(NEWS.fix))+nwHist();
 const nwClick=e=>{const hb=e.target.closest('[data-nwh]');if(hb){const l=hb.nextElementSibling;l.hidden=!l.hidden;hb.classList.toggle('on',!l.hidden);return true}
  const hi=e.target.closest('[data-nwi]');if(hi){const c=hi.nextElementSibling;c.hidden=!c.hidden;hi.classList.toggle('on',!c.hidden);return true}return false};
-function newsSheet(after){const w=document.createElement('div');w.className='sheet center askb news';document.body.append(w);
+function newsSheet(after){if(window.__PANE&&performance.now()<5000){return after&&after()}const w=document.createElement('div');w.className='sheet center askb news';document.body.append(w);
  const li=a=>a.map(x=>`<li>${esc(x)}</li>`).join('');
  w.innerHTML=`<div class="box"><div class="nw-badge">✨ 업데이트</div><h3>이런 게 달라졌어요</h3>
   <div class="nw-body">${nwBody()}</div>
@@ -2637,4 +2649,32 @@ html,body{overflow-x:hidden;max-width:100%}
  document.addEventListener('click',e=>{const i=e.target&&e.target.closest&&e.target.closest('input[type=color]');if(!i||i.closest('.cpk'))return;e.preventDefault();e.stopPropagation();open(i)},true);
 })();
 </script>
+
+<script>
+/* ===== 패드: 두 페이지 보기 (왼쪽 홈 · 오른쪽 내역/통계/메뉴) ===== */
+(()=>{
+ if(window.__PANE){document.documentElement.classList.add('pane','boot');setTimeout(()=>{document.querySelectorAll('.gd,.wupd').forEach(x=>x.remove());document.documentElement.classList.remove('boot')},5000);
+  addEventListener('message',e=>{const d=e.data;if(d&&d.lgGo){try{S.hist=[];go(d.lgGo,d.opt||{},true)}catch(x){}}});
+  const st=()=>{try{if(S.view==='home'){S.view='list';render()}}catch(x){}};setTimeout(st,0);setTimeout(st,600);
+ }
+ if(window.__PAD){document.documentElement.classList.add('pad2');
+  const f=document.createElement('iframe');f.id='padR';f.src=location.pathname+'?pane=1';f.title='오른쪽 페이지';document.body.append(f);
+  try{if(S.view!=='home'){S.view='home';render()}}catch(x){}
+ }
+ /* 두 창 중 한쪽에서 고치면 다른 쪽도 바로 새로 그림 */
+ if(window.__PAD||window.__PANE){let t=0;addEventListener('storage',e=>{if(!e.key||!e.key.startsWith('lg_'))return;clearTimeout(t);t=setTimeout(()=>{try{if(document.querySelector('.sheet,.gd'))return;if(S.view==='entry')return;const v=document.getElementById('view'),y=v?v.scrollTop:0;render();if(v)v.scrollTop=y}catch(x){}},250)})}
+ /* 패드 화면 크기가 바뀌면(가로↔세로) 다시 맞춤 */
+ if(!window.__PANE){const want=()=>innerWidth>=1000&&innerHeight>=600;addEventListener('resize',()=>{if(want()!==!!window.__PAD)location.reload()})}
+})();
+</script>
+<style>
+html.pad2 body{max-width:none!important;margin:0!important;width:50vw!important}
+html.pad2 .tab{width:100%}
+#padR{position:fixed;top:0;right:0;width:50vw;height:100dvh;border:0;border-left:1px solid #eadff3;background:transparent;z-index:40;transition:box-shadow .3s}
+#padR.flash{box-shadow:inset 0 0 0 3px #d9c8f2}
+html.pane body{max-width:none!important}
+html.pane .tab{display:none!important}
+html.pane.boot .gd,html.pane .wupd{display:none!important}
+html.pane #view{padding-bottom:calc(24px + env(safe-area-inset-bottom))!important}
+</style>
 </body></html>
