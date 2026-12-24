@@ -619,7 +619,7 @@ const TABI={home:'<path d="M4 11 12 4l8 7v8.5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1Z" fi
 const fkOk=x=>S.fk==='vou'?(x.kind==='out'&&x.pay==='voucher'):S.fk==='out'?(x.kind==='out'&&x.pay!=='voucher'):x.kind===S.fk;
 const fdOk=d=>{const f=S.fd||'';if(!f)return true;if(f.includes('~')){const [a,b]=f.split('~');return d>=a&&d<=b}return d===f};
 const S={view:'home',month:curP(),hist:[],statMode:'month',fk:'',fd:'',menuSec:0,edit:false};
-function go(v,opt,nopush){if(window.__PAD&&v!=='home'&&v!=='entry'){const f=document.getElementById('padR');if(f&&f.contentWindow){f.contentWindow.postMessage({lgGo:v,opt:opt?JSON.parse(JSON.stringify(opt)):null},'*');f.classList.add('flash');setTimeout(()=>f.classList.remove('flash'),350)}return}if(window.__PANE&&v==='home')v='list';const from=S.view,vw=$('#view');if(v==='entry'&&from!=='entry')S._scr={v:from,y:vw.scrollTop,w:window.scrollY};if(!nopush&&v!==S.view){S.hist.push(S.view==='entry'?(S.prevView||'home'):S.view);history.pushState({lg:1},'')}Object.assign(S,{view:v},opt||{});render();const back=from==='entry'&&S._scr&&S._scr.v===v;vw.scrollTop=back?S._scr.y:0;if(back){const w=S._scr.w;requestAnimationFrame(()=>{vw.scrollTop=S._scr.y;window.scrollTo(0,w)})}}
+function go(v,opt,nopush){const MAIN=['home','list','stat','menu'];if(window.__PANE&&MAIN.includes(v)){try{parent.postMessage({lgLeft:v,opt:opt?JSON.parse(JSON.stringify(opt)):null},'*')}catch(x){}if(S.view==='padEmpty')return;v='padEmpty';opt=null}if(window.__PAD&&!MAIN.includes(v)&&v!=='entry'){const f=document.getElementById('padR');if(f&&f.contentWindow){f.contentWindow.postMessage({lgGo:v,opt:opt?JSON.parse(JSON.stringify(opt)):null},'*');f.classList.add('flash');setTimeout(()=>f.classList.remove('flash'),350)}return}const from=S.view,vw=$('#view');if(v==='entry'&&from!=='entry')S._scr={v:from,y:vw.scrollTop,w:window.scrollY};if(!nopush&&v!==S.view){S.hist.push(S.view==='entry'?(S.prevView||'home'):S.view);history.pushState({lg:1},'')}Object.assign(S,{view:v},opt||{});render();const back=from==='entry'&&S._scr&&S._scr.v===v;vw.scrollTop=back?S._scr.y:0;if(back){const w=S._scr.w;requestAnimationFrame(()=>{vw.scrollTop=S._scr.y;window.scrollTo(0,w)})}}
 /* 뒤로가기: 어느 화면에서 왔든 바로 전 화면으로 (폰의 뒤로 버튼도 같음) */
 function goBack(){history.back()}
 addEventListener('popstate',()=>{const sh=document.querySelector('.sheet');if(sh){sh.remove();history.pushState({lg:1},'');return}if(S.view==='entry'&&window.__entryGuard&&window.__entryGuard()){history.pushState({lg:1},'');const bk=document.querySelector('.entrypage [data-x]');if(bk)bk.click();return}window.__entryGuard=null;go(S.hist.pop()||'home',null,true)});
@@ -2436,7 +2436,7 @@ const CAT_VER='2026-12a';
 /* 업데이트 소식: 새 기능은 groups에 분류별로 짧게 (한 줄 = 한 가지). 같은 분류는 합치고, 지난 건 NEWS_HIST로 옮겨요. */
 const NEWS={ver:'2026-12-25a',d:'2026-12-25',
  groups:[
-  ['패드 두 페이지 보기',['패드에서는 왼쪽에 홈, 오른쪽에 내역·통계·메뉴가 함께 보여요','아래 탭이나 메뉴를 누르면 오른쪽 페이지가 바뀌고, 한쪽에서 고치면 다른 쪽도 바로 바뀌어요']],
+  ['패드 두 페이지 보기',['패드에서는 홈·내역·통계·메뉴는 항상 왼쪽, 거기서 연 화면(리포트·설정·상세 등)은 오른쪽에 열려요','한쪽에서 고치면 다른 쪽도 바로 바뀌어요']],
   ['폰·패드 같이 쓰기',['함께 쓰기에 ‘다른 기기 연결 코드 복사’ 버튼이 생겼어요','다른 기기에서 서버 연결하기 › 연결 코드 붙여넣기만 누르면 주소·비밀번호가 채워져요']]
  ],
  add:[],
@@ -2655,11 +2655,13 @@ html,body{overflow-x:hidden;max-width:100%}
 (()=>{
  if(window.__PANE){document.documentElement.classList.add('pane','boot');setTimeout(()=>{document.querySelectorAll('.gd,.wupd').forEach(x=>x.remove());document.documentElement.classList.remove('boot')},5000);
   addEventListener('message',e=>{const d=e.data;if(d&&d.lgGo){try{S.hist=[];go(d.lgGo,d.opt||{},true)}catch(x){}}});
-  const st=()=>{try{if(S.view==='home'){S.view='list';render()}}catch(x){}};setTimeout(st,0);setTimeout(st,600);
+  VIEWS.padEmpty=()=>`<div class="page" style="display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:80vh;text-align:center;color:#a596b8;gap:10px"><svg viewBox="0 0 48 48" width="56" height="56"><rect x="8" y="6" width="32" height="36" rx="6" fill="#f3ecfb" stroke="#d9c8f2" stroke-width="2"/><path d="M15 17h18M15 24h18M15 31h11" stroke="#c9b6f2" stroke-width="2.4" stroke-linecap="round"/></svg><b style="color:#8a76ad">오른쪽 페이지</b><span>왼쪽에서 메뉴·리포트·상세 화면을 고르면<br>여기에서 열려요</span></div>`;
+  const st=()=>{try{if(['home','list','stat','menu'].includes(S.view)){S.view='padEmpty';S.hist=[];render()}}catch(x){}};setTimeout(st,0);setTimeout(st,600);
  }
  if(window.__PAD){document.documentElement.classList.add('pad2');
   const f=document.createElement('iframe');f.id='padR';f.src=location.pathname+'?pane=1';f.title='오른쪽 페이지';document.body.append(f);
-  try{if(S.view!=='home'){S.view='home';render()}}catch(x){}
+  try{if(!['home','list','stat','menu'].includes(S.view)){S.view='home';render()}}catch(x){}
+  addEventListener('message',e=>{const d=e.data;if(d&&d.lgLeft){try{go(d.lgLeft,d.opt||{})}catch(x){}}});
  }
  /* 두 창 중 한쪽에서 고치면 다른 쪽도 바로 새로 그림 */
  if(window.__PAD||window.__PANE){let t=0;addEventListener('storage',e=>{if(!e.key||!e.key.startsWith('lg_'))return;clearTimeout(t);t=setTimeout(()=>{try{if(document.querySelector('.sheet,.gd'))return;if(S.view==='entry')return;const v=document.getElementById('view'),y=v?v.scrollTop:0;render();if(v)v.scrollTop=y}catch(x){}},250)})}
