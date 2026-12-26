@@ -784,10 +784,12 @@ const bars4=(t,title)=>{const B=[['수입',t.in,'#f9f6fe','#b196ee'],['지출',t
  return `<svg viewBox="0 0 ${W2} ${H}" role="img" aria-label="${title}"><defs>${B.map((b,i)=>`<linearGradient id="g${i}${title.length}" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="${b[2]}"/><stop offset="1" stop-color="${b[3]}"/></linearGradient>`).join('')}</defs>${B.map(([n,v],i)=>{const h=Math.max(v?3:0,(H-T-BT)*v/mx),x=gap+(bw+gap)*i;return `<rect x="${x}" y="${H-BT-h}" width="${bw}" height="${h}" rx="7" fill="url(#g${i}${title.length})"/><text x="${x+bw/2}" y="${H-BT-h-5}" text-anchor="middle" font-size="8.5" fill="#8a76ad">${v?man(v):''}</text><text x="${x+bw/2}" y="${H-5}" text-anchor="middle" font-size="9.5" fill="#8d849d">${n}</text>`}).join('')}</svg>`};
 
 /* 한 달 달력 + 주별 지출 (홈·통계 같이 씀) */
-function monthCal(ym){const t=today(),rows=monthRows(ym),ds=pDays(ym),dm={};rows.filter(x=>x.kind==='out').forEach(x=>{dm[x.date]=(dm[x.date]||0)+num(x.amount)});
+/* 달력 칸 아래 작은 금액: 만 단위로 짧게 */
+const calAmt=n=>n>=1000000?Math.round(n/10000)+'만':n>=10000?(Math.round(n/1000)/10)+'만':n>=1000?Math.round(n/1000)+'천':String(n);
+function monthCal(ym){const t=today(),rows=monthRows(ym),ds=pDays(ym),dm={},im={};rows.filter(x=>x.kind==='out').forEach(x=>{dm[x.date]=(dm[x.date]||0)+num(x.amount)});rows.filter(x=>x.kind==='in'&&!x.carry).forEach(x=>{im[x.date]=(im[x.date]||0)+num(x.amount)});
  const wk=weeksP(ym),wO=wk.map(([a,b])=>Object.entries(dm).filter(([k])=>k>=a&&k<=b).reduce((s2,[,v])=>s2+v,0)),wmx=Math.max(1,...wO),passed=ds.filter(x=>x<=t).length,spentN=Object.keys(dm).filter(k=>k<=t).length;
  let cal=`<div class="hd">쓴 날 ${spentN}일 · 안 쓴 날 ${passed-spentN}일</div><div class="hd2">주별 지출</div>`+[...WD].map((w,i)=>`<b class="w${i===0?' su':i===6?' sa':''}">${w}</b>`).join('')+'<i></i>'+'<i></i>'.repeat(new Date(ds[0]+'T12:00').getDay());
- ds.forEach(x=>{const dow=new Date(x+'T12:00').getDay(),dn=+x.slice(8);cal+=`<span class="d${dm[x]?' sp':''}${x===t?' td':''}" data-day="${x}">${dn===1&&sday()>1?`<small>${+x.slice(5,7)}/</small>`:''}${dn}</span>`;const wi=wk.findIndex(w=>w[1]===x);if(wi>=0)cal+='<i></i>'.repeat(6-dow)+`<span class="wb" data-wkr="${wk[wi][0]}~${wk[wi][1]}"><span class="wt"><i style="width:${wO[wi]?Math.max(4,wO[wi]/wmx*100):0}%"></i></span><small>${wO[wi]?won(wO[wi]):'-'}</small></span>`});
+ ds.forEach(x=>{const dow=new Date(x+'T12:00').getDay(),dn=+x.slice(8);cal+=`<span class="d${dm[x]||im[x]?' sp':''}${x===t?' td':''}" data-day="${x}"><span class="dn">${dn===1&&sday()>1?`<small>${+x.slice(5,7)}/</small>`:''}${dn}</span>${dm[x]?`<em class="ao">-${calAmt(dm[x])}</em>`:''}${im[x]?`<em class="ai">+${calAmt(im[x])}</em>`:''}</span>`;const wi=wk.findIndex(w=>w[1]===x);if(wi>=0)cal+='<i></i>'.repeat(6-dow)+`<span class="wb" data-wkr="${wk[wi][0]}~${wk[wi][1]}"><span class="wt"><i style="width:${wO[wi]?Math.max(4,wO[wi]/wmx*100):0}%"></i></span><small>${wO[wi]?won(wO[wi]):'-'}</small></span>`});
  return `<div class="mcal">${cal}</div>`}
 /* ========== 홈 ========== */
 const VIEWS={},BIND={};
@@ -798,10 +800,10 @@ const FOOT=`<div class="foot"><div class="foot-legal"><p>이 앱을 상업적으
 VIEWS.home=(prev)=>{const t=today(),d=new Date(),ym=curP(),rows=monthRows(ym),T=totals(rows),bal=T.in-T.out-T.sav;const set=R('set',{});
  const dd=(R('ddays',[])).map(x=>{const n=Math.round((new Date(x.date+'T12:00')-new Date(t+'T12:00'))/864e5);return `<span>${esc(x.name)}<b>${n===0?'D-DAY':n>0?'D-'+n:'D+'+(-n)}</b></span>`}).join('');
  /* 달력 (한 달 시작일 기준) */
- const m=+ym.slice(5),ds=pDays(ym),dm={};rows.filter(x=>x.kind==='out').forEach(x=>{dm[x.date]=(dm[x.date]||0)+num(x.amount)});
+ const m=+ym.slice(5),ds=pDays(ym),dm={},im={};rows.filter(x=>x.kind==='out').forEach(x=>{dm[x.date]=(dm[x.date]||0)+num(x.amount)});rows.filter(x=>x.kind==='in'&&!x.carry).forEach(x=>{im[x.date]=(im[x.date]||0)+num(x.amount)});
  const wk=weeksP(ym),wO=wk.map(([a,b])=>Object.entries(dm).filter(([k])=>k>=a&&k<=b).reduce((s2,[,v])=>s2+v,0)),wmx=Math.max(1,...wO),passed=ds.filter(x=>x<=t).length,spentN=Object.keys(dm).filter(k=>k<=t).length;
  let cal=`<div class="hd">쓴 날 ${spentN}일 · 안 쓴 날 ${passed-spentN}일</div><div class="hd2">주별 지출</div>`+[...WD].map((w,i)=>`<b class="w${i===0?' su':i===6?' sa':''}">${w}</b>`).join('')+'<i></i>'+'<i></i>'.repeat(new Date(ds[0]+'T12:00').getDay());
- ds.forEach(x=>{const dow=new Date(x+'T12:00').getDay(),dn=+x.slice(8);cal+=`<span class="d${dm[x]?' sp':''}${x===t?' td':''}" data-day="${x}">${dn===1&&sday()>1?`<small>${+x.slice(5,7)}/</small>`:''}${dn}</span>`;const wi=wk.findIndex(w=>w[1]===x);if(wi>=0)cal+='<i></i>'.repeat(6-dow)+`<span class="wb" data-wkr="${wk[wi][0]}~${wk[wi][1]}"><span class="wt"><i style="width:${wO[wi]?Math.max(4,wO[wi]/wmx*100):0}%"></i></span><small>${wO[wi]?won(wO[wi]):'-'}</small></span>`});
+ ds.forEach(x=>{const dow=new Date(x+'T12:00').getDay(),dn=+x.slice(8);cal+=`<span class="d${dm[x]||im[x]?' sp':''}${x===t?' td':''}" data-day="${x}"><span class="dn">${dn===1&&sday()>1?`<small>${+x.slice(5,7)}/</small>`:''}${dn}</span>${dm[x]?`<em class="ao">-${calAmt(dm[x])}</em>`:''}${im[x]?`<em class="ai">+${calAmt(im[x])}</em>`:''}</span>`;const wi=wk.findIndex(w=>w[1]===x);if(wi>=0)cal+='<i></i>'.repeat(6-dow)+`<span class="wb" data-wkr="${wk[wi][0]}~${wk[wi][1]}"><span class="wt"><i style="width:${wO[wi]?Math.max(4,wO[wi]/wmx*100):0}%"></i></span><small>${wO[wi]?won(wO[wi]):'-'}</small></span>`});
  /* 지난달 */
  const lym=ymAdd(ym,-1),LT=totals(monthRows(lym)),lmx=Math.max(1,LT.in,LT.out,LT.sav,LT.vou);
  const lbar=(n,v,g,c)=>`<div class="r"><span>${n}</span><span class="tr"><i style="width:${v?Math.max(3,v/lmx*100):0}%;background:${g}"></i></span><b class="${c}">${man(v)}</b></div>`;
@@ -2460,8 +2462,9 @@ const CAT_VER='2026-12a';
 /* ===== 업데이트 소식: 새 버전을 처음 열 때 한 번 보여 줌 (새로 설치한 사람은 안 보여 줌) =====
    다음 업데이트 때는 ver를 바꾸고 add/fix만 고쳐 쓰면 돼요 */
 /* 업데이트 소식: 새 기능은 groups에 분류별로 짧게 (한 줄 = 한 가지). 같은 분류는 합치고, 지난 건 NEWS_HIST로 옮겨요. */
-const NEWS={ver:'2026-12-27c',d:'2026-12-27',
+const NEWS={ver:'2026-12-27d',d:'2026-12-27',
  groups:[
+  ['한눈에 달력',['날짜 아래에 그날 쓴 돈(분홍)·번 돈(보라)을 만 단위로 작게 보여 줘요','번 돈만 있는 날도 같은 색 칸으로 표시','위쪽 수입·지출·저축·남은 돈 칸은 조금 작게']],
   ['정산 · 빌린 돈',['‘새 정산’ 버튼을 ‘추가’로 바꿨어요','추가에서 1/N 정산·빌려준 돈·빌린 돈을 골라 적어요','빌려준 돈은 받을 돈, 빌린 돈은 줄 돈에 같이 더해져요','받았어요/갚았어요를 누르면 완료로 옮겨져요']],
   ['패드 홈',['한 달 달력은 폭을 줄이고 주별 지출 막대를 더 넓게 보여 줘요']],
  ],
@@ -2712,5 +2715,12 @@ html.pane #view{padding-bottom:calc(24px + env(safe-area-inset-bottom))!importan
 
 /* 패드: 달력 폭은 줄이고(높이는 그대로) 주별 지출 칸을 넓게 */
 @media(min-width:1000px){.mcal{grid-template-columns:repeat(7,minmax(0,1fr)) minmax(150px,4.2fr)!important;column-gap:4px}.mcal .wb{padding-left:14px;gap:3px}.mcal .wt{height:10px}.mcal .wb small{font-size:11.5px}.mcal .hd2{padding-left:14px}}
+
+/* 달력 칸 아래 작은 금액 (칸을 넘지 않게) */
+.mcal .d{flex-direction:column;height:auto;min-height:34px;padding:3px 1px;gap:0;line-height:1.1;overflow:hidden}
+.mcal .d em{display:block;max-width:100%;font-style:normal;font-size:9px;letter-spacing:-.3px;white-space:nowrap;overflow:hidden;text-overflow:clip}
+.mcal .d .ao{color:#c2537f}.mcal .d .ai{color:#7b62c9}
+.sum4 div{padding:5px 2px}.sum4 b{font-size:12.5px}.sum4 small{font-size:10px}
+@media(min-width:1000px){.mcal .d{min-height:42px}.mcal .d em{font-size:10px}}
 </style>
 </body></html>
