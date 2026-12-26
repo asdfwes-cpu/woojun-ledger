@@ -2436,6 +2436,7 @@ const CAT_VER='2026-12a';
 /* 업데이트 소식: 새 기능은 groups에 분류별로 짧게 (한 줄 = 한 가지). 같은 분류는 합치고, 지난 건 NEWS_HIST로 옮겨요. */
 const NEWS={ver:'2026-12-27a',d:'2026-12-27',
  groups:[
+  ['패드 홈',['한 달 달력은 폭을 줄이고 주별 지출 막대를 더 넓게 보여 줘요']],
   ['패드 두 페이지 보기',['패드에서는 홈·내역·통계·메뉴는 항상 왼쪽, 거기서 연 화면(리포트·설정·상세 등)은 오른쪽에 열려요','한쪽에서 고치면 다른 쪽도 바로 바뀌어요']],
   ['폰·패드 같이 쓰기',['함께 쓰기에 ‘다른 기기 연결 코드 복사’ 버튼이 생겼어요','다른 기기에서 서버 연결하기 › 연결 코드 붙여넣기만 누르면 주소·비밀번호가 채워져요']]
  ],
@@ -2679,5 +2680,8 @@ html.pane .tab{display:none!important}
 html.pane.boot .gd,html.pane .wupd{display:none!important}
 html.pane #view{padding-bottom:calc(24px + env(safe-area-inset-bottom))!important}
 
+
+/* 패드: 달력 폭은 줄이고(높이는 그대로) 주별 지출 칸을 넓게 */
+@media(min-width:1000px){.mcal{grid-template-columns:repeat(7,minmax(0,1fr)) minmax(150px,4.2fr)!important;column-gap:4px}.mcal .wb{padding-left:14px;gap:3px}.mcal .wt{height:10px}.mcal .wb small{font-size:11.5px}.mcal .hd2{padding-left:14px}}
 </style>
 </body></html>
