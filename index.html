@@ -845,9 +845,9 @@ VIEWS.home=(prev)=>{const t=today(),d=new Date(),ym=curP(),rows=monthRows(ym),T=
   recent:`<div class="card full"><div class="wh">최근 내역<button class="more" data-go="list">더보기 ›</button></div>${sortD(ledger().filter(x=>x.date<=t)).slice(0,5).map(x=>itemRow(x,{date:1})).join('')||'<div class="empty">아직 기록이 없어요</div>'}</div>`};
  /* 반쪽 위젯이 한 줄에 혼자 남으면 한 줄 전체로 넓힘 */
  const loneFix=L=>{let col=0;return L.map((h,i)=>{const half=/^<div class="card half/.test(h);if(!half){col=0;return h}if(col===0){const nx=L[i+1];if(!nx||!/^<div class="card half/.test(nx))return h.replace('class="card half','class="card full lone');col=1;return h}col=0;return h})};
- const isH=h=>/^<div class="card half/.test(h||''),szd=w=>{const h=WG[w.k];return h&&w.sz==='full'&&isH(h)?h.replace('class="card half','class="card full lone'):h};
+ const isH=h=>/^<div class="card half/.test(h||''),szd=w=>{const h=WG[w.k];if(!h)return h;if(w.sz==='full'&&isH(h))return h.replace('class="card half','class="card full lone');if(w.sz==='half'&&!isH(h))return h.replace(/^<div class="card full/,'<div class="card half').replace(/^<div class="card(?! half)/,'<div class="card half');return h};
  let order;if(prev){/* 위젯 설정 미리보기: 켜진 것은 실제 모습, 꺼진 것은 얇은 줄 */const on=prev.filter(w=>w.on&&WG[w.k]),H=loneFix(on.map(szd));let j=0;
-  order=prev.filter(w=>WG[w.k]).map(w=>{const nm=esc((WLIST.find(x=>x[0]===w.k)||[])[1]||w.k);if(!w.on)return `<div class="card full wpoff" data-wk="${w.k}"><span>${nm}</span><button class="wpsw" data-wtog="${w.k}">보이기</button></div>`;return H[j++].replace('<div class="card','<div data-wk="'+w.k+'"'+(isH(szd(w))?' data-half="1"':'')+' class="card').replace(/>/,`>${isH(WG[w.k])?`<button class="wpx wpsz" data-wsz="${w.k}">${w.sz==='full'?'반 칸':'한 칸'}</button>`:''}<button class="wpx" data-wtog="${w.k}">숨기기</button>`)}).join('')}
+  order=prev.filter(w=>WG[w.k]).map(w=>{const nm=esc((WLIST.find(x=>x[0]===w.k)||[])[1]||w.k);if(!w.on)return `<div class="card full wpoff" data-wk="${w.k}"><span>${nm}</span><button class="wpsw" data-wtog="${w.k}">보이기</button></div>`;return H[j++].replace('<div class="card','<div data-wk="'+w.k+'"'+(isH(szd(w))?' data-half="1"':'')+' class="card').replace(/>/,`>${(b=>`<button class="wpx wpsz" data-wsz="${w.k}" data-base="${b}" data-to="${isH(szd(w))?'full':'half'}">${isH(szd(w))?'한 칸':'반 칸'}</button>`)(isH(WG[w.k])?'half':'full')}<button class="wpx" data-wtog="${w.k}">숨기기</button>`)}).join('')}
  else order=loneFix(widgetOrder().filter(w=>w.on).map(szd).filter(Boolean)).join('');
  return `<div class="page"><div class="top"><div class="app">${IC.won}${esc(set.title||'나의 가계부')}</div>${(q=>`<div class="quote"><span class="mq" style="animation-duration:${Math.max(9,q.length*.55)}s"><b>${esc(q)}</b></span></div>`)(set.quote||'오늘도 차곡차곡, 작은 돈이 모여 큰 돈')}<div class="date"><b>${d.getMonth()+1}월 ${d.getDate()}일</b><i></i><b>${WD[d.getDay()]}요일</b></div>${dd?`<div class="dd">${dd}</div>`:''}</div>
  <div class="wgrid">${order}</div>${FOOT}</div>`};
@@ -1257,7 +1257,7 @@ VIEWS.list=()=>{const ym=S.month,lv='all';let rows=monthRows(ym);if(S.fk)rows=ro
  ${fRows}${fSum}
  <div class="card${S.ledit?' editing':''}"><div class="fxlr"><button class="lsort" data-lsort>${S.lasc2?'오래된순 ↑':'최신순 ↓'}${S.lsm==='p'?' · 수단별':S.lsm==='c'?' · 분류별':''}${[FM,FSB,FP&&pName(FP),FIn&&'할부만',FW].filter(Boolean).map(v=>`<em class="lsf">${esc(v)}</em>`).join('')}</button>${fixedL().length?'<button class="phb sm fxl" data-fxload>고정 내역 불러오기</button>':''}</div>${lv!=='etc'&&!(fOn&&!F.length)?`<div class="fixsec"><div class="subh"><svg class="pin" viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="M8 8.6v5.8" stroke="#b9a7c9" stroke-width="1.4" stroke-linecap="round"/><circle cx="8" cy="5.4" r="3.9" fill="#ef7f8f"/><circle cx="6.7" cy="4.2" r="1.15" fill="#fff" opacity=".75"/></svg>고정 내역<small>${shRows([FI?'<span class="c-in">수입 '+won(FI)+'</span>':'',FO?'지출 '+won(FO):'',FV?'<span class="c-vouh">바우처 '+won(FV)+'</span>':'',FS?'<span class="c-sav">저축 '+won(FS)+'</span>':''])}</small></div>${F.length?lsGroups(F):'<div class="empty">이번 달 고정 내역이 없어요</div>'}</div>`:''}${lv==='all'&&!(fOn&&!F.length)?'<div class="secdiv"><i></i><span>✦</span><i></i></div>':''}${lv!=='fix'?`<div class="subh">그 외 내역<small>${shRows([O.filter(x=>x.kind==='out'&&x.pay!=='voucher').length?'지출 '+won(O.filter(x=>x.kind==='out'&&x.pay!=='voucher').reduce((a,x)=>a+num(x.amount),0)):'',O.filter(x=>x.kind==='out'&&x.pay==='voucher').length?'<span class="c-vouh">바우처 '+won(O.filter(x=>x.kind==='out'&&x.pay==='voucher').reduce((a,x)=>a+num(x.amount),0))+'</span>':'',O.filter(x=>x.kind==='in').length?'<span class="c-in">수입 '+won(O.filter(x=>x.kind==='in').reduce((a,x)=>a+num(x.amount),0))+'</span>':'',O.filter(x=>x.kind==='sav').length?'<span class="c-sav">저축 '+won(O.filter(x=>x.kind==='sav').reduce((a,x)=>a+num(x.amount),0))+'</span>':''])}</small></div>${O.length?lsGroups(O):'<div class="empty">기록이 없어요</div>'}`:''}</div>
  <div class="t" style="text-align:center;margin:10px 0${S.ledit?';padding-bottom:64px':''}">${S.ledit?'삭제를 눌러 여러 개 고른 뒤 아래에서 한 번에 지워요 · 수정은 그 자리에서':'줄을 누르면 수정할 수 있어요 · 오른쪽 위 편집으로 한 번에 삭제'}</div>
- ${S.ledit?`<div class="selbar"><span>${SEL.size?`<b>${SEL.size}건</b> 골랐어요`:'지울 기록을 골라요'}</span><button class="btn xs pale" data-selall>${rows.length&&rows.every(x=>SEL.has(x.id))?'선택 풀기':'이 달 전체'}</button><button class="btn xs pink" data-seldel${SEL.size?'':' disabled'}>선택 삭제</button></div>`:''}</div>`};
+ ${S.ledit?`<div class="selbar"><span>${SEL.size?`<b>${SEL.size}건</b> 골랐어요`:'지울 기록을 골라요'}</span><button class="btn xs pale" data-selall>${rows.length&&rows.every(x=>SEL.has(x.id))?'선택 풀기':'전체 선택'}</button><button class="btn xs pink" data-seldel${SEL.size?'':' disabled'}>선택 삭제</button></div>`:''}</div>`};
 /* 상세내역 제목 옆 합계: 항목이 중간에서 잘리지 않게 두 개씩 한 줄 */
 const shRows=a=>{a=a.filter(Boolean);const o=[];for(let i=0;i<a.length;i+=2)o.push(`<span class="shr">${a.slice(i,i+2).map(x=>`<span class="shi">${x}</span>`).join(' · ')}</span>`);return o.join('')};
 BIND.list=()=>{$('#view').onclick=e=>{const t=e.target;const mv=t.closest('[data-mv]');if(mv){S.month=ymAdd(S.month,+mv.dataset.mv);S.fd='';SEL.clear();return render()}
@@ -1991,7 +1991,7 @@ BIND.wset=()=>{$('#view').querySelector('[data-back]').addEventListener('click',
  const redraw=()=>{inn.innerHTML=VIEWS.home(S.wDraft);fit();changed()};
  $('#view').onclick=e=>{const t=e.target;let b;
   if(b=t.closest('[data-wz]')){const i=WPZ.indexOf(wpZoom()),n=WPZ[Math.max(0,Math.min(WPZ.length-1,i+ +b.dataset.wz))];localStorage.setItem(P+'wpZoom',n);zoom();return}
-  if(b=t.closest('[data-wsz]')){const w=S.wDraft.find(x=>x.k===b.dataset.wsz);if(w){if(w.sz==='full')delete w.sz;else w.sz='full';redraw()}return}
+  if(b=t.closest('[data-wsz]')){const w=S.wDraft.find(x=>x.k===b.dataset.wsz);if(w){const to=b.dataset.to;if(to===b.dataset.base)delete w.sz;else w.sz=to;redraw()}return}
   if(b=t.closest('[data-wtog]')){const w=S.wDraft.find(x=>x.k===b.dataset.wtog);if(w){w.on=!w.on;redraw()}return}
   if(t.closest('[data-reset]')){S.wDraft=WLIST.map(([k])=>({k,on:true}));redraw();toast('처음 순서로 놓았어요 · 저장을 눌러야 바뀌어요');return}
   if(t.closest('[data-wcan]')){S.wDraft=widgetOrder().map(w=>({...w}));redraw();toast('저장된 모습으로 되돌렸어요');return}
@@ -2462,8 +2462,10 @@ const CAT_VER='2026-12a';
 /* ===== 업데이트 소식: 새 버전을 처음 열 때 한 번 보여 줌 (새로 설치한 사람은 안 보여 줌) =====
    다음 업데이트 때는 ver를 바꾸고 add/fix만 고쳐 쓰면 돼요 */
 /* 업데이트 소식: 새 기능은 groups에 분류별로 짧게 (한 줄 = 한 가지). 같은 분류는 합치고, 지난 건 NEWS_HIST로 옮겨요. */
-const NEWS={ver:'2026-12-27d',d:'2026-12-27',
+const NEWS={ver:'2026-12-27e',d:'2026-12-27',
  groups:[
+  ['홈 위젯 두 칸',['메뉴 › 홈 위젯 설정에서 모든 위젯을 ‘반 칸 / 한 칸’으로 바꿔요. 반 칸끼리 나란히 두 칸으로 보여요']],
+  ['상세내역 선택',['고르기 막대에 ‘전체 선택’ 버튼','패드에서도 고르기 막대 버튼이 가려지지 않아요']],
   ['한눈에 달력',['날짜 아래에 그날 쓴 돈(분홍)·번 돈(보라)을 만 단위로 작게 보여 줘요','번 돈만 있는 날도 같은 색 칸으로 표시','위쪽 수입·지출·저축·남은 돈 칸은 조금 작게']],
   ['정산 · 빌린 돈',['‘새 정산’ 버튼을 ‘추가’로 바꿨어요','추가에서 1/N 정산·빌려준 돈·빌린 돈을 골라 적어요','빌려준 돈은 받을 돈, 빌린 돈은 줄 돈에 같이 더해져요','받았어요/갚았어요를 누르면 완료로 옮겨져요']],
   ['패드 홈',['한 달 달력은 폭을 줄이고 주별 지출 막대를 더 넓게 보여 줘요']],
@@ -2722,5 +2724,12 @@ html.pane #view{padding-bottom:calc(24px + env(safe-area-inset-bottom))!importan
 .mcal .d .ao{color:#c2537f}.mcal .d .ai{color:#7b62c9}
 .sum4 div{padding:5px 2px}.sum4 b{font-size:12.5px}.sum4 small{font-size:10px}
 @media(min-width:1000px){.mcal .d{min-height:42px}.mcal .d em{font-size:10px}}
+
+/* 패드: 아래 선택 막대는 왼쪽 페이지 안에 */
+html.pad2 .selbar{right:calc(50vw + 12px)}
+/* 반 칸으로 바꾼 큰 위젯 */
+.card.half .mcal{grid-template-columns:repeat(7,minmax(0,1fr)) 0!important;column-gap:2px}.card.half .mcal .wb>*{visibility:hidden}.card.half .mcal .hd2{font-size:0;padding:0;height:0;overflow:hidden}.card.half .mcal .wb{padding:0;overflow:hidden}.card.half .mcal .hd{grid-column:1/8;white-space:nowrap;overflow:hidden;font-size:10.5px}.card.half .mcal .d{min-height:28px}
+.card.half .sum4{grid-template-columns:1fr 1fr}
+.card.half .fsum{grid-template-columns:1fr!important}
 </style>
 </body></html>
