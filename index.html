@@ -2434,8 +2434,9 @@ const CAT_VER='2026-12a';
 /* ===== 업데이트 소식: 새 버전을 처음 열 때 한 번 보여 줌 (새로 설치한 사람은 안 보여 줌) =====
    다음 업데이트 때는 ver를 바꾸고 add/fix만 고쳐 쓰면 돼요 */
 /* 업데이트 소식: 새 기능은 groups에 분류별로 짧게 (한 줄 = 한 가지). 같은 분류는 합치고, 지난 건 NEWS_HIST로 옮겨요. */
-const NEWS={ver:'2026-12-25a',d:'2026-12-25',
+const NEWS={ver:'2026-12-27a',d:'2026-12-27',
  groups:[
+  ['색 동그라미',['색 고르기·색 이름표·범례 동그라미를 우준앱과 같은 도톰한 칩 모양으로 바꿨어요']],
   ['패드 두 페이지 보기',['패드에서는 홈·내역·통계·메뉴는 항상 왼쪽, 거기서 연 화면(리포트·설정·상세 등)은 오른쪽에 열려요','한쪽에서 고치면 다른 쪽도 바로 바뀌어요']],
   ['폰·패드 같이 쓰기',['함께 쓰기에 ‘다른 기기 연결 코드 복사’ 버튼이 생겼어요','다른 기기에서 서버 연결하기 › 연결 코드 붙여넣기만 누르면 주소·비밀번호가 채워져요']]
  ],
@@ -2678,5 +2679,10 @@ html.pane body{max-width:none!important}
 html.pane .tab{display:none!important}
 html.pane.boot .gd,html.pane .wupd{display:none!important}
 html.pane #view{padding-bottom:calc(24px + env(safe-area-inset-bottom))!important}
+
+/* 색 동그라미: 우준앱 대변 색 칩과 같은 모양 */
+.clrd,.cpk-sws button{box-shadow:inset 0 -3px 0 rgba(0,0,0,.13),0 0 0 2px #fff,0 1px 4px rgba(120,90,150,.2)!important;border:0!important}
+.clrd.on{outline:3px solid #8a76ad;outline-offset:2px}
+.clrtg i,.lg i,.mdot,.lst .r i,.tipd summary i{width:12px!important;height:12px!important;flex:0 0 12px!important;border-radius:50%;box-shadow:inset 0 -2px 0 rgba(0,0,0,.12),0 0 0 2px #fff,0 1px 3px rgba(120,90,150,.18)}
 </style>
 </body></html>
