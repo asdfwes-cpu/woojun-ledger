@@ -246,7 +246,7 @@ html,body{touch-action:pan-x pan-y}
 .card.lone .card.lone .card.lone .card.lone 
 
 .wtop{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;gap:4px}.wtop small{display:block;font-size:11px;color:#a79bb3}.wtop b{font-size:15px;font-weight:600}
-.wsh{display:block!important}.wsh .it1{display:flex;align-items:center}.wsm{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin-top:4px;font-size:12px;color:#8a7d99}.wsm em{font-style:normal;font-size:11px;padding:1px 8px;border-radius:9px}
+#view .card.wtop{display:grid!important;grid-template-columns:repeat(3,1fr)!important;text-align:center}#view .card.wtop>div{display:block;min-width:0}.wsh{display:flex!important;gap:10px;align-items:flex-start;flex-wrap:nowrap!important}.wmn{flex:1;min-width:0}.wpic{flex:none;width:64px;height:64px;padding:0;border:0;border-radius:14px;overflow:hidden;background:#f6f0fb}.wpic img{display:block;width:100%;height:100%;object-fit:cover}.wpic.s{width:34px;height:34px;border-radius:9px;margin-right:8px}.wpk{display:flex;align-items:center;gap:8px;margin:4px 0 8px}.wadd{width:100%;height:44px;border:1.5px dashed #dccdf0;border-radius:14px;background:#fbf8fe;color:#7a62b8;font-size:13px}.waskp{display:block;max-width:100%;max-height:170px;margin:0 auto 8px;border-radius:14px}.wzoom{flex-direction:column;gap:12px}.wzoom img{max-width:92vw;max-height:74vh;border-radius:18px;background:#fff}.wsh .it1{display:flex;align-items:center}.wsm{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin-top:4px;font-size:12px;color:#8a7d99}.wsm em{font-style:normal;font-size:11px;padding:1px 8px;border-radius:9px}
 .wd{background:#efe8fb;color:#7a62b8}.wc{background:#fdf1d6;color:#b8801c}.wok{background:#e2f5ec;color:#2f8a67}
 .wbt{display:flex;gap:5px;margin-top:6px;justify-content:flex-end}
 .wsb,.phb{height:26px;padding:0 11px;border-radius:13px;font-size:11.5px;color:#7d6aa8;background:linear-gradient(135deg,#fff,#f8f4fc);border:1px solid #eadff2;white-space:nowrap}
@@ -1551,26 +1551,37 @@ const acH=lab=>{const L=accts();if(!L.length)return '';if(!old&&!f.acct)f.acct=d
 const wishL=()=>R('wish',[]);
 const dSince=d=>Math.max(0,Math.floor((new Date(today()+'T12:00')-new Date(String(d).slice(0,10)+'T12:00'))/864e5));
 const WCOOL=3;/* 충동구매 방지: 넣고 3일은 고민하는 시간 */
+/* 살까 말까 사진: 함께 쓰기로 같이 넘어가니까 작게 줄여서 담아요 */
+const wPic=w=>/^data:image\/(jpeg|png|webp);base64,[\w+\/=]+$/.test(w.pic||'')?w.pic:'';
+const wThumb=(w,c='')=>wPic(w)?`<button class="wpic ${c}" data-wzoom="${esc(w.id)}" aria-label="사진 크게 보기"><img src="${wPic(w)}" alt=""></button>`:'';
+const WPMAX=800000;
+function wishPick(done){const f=document.createElement('input');f.type='file';f.accept='image/*';f.style.display='none';document.body.append(f);f.addEventListener('cancel',()=>f.remove());
+ f.onchange=async()=>{const file=f.files[0];f.remove();if(!file)return;const u=URL.createObjectURL(file);
+  try{const im=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=u});const k=Math.min(1,480/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(im.naturalWidth*k));c.height=Math.max(1,Math.round(im.naturalHeight*k));const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(im,0,0,c.width,c.height);
+   let q=.72,d=c.toDataURL('image/jpeg',q);while(d.length>60000&&q>.35){q-=.12;d=c.toDataURL('image/jpeg',q)}done(d)}
+  catch(e){toast('이 사진은 열 수 없어요. 다른 사진을 골라 주세요')}finally{URL.revokeObjectURL(u)}};f.click()}
+function wishZoom(src){if(!src)return;const w=document.createElement('div');w.className='sheet center wzoom';w.innerHTML=`<img src="${src}" alt="담아 둔 사진"><button class="btn pale" data-x>닫기</button>`;document.body.append(w);w.onclick=()=>w.remove()}
 VIEWS.wish=()=>{const L=wishL(),act=L.filter(w=>!w.st),done=L.filter(w=>w.st),saved=done.filter(w=>w.st==='skip').reduce((a,w)=>a+num(w.price),0),bought=done.filter(w=>w.st==='buy').length;
- const card=w=>{const d=dSince(w.at),cool=d<WCOOL;return `<div class="it wsh${cool?' cool':''}" data-wi="${esc(w.id)}"><div class="it1"><span class="nm">${esc(w.name)}</span><i class="ld"></i><b class="c-out">${num(w.price)?won(num(w.price)):''}</b></div>
+ const card=w=>{const d=dSince(w.at),cool=d<WCOOL;return `<div class="it wsh${cool?' cool':''}" data-wi="${esc(w.id)}">${wThumb(w)}<div class="wmn"><div class="it1"><span class="nm">${esc(w.name)}</span><i class="ld"></i><b class="c-out">${num(w.price)?won(num(w.price)):''}</b></div>
   <div class="wsm"><em class="wd">${d?`고민한 지 ${d}일째`:'오늘 담았어요'}</em>${cool?`<em class="wc">${WCOOL-d}일 더 생각해 봐요</em>`:'<em class="wok">결정해도 좋아요</em>'}${w.why?`<span>${esc(w.why)}</span>`:''}</div>
-  <div class="wbt"><button class="wsb pr" data-wask="${esc(w.id)}">물어보기</button><button class="wsb" data-wbuy="${esc(w.id)}">샀어요</button><button class="wsb" data-wskip="${esc(w.id)}">안 살래요</button></div></div>`};
+  <div class="wbt"><button class="wsb pr" data-wask="${esc(w.id)}">물어보기</button><button class="wsb" data-wbuy="${esc(w.id)}">샀어요</button><button class="wsb" data-wskip="${esc(w.id)}">안 살래요</button></div></div></div>`};
  return `<div class="page">${back('살까 말까').replace('</div>',`<span class="r">${done.length?`<button class="phb${S.wDone?' on':''}" data-wdone>결정한 것 ${done.length}</button>`:''}<button class="phb pr" data-wadd>＋ 담기</button></span></div>`)}
  <div class="card wtop"><div><small>고민 중</small><b>${act.length}개</b></div><div><small>참아서 아낀 돈</small><b class="c-sav">${won(saved)}</b></div><div><small>결국 산 것</small><b>${bought}개</b></div></div>
  <div class="card">${act.length?act.sort((a,b)=>String(a.at).localeCompare(String(b.at))).map(card).join(''):'<div class="empty">갖고 싶은 게 생기면 바로 사지 말고 여기에 먼저 담아 봐요</div>'}</div>
- ${done.length&&S.wDone?`<div class="card mt10"><div class="wh">결정한 것</div>${done.sort((a,b)=>String(b.dec).localeCompare(String(a.dec))).map(w=>`<div class="it" data-wi="${esc(w.id)}"><span class="nm">${esc(w.name)}</span><i class="ld"></i><b class="${w.st==='skip'?'c-sav':'c-out'}">${num(w.price)?won(num(w.price)):''}</b><span class="sm">${w.st==='skip'?'안 샀어요 · 아낀 돈':'샀어요'} · ${dSince(w.at)-dSince(w.dec)}일 고민 · ${String(w.dec).slice(5).replace('-','.')}${w.st==='skip'?'':` <button class="btn xs pale" data-wundo="${esc(w.id)}">되돌리기</button>`}</span></div>`).join('')}</div>`:''}
+ ${done.length&&S.wDone?`<div class="card mt10"><div class="wh">결정한 것</div>${done.sort((a,b)=>String(b.dec).localeCompare(String(a.dec))).map(w=>`<div class="it" data-wi="${esc(w.id)}">${wThumb(w,'s')}<span class="nm">${esc(w.name)}</span><i class="ld"></i><b class="${w.st==='skip'?'c-sav':'c-out'}">${num(w.price)?won(num(w.price)):''}</b><span class="sm">${w.st==='skip'?'안 샀어요 · 아낀 돈':'샀어요'} · ${dSince(w.at)-dSince(w.dec)}일 고민 · ${String(w.dec).slice(5).replace('-','.')}${w.st==='skip'?'':` <button class="btn xs pale" data-wundo="${esc(w.id)}">되돌리기</button>`}</span></div>`).join('')}</div>`:''}
  <div class="t" style="text-align:center;margin:10px 0;font-size:11px">담은 날부터 며칠 고민했는지 세어 줘요 · 3일은 꼭 생각해 보기</div></div>`};
 function wishSheet(id){const L=wishL(),o=L.find(x=>x.id===id)||{};const w=document.createElement('div');w.className='sheet center askb';document.body.append(w);
  w.innerHTML=`<div class="box"><h3>${o.id?'고치기':'갖고 싶은 것 담기'}</h3>
+  <div class="wpk" id="wPk"></div>
   <span class="lbl">무엇을</span><input class="field" id="wN" maxlength="30" value="${esc(o.name||'')}" placeholder="예: 로봇청소기">
   <span class="lbl">얼마쯤</span><input class="field" id="wP" inputmode="numeric" value="${num(o.price)?won(num(o.price)).replace('원',''):''}" placeholder="금액">
   <span class="lbl">왜 갖고 싶어요? <small class="vhs">나중에 다시 읽어 봐요</small></span><input class="field" id="wW" maxlength="40" value="${esc(o.why||'')}" placeholder="예: 청소 시간을 줄이고 싶어서">
   <span class="lbl">분류</span><div class="chips">${(cats().out||{main:[]}).main.filter(m=>m!=='고정지출').slice(0,10).map(m=>`<button class="chip${(o.main||'')===m?' on':''}" data-wm="${esc(m)}">${esc(m)}</button>`).join('')}</div>
   <div class="acts">${o.id?'<button class="btn pale" data-wdel>지우기</button>':''}<button class="btn pale" data-x>취소</button><button class="btn" data-ok>${o.id?'저장':'담기'}</button></div></div>`;
- let main=o.main||'';w.oninput=e=>{if(e.target.id==='wP')moneyKeep(e.target,e)};
- w.onclick=e=>{const t=e.target;if(t===w||t.closest('[data-x]'))return w.remove();const m=t.closest('[data-wm]');if(m){main=main===m.dataset.wm?'':m.dataset.wm;w.querySelectorAll('[data-wm]').forEach(b=>b.classList.toggle('on',b.dataset.wm===main));return}
+ let main=o.main||'',pic=wPic(o);const pk=()=>{w.querySelector('#wPk').innerHTML=pic?`<button class="wpic" data-wbig aria-label="사진 크게 보기"><img src="${pic}" alt=""></button><button class="btn xs pale" data-wph>사진 바꾸기</button><button class="btn xs pale" data-wpx>사진 빼기</button>`:'<button class="wadd" data-wph>＋ 사진 넣기</button>'};pk();w.oninput=e=>{if(e.target.id==='wP')moneyKeep(e.target,e)};
+ w.onclick=e=>{const t=e.target;if(t===w||t.closest('[data-x]'))return w.remove();if(t.closest('[data-wph]'))return wishPick(d=>{pic=d;pk()});if(t.closest('[data-wpx]')){pic='';return pk()}if(t.closest('[data-wbig]'))return wishZoom(pic);const m=t.closest('[data-wm]');if(m){main=main===m.dataset.wm?'':m.dataset.wm;w.querySelectorAll('[data-wm]').forEach(b=>b.classList.toggle('on',b.dataset.wm===main));return}
   if(t.closest('[data-wdel]')){W('wish',wishL().filter(x=>x.id!==o.id));w.remove();return render()}
-  if(t.closest('[data-ok]')){const n=w.querySelector('#wN').value.trim();if(!n){toast('무엇인지 적어 주세요');return}const A=wishL(),x={...o,name:n,price:String(num(w.querySelector('#wP').value)||''),why:w.querySelector('#wW').value.trim(),main};if(o.id)A[A.findIndex(y=>y.id===o.id)]=x;else A.push({...x,id:uid(),at:today()});W('wish',A);w.remove();toast(o.id?'고쳤어요':`담았어요 · ${WCOOL}일만 더 생각해 봐요`);render()}}}
+  if(t.closest('[data-ok]')){const n=w.querySelector('#wN').value.trim();if(!n){toast('무엇인지 적어 주세요');return}const A=wishL(),x={...o,name:n,price:String(num(w.querySelector('#wP').value)||''),why:w.querySelector('#wW').value.trim(),main};if(pic)x.pic=pic;else delete x.pic;const i=o.id?A.findIndex(y=>y.id===o.id):-1;if(i>=0)A[i]=x;else A.push({...x,id:o.id||uid(),at:o.at||today()});if(pic&&pic!==o.pic&&JSON.stringify(A).length>WPMAX)return toast('사진이 너무 많아요. 결정한 것의 사진을 먼저 빼 주세요');try{W('wish',A)}catch(e){return toast('저장 공간이 모자라요. 사진을 빼고 담아 주세요')}w.remove();toast(o.id?'고쳤어요':`담았어요 · ${WCOOL}일만 더 생각해 봐요`);render()}}}
 /* 고민 도우미: 남은 돈·평소 씀씀이·비슷한 구매·고민한 날을 보고 한 줄씩 */
 function wishAdvice(w){const p=num(w.price),ym=curP(),rows=monthRows(ym),sum=k=>rows.filter(x=>x.kind===k&&!(k==='out'&&x.pay==='voucher')).reduce((a,x)=>a+num(x.amount),0),inc=sum('in'),out=sum('out'),sav=sum('sav'),left=inc-out-sav;
  const P3=[1,2,3].map(i=>monthRows(ymAdd(ym,-i))),avgOut=Math.round(P3.reduce((a,R)=>a+R.filter(x=>x.kind==='out').reduce((b,x)=>b+num(x.amount),0),0)/3),d=dSince(w.at),pts=[];let sc=0;
@@ -1586,7 +1597,7 @@ function wishAdvice(w){const p=num(w.price),ym=curP(),rows=monthRows(ym),sum=k=>
 function wishAsk(id){const w0=wishL().find(x=>x.id===id);if(!w0)return;const {v,pts}=wishAdvice(w0),Q=['비슷한 게 이미 집에 있나요?','한 달 뒤에도 갖고 싶을까요?','일주일에 몇 번 쓸 것 같아요?','더 싼 대안이나 빌릴 방법은요?','안 사면 정말 불편한가요?'];
  const w=document.createElement('div');w.className='sheet center askb';document.body.append(w);
  w.innerHTML=`<div class="box wask"><h3>${esc(w0.name)}${num(w0.price)?` <small>${won(num(w0.price))}</small>`:''}</h3>
-  <div class="wv ${v[0]}"><b>${v[1]}</b><span>${v[2]}</span></div>
+  ${wPic(w0)?`<img class="waskp" src="${wPic(w0)}" alt="">`:''}<div class="wv ${v[0]}"><b>${v[1]}</b><span>${v[2]}</span></div>
   <div class="wpts">${pts.map(([k,t])=>`<div class="${k}"><i></i><span>${t}</span></div>`).join('')}</div>
   <div class="wq"><b>스스로 물어보기</b>${Q.map(q=>`<span>· ${q}</span>`).join('')}</div>
   ${w0.why?`<div class="wwhy">처음 담을 때 이유: “${esc(w0.why)}”</div>`:''}
@@ -1596,7 +1607,7 @@ function wishDec(id,st){const A=wishL(),x=A.find(y=>y.id===id);if(!x)return;x.st
  if(st==='skip'){toast(`잘 참았어요! ${num(x.price)?won(num(x.price))+' 아꼈어요':''}`);return render()}
  render();entrySheet(null,{kind:'out',amount:x.price||'',item:x.name,main:x.main||'',date:today()})}
 BIND.wish=()=>{bindBack();$('#view').onclick=e=>{const t=e.target;let b;
- if(t.closest('[data-wadd]'))return wishSheet();if(t.closest('[data-wdone]')){S.wDone=!S.wDone;return render()}if(b=t.closest('[data-wask]'))return wishAsk(b.dataset.wask);if(b=t.closest('[data-wbuy]'))return wishDec(b.dataset.wbuy,'buy');if(b=t.closest('[data-wskip]'))return wishDec(b.dataset.wskip,'skip');
+ if(b=t.closest('[data-wzoom]'))return wishZoom(wPic(wishL().find(x=>x.id===b.dataset.wzoom)||{}));if(t.closest('[data-wadd]'))return wishSheet();if(t.closest('[data-wdone]')){S.wDone=!S.wDone;return render()}if(b=t.closest('[data-wask]'))return wishAsk(b.dataset.wask);if(b=t.closest('[data-wbuy]'))return wishDec(b.dataset.wbuy,'buy');if(b=t.closest('[data-wskip]'))return wishDec(b.dataset.wskip,'skip');
  if(b=t.closest('[data-wundo]')){const A=wishL(),x=A.find(y=>y.id===b.dataset.wundo);if(x){delete x.st;delete x.dec;W('wish',A);render()}return}
  if(b=t.closest('[data-wi]'))return wishSheet(b.dataset.wi)}};
 VIEWS.events=()=>{const ym=S.month,ev=R('events',[]).filter(e=>inP(e.date,ym)).sort((a,b)=>a.date.localeCompare(b.date));return `<div class="page">${back('이 달의 이벤트')}<div class="mnav"><button data-mv="-1">‹</button><b>${pLabel(ym)}</b><button data-mv="1">›</button></div>
@@ -2463,8 +2474,9 @@ const CAT_VER='2026-12a';
 /* ===== 업데이트 소식: 새 버전을 처음 열 때 한 번 보여 줌 (새로 설치한 사람은 안 보여 줌) =====
    다음 업데이트 때는 ver를 바꾸고 add/fix만 고쳐 쓰면 돼요 */
 /* 업데이트 소식: 새 기능은 groups에 분류별로 짧게 (한 줄 = 한 가지). 같은 분류는 합치고, 지난 건 NEWS_HIST로 옮겨요. */
-const NEWS={ver:'2026-12-29a',d:'2026-12-29',
+const NEWS={ver:'2026-12-29b',d:'2026-12-29',
  groups:[
+  ['살까 말까',['갖고 싶은 것에 사진을 넣을 수 있어요. 누르면 크게 보여요']],
   ['안전',['백업 파일에 함께 쓰기 비밀번호가 들어가지 않아요. 새 폰에서 불러오면 비밀번호만 다시 넣어 주세요','기록에 이상한 글이 들어와도 앱에서 실행되지 않게 막았어요','함께 쓰기 서버 코드가 비밀번호를 여러 번 틀리면 15분 막아요 (서버에 새 코드를 다시 붙여 넣으면 켜져요)']],
  ],
  add:[],
