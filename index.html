@@ -365,7 +365,7 @@ textarea.field{height:64px;padding:10px 12px;resize:none}
 .tag.out{background:linear-gradient(135deg,#fdeef5,#f8d9e7);color:#c2537f}.tag.in{background:linear-gradient(135deg,#f3edfd,#e6dcfa);color:#7a5fc0}.tag.sav{background:linear-gradient(135deg,#fff7d6,#f7e7a8);color:#b0841a}
 .c-in{color:var(--cin)}.c-out{color:var(--cout)}.c-sav{color:var(--csav)}.c-vou{color:var(--cvou)}
 .card{background:#fffcfe;border:1px solid var(--line);border-radius:20px;padding:13px 14px;box-shadow:0 4px 14px rgba(170,140,200,.08)}
-.wh{display:flex;align-items:center;gap:6px;font-size:13.5px;font-weight:700;margin-bottom:8px}.wh small{margin-left:auto;font-weight:400;font-size:11px;color:var(--mute)}
+.wh{display:flex;align-items:center;gap:6px;font-size:14.5px;font-weight:700;margin-bottom:8px}.wh small{margin-left:auto;font-weight:400;font-size:11px;color:var(--mute)}
 .wh .more{margin-left:auto;font-weight:400;font-size:11.5px;color:var(--mute)}
 .t{font-size:11.5px;color:var(--mute)}
 .empty{font-size:12.5px;color:#b5aac2;padding:8px 0;text-align:center}
@@ -794,11 +794,11 @@ const keyGroups=(rows,kf)=>{const m=new Map();rows.forEach(x=>{const k=kf(x);if(
 const LSORT=[['d','최신순 ↓'],['a','오래된순 ↑'],['p','결제수단별'],['c','분류별']];
 const lsGroups=rows=>{const m=S.lsm||'d';if(m==='p')return keyGroups(rows,x=>x.kind!=='out'?(x.kind==='tr'?'이체':((accts().find(a=>a.id===x.acct)||{}).name||(x.kind==='in'?'입금 계좌 없음':'계좌 없음'))):x.pay==='card'?((cardsL().find(c=>c.id===x.payId)||{}).name||'카드 (모름)'):x.pay&&x.payId?((payList(x.pay).find(a=>a.id===x.payId)||{}).name||PAYS[x.pay]):PAYS[x.pay]||'결제수단 없음');if(m==='c')return keyGroups(rows,x=>(x.main||'분류 없음')+(x.sub?' › '+x.sub:''));return dayGroups(rows)};
 const sortD=a=>a.slice().sort((p,q)=>q.date.localeCompare(p.date)||String(q.id).localeCompare(String(p.id)));
-function donut(list,total,pal,label){const R2=44;let a0=0;const pt=a=>[(60+R2*Math.sin(a)).toFixed(2),(60-R2*Math.cos(a)).toFixed(2)];
+function donut(list,total,pal,label){/* 바깥 크기(53)는 그대로 두고 안쪽으로만 두껍게 */const R2=41;let a0=0;const pt=a=>[(60+R2*Math.sin(a)).toFixed(2),(60-R2*Math.cos(a)).toFixed(2)];
  /* 조각마다 호(arc)로 그림: 점선(dasharray) 방식은 조각 경계가 삐뚤게 보여서 바꿈 */
- const seg=list.map(([n,v],i)=>{const f=total?v/total:0;if(f<=0)return'';const col=pal[i%pal.length];if(f>=0.9999)return `<circle cx="60" cy="60" r="${R2}" fill="none" stroke="${col}" stroke-width="18"/>`;
-  const a1=a0+f*2*Math.PI,[x0,y0]=pt(a0),[x1,y1]=pt(a1),s=`<path d="M${x0} ${y0}A${R2} ${R2} 0 ${f>0.5?1:0} 1 ${x1} ${y1}" fill="none" stroke="${col}" stroke-width="18"/>`;a0=a1;return s}).join('');
- return `<svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="${R2}" fill="none" stroke="#f3edf8" stroke-width="18"/>${seg}<text x="60" y="65" text-anchor="middle" font-size="${label.length>4?11:12.5}" font-weight="600" fill="#5d4a78">${label}</text></svg>`}
+ const seg=list.map(([n,v],i)=>{const f=total?v/total:0;if(f<=0)return'';const col=pal[i%pal.length];if(f>=0.9999)return `<circle cx="60" cy="60" r="${R2}" fill="none" stroke="${col}" stroke-width="24"/>`;
+  const a1=a0+f*2*Math.PI,[x0,y0]=pt(a0),[x1,y1]=pt(a1),s=`<path d="M${x0} ${y0}A${R2} ${R2} 0 ${f>0.5?1:0} 1 ${x1} ${y1}" fill="none" stroke="${col}" stroke-width="24"/>`;a0=a1;return s}).join('');
+ return `<svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="${R2}" fill="none" stroke="#f3edf8" stroke-width="24"/>${seg}<text x="60" y="${label.length>4?63.4:64}" text-anchor="middle" font-size="${label.length>4?9.5:11}" font-weight="600" fill="#5d4a78">${label}</text></svg>`}
 const PAL=['#c9b6f2','#f4a7c6','#f6d98a','#a8d8c8','#9fc3e8','#f2b8a2','#d9c2a7','#b9a3e8','#e8a0b8'],PPAL=['#ee86b2','#c9b6f2','#f6d98a','#a8d8c8','#9fc3e8','#f2b8a2'];
 const sumBy=(rows,f)=>{const m={};rows.forEach(x=>{const k=f(x);m[k]=(m[k]||0)+num(x.amount)});return Object.entries(m).sort((a,b)=>b[1]-a[1])};
 const weeksOf=ym=>{const[y,m]=ym.split('-').map(Number),days=new Date(y,m,0).getDate(),wk=[];let d=1;while(d<=days){const e=Math.min(days,d+6-new Date(y,m-1,d).getDay());wk.push([d,e]);d=e+1}return wk};
@@ -2530,8 +2530,9 @@ const CAT_VER='2026-12a';
 /* ===== 업데이트 소식: 새 버전을 처음 열 때 한 번 보여 줌 (새로 설치한 사람은 안 보여 줌) =====
    다음 업데이트 때는 ver를 바꾸고 add/fix만 고쳐 쓰면 돼요 */
 /* 업데이트 소식: 새 기능은 groups에 분류별로 짧게 (한 줄 = 한 가지). 같은 분류는 합치고, 지난 건 NEWS_HIST로 옮겨요. */
-const NEWS={ver:'2026-12-31c',d:'2026-12-31',
+const NEWS={ver:'2026-12-31d',d:'2026-12-31',
  groups:[
+  ['통계',['도넛 그래프를 안쪽으로 두껍게 하고, 표 제목 글씨를 키웠어요']],
   ['사진 인식',['현대카드·KB국민카드 앱 이용내역 캡처도 읽어요','사진에서 읽은 날짜도 눌러서 고칠 수 있어요']],
   ['파일 불러오기',['결제수단이 비어 있는 내역은 카드로 채우지 않고 비워 둬요']],
   ['할부',['내역을 수정할 때도 할부를 고를 수 있어요. 적힌 금액이 한 달 금액인지 전체 금액인지, 몇 번째인지도 골라요','‘할부 1/3’처럼 적어 둔 내역은 상세내역의 ‘할부 묶기’를 누르면 한꺼번에 할부로 바뀌어요','파일로 불러올 때 할부로 적힌 내역은 바로 할부로 들어가요']],
