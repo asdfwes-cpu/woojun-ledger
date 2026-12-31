@@ -1105,7 +1105,7 @@ function importSheet(o){const tag=o.src||'엑셀',rows=(o.rows||[]).filter(x=>x&
   if(x.main&&x.sub&&!(C[k].sub[x.main]||[]).includes(x.sub))(C[k].sub[x.main]=C[k].sub[x.main]||[]).push(x.sub);
   const r={id:uid(),date:x.date,kind:k,main:x.main||'',sub:x.sub||'',pay:'',payId:'',item:String(x.item||'').slice(0,40),amount:String(num(x.amount)),memo:x.memo||'',imp:tag};
   /* 할부: "inst":"1/3" 또는 {no,of}, 아니면 내용의 ‘할부 1/3’ */if(k==='out'&&x.inst){const q=typeof x.inst==='string'?x.inst.split('/'):[x.inst.no,x.inst.of];if(+q[0]&&+q[1])r.item=`${inTrim(x.item).slice(0,40)} 할부 ${+q[0]}/${+q[1]}`}
-  if(k==='out'){r.pay=PAYS[x.pay]?x.pay:'card';r.payId=impMatch(payList(r.pay),x.payName);if(x.payName&&!r.payId&&r.pay!=='cash'){r.memo=(r.memo?r.memo+' · ':'')+x.payName;nm++}}
+  if(k==='out'){/* 결제수단을 일부러 비워 둔 줄("pay":"")은 카드로 채우지 않고 비워 둠 */r.pay=x.pay===''?'':PAYS[x.pay]?x.pay:'card';r.payId=r.pay?impMatch(payList(r.pay),x.payName):'';if(x.payName&&!r.payId&&r.pay!=='cash'){r.memo=(r.memo?r.memo+' · ':'')+x.payName;nm++}}
   if(k==='tr'){r.to=impMatch(accts(),x.toName);r.from=impMatch(accts(),x.fromName)}
   if((k==='in'||k==='sav')&&x.acctName)r.acct=impMatch(accts(),x.acctName);
   a.push(r);n++});
@@ -2530,9 +2530,10 @@ const CAT_VER='2026-12a';
 /* ===== 업데이트 소식: 새 버전을 처음 열 때 한 번 보여 줌 (새로 설치한 사람은 안 보여 줌) =====
    다음 업데이트 때는 ver를 바꾸고 add/fix만 고쳐 쓰면 돼요 */
 /* 업데이트 소식: 새 기능은 groups에 분류별로 짧게 (한 줄 = 한 가지). 같은 분류는 합치고, 지난 건 NEWS_HIST로 옮겨요. */
-const NEWS={ver:'2026-12-31b',d:'2026-12-31',
+const NEWS={ver:'2026-12-31c',d:'2026-12-31',
  groups:[
   ['사진 인식',['현대카드·KB국민카드 앱 이용내역 캡처도 읽어요','사진에서 읽은 날짜도 눌러서 고칠 수 있어요']],
+  ['파일 불러오기',['결제수단이 비어 있는 내역은 카드로 채우지 않고 비워 둬요']],
   ['할부',['내역을 수정할 때도 할부를 고를 수 있어요. 적힌 금액이 한 달 금액인지 전체 금액인지, 몇 번째인지도 골라요','‘할부 1/3’처럼 적어 둔 내역은 상세내역의 ‘할부 묶기’를 누르면 한꺼번에 할부로 바뀌어요','파일로 불러올 때 할부로 적힌 내역은 바로 할부로 들어가요']],
  ],
  add:[],
